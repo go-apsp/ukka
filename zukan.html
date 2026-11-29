@@ -2,193 +2,69 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>図鑑の扉 ― アフタヌーン・グラフィティ | ukkaを楽しむ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-0RF123WR73"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-0RF123WR73');</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-0RF123WR73');</script>
 <style>
-.zk-lead{margin:6px 0 12px}
-.zk-scroll{overflow-x:auto;overflow-y:hidden;border-radius:16px;border:1px solid #e5d9c8;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;background:#241a13}
-.zk-inner{display:flex;width:max-content}
-.zk-bay{flex:0 0 min(88vw,400px);height:min(138vw,560px);position:relative;overflow:hidden;scroll-snap-align:start}
-.zk-bay1{background:#2a1f16 url('img/shelf-loop.jpg') repeat-x left top/auto 100%}
-.zk-bay3{background:#3a2a1a}
-.zk-shelfrow{display:flex;height:100%}
-.zk-shelfrow img{height:100%;width:50%;object-fit:cover}
-.zk-shelfrow img.flip{transform:scaleX(-1)}
-.zk-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.zk-weather{position:absolute;inset:0;overflow:hidden;clip-path:polygon(66% 14%,83% 13%,100% 4%,100% 69%,83% 66%,66% 66%)}
-.zk-wx{position:absolute;inset:0;pointer-events:none}
-.zk-star{position:absolute;background:#fff;border-radius:50%;opacity:.85}
-.zk-drop{position:absolute;width:2px;height:14px;background:rgba(190,220,255,.75);border-radius:2px}
-.zk-flake{position:absolute;color:#fff;opacity:.9}
-.zk-tint{position:absolute;inset:0;pointer-events:none;transition:background 1s}
-.zk-envbar{position:absolute;left:8px;bottom:8px;z-index:5;display:flex;gap:5px;flex-wrap:wrap;max-width:97%}
-.zk-btn{border:1px solid #d8c9ae;background:rgba(255,251,243,.92);color:#5a4632;border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;font-family:inherit;font-weight:700}
-.zk-btn.on{background:#b4762a;color:#fff;border-color:#b4762a}
-.zk-chip{position:absolute;z-index:4;border:1px solid rgba(255,235,200,.85);background:rgba(43,30,18,.8);color:#ffe9c4;border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35);font-family:inherit;text-decoration:none}
-.zk-baytag{position:absolute;top:8px;left:10px;z-index:6;font-size:11px;color:#ffe9c4;background:rgba(30,22,16,.72);padding:3px 9px;border-radius:999px}
-.zk-toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%) translateY(8px);z-index:9;background:rgba(30,22,16,.93);color:#ffe9c4;font-size:13px;padding:8px 14px;border-radius:10px;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
-.zk-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.zk-doll{width:min(62vw,248px);margin:34px auto 0;position:relative;z-index:3}
-.zk-doll .stage-wrap{height:auto}
-.zk-doll .panel,.zk-doll .stage-hint{display:none !important}
-.zk-dollname{text-align:center;color:#ffe9c4;font-weight:800;font-size:14px;margin-top:2px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
-.zk-dollbtns{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:8px;padding:0 8px;position:relative;z-index:3}
-.zk-mpanel{position:absolute;z-index:8;left:50%;top:44%;transform:translateX(-50%);width:78%;background:rgba(255,251,243,.97);border-radius:14px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.4)}
-.zk-mpanel[hidden]{display:none}
-.zk-mpanel h4{margin:0 0 8px;font-size:13px;color:#5a4632}
-.zk-mpanel a{display:block;padding:6px 2px;color:#8a5a1d;text-decoration:none;font-weight:700;font-size:14px;border-bottom:1px dashed #e5d9c8}
-.zk-mpanel a:last-child{border-bottom:none}
-.zk-bubble{position:absolute;z-index:7;left:50%;top:6%;transform:translateX(-50%) translateY(6px);max-width:82%;background:#fffdf7;color:#4a3826;border:2px solid #4a3826;border-radius:14px;padding:8px 13px;font-size:13.5px;font-weight:700;line-height:1.55;opacity:0;transition:.35s;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-.zk-bubble.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.zk-bubble::after{content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);border:5px solid transparent;border-top:7px solid #4a3826}
-.zk-note{font-size:12px;color:#998a76;margin-top:10px;line-height:1.7}
-
-  
-  
-
-  .stage-wrap {
-    position: relative;
-    width: 100%;
-    max-width: 460px;
-    height: 100%;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .stage-hint {
-    position: absolute;
-    top: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 11px;
-    color: rgba(245, 237, 227, 0.72);
-    background: rgba(20, 14, 10, 0.55);
-    padding: 4px 10px;
-    border-radius: 999px;
-    pointer-events: none;
-    white-space: nowrap;
-    z-index: 5;
-  }
-
-  #marionetteSvg {
-    width: 100%;
-    height: 100%;
-    max-height: calc(100vh - 54px);
-    display: block;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-
-  /* 動作確認・ミューズテスト用ドロワー（本番組み込み時は削除可） */
-  .panel {
-    position: fixed;
-    left: 50%;
-    bottom: 0;
-    transform: translateX(-50%);
-    width: min(100vw, 460px);
-    background: rgba(24, 18, 14, 0.92);
-    backdrop-filter: blur(10px);
-    border-top: 1px solid rgba(255, 215, 175, 0.22);
-    border-radius: 14px 14px 0 0;
-    z-index: 20;
-    transition: transform 0.25s ease;
-  }
-  .panel.collapsed .panel-body { display: none; }
-
-  .panel-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 14px;
-    cursor: pointer;
-    font-size: 12px;
-    font-weight: 600;
-    color: #f3dcc2;
-  }
-  .panel-header small {
-    font-weight: 400;
-    color: rgba(245, 237, 227, 0.65);
-  }
-
-  .panel-body {
-    padding: 0 14px 14px;
-    max-height: 46vh;
-    overflow-y: auto;
-    touch-action: pan-y;
-    font-size: 12px;
-  }
-
-  .section-title {
-    font-size: 11px;
-    color: #d8b594;
-    margin: 8px 0 5px;
-    letter-spacing: 0.04em;
-  }
-
-  .btn-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-  }
-  .btn-row button {
-    background: #3b2c23;
-    color: #f6efe6;
-    border: 1px solid rgba(255, 215, 175, 0.25);
-    border-radius: 7px;
-    padding: 5px 9px;
-    font-size: 11px;
-    cursor: pointer;
-  }
-  .btn-row button.active {
-    background: #8f3535;
-    border-color: #f0a899;
-  }
-
-  .slider-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px 12px;
-    margin-top: 4px;
-  }
-  .slider-item {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .slider-item label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    color: #e6d6c5;
-  }
-  .slider-item input[type="range"] {
-    width: 100%;
-    accent-color: #c95b50;
-  }
-
+  html,body{margin:0;padding:0;background:#2b1d33}
+  body{font-family:"M PLUS Rounded 1c",sans-serif}
+  /* 世界（全画面・固定） */
+  .zk-world{position:fixed;inset:0;z-index:0;overflow:hidden;background:#3a2b4d}
+  .zk-world img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+  #zkView{z-index:1}
+  #zkWx{position:absolute;inset:0;z-index:2;clip-path:polygon(64% 5%,84% 4%,100% 0%,100% 72%,84% 68%,64% 68%);pointer-events:none}
+  #zkTint{position:absolute;inset:0;z-index:3;pointer-events:none;transition:background 1.2s}
+  #zkFw{position:absolute;inset:0;z-index:4;width:100%;height:100%;pointer-events:none}
+  .zk-roomtop{z-index:5}
+  .zk-drop{position:absolute;width:2px;height:12px;background:rgba(190,220,255,.75);border-radius:2px}
+  .zk-flake{position:absolute;color:#fff;opacity:.9;line-height:1}
+  .zk-star{position:absolute;background:#fff;border-radius:50%;opacity:.85}
+  /* 彼女（窓辺に座る） */
+  .zk-doll{position:fixed;z-index:6;right:1vw;top:23vh;width:min(54vw,330px);height:min(54vh,450px);cursor:pointer}
+  .zk-doll .stage-wrap{position:relative;width:100%;height:100%;margin:0 auto}
+  .zk-doll .stage-hint{display:none !important}
+  .zk-doll .panel{display:none !important}
+  .zk-doll #marionetteSvg{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 6px 10px rgba(20,10,30,.35))}
+  .zk-bubble{position:fixed;z-index:7;right:4vw;top:15vh;max-width:74vw;background:#fffdf7;color:#4a3826;border:2px solid #4a3826;border-radius:14px;padding:8px 13px;font-size:13.5px;font-weight:700;line-height:1.55;opacity:0;transform:translateY(6px);transition:.35s;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+  .zk-bubble.show{opacity:1;transform:translateY(0)}
+  .zk-bubble::after{content:"";position:absolute;right:34px;bottom:-9px;border:5px solid transparent;border-top:7px solid #4a3826}
+  /* 前面の案内レイヤー */
+  .zk-front{position:relative;z-index:8}
+  .zk-top{padding:14px 16px 0;color:#fff}
+  .zk-top .backnav a{color:#ffe9c4;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+  .zk-title{display:inline-block;background:rgba(30,18,44,.45);backdrop-filter:blur(3px);border-radius:14px;padding:10px 14px;margin-top:8px}
+  .zk-title .mname{font-size:21px;font-weight:800;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .zk-title .yomi{font-size:11.5px;color:#ffe9c4}
+  .zk-title .lead{font-size:12.5px;color:#fff;opacity:.92;line-height:1.7;margin-top:5px;max-width:520px}
+  .zk-spacer{height:56vh}
+  .zk-shelves{padding:0 14px calc(26px + env(safe-area-inset-bottom))}
+  .zk-panel{background:rgba(26,16,38,.62);backdrop-filter:blur(5px);border:1px solid rgba(255,233,196,.35);border-radius:16px;padding:14px 16px;color:#fff;max-width:640px;margin:0 auto}
+  .zk-panel h3{margin:0 0 8px;font-size:14px;color:#ffe9c4}
+  .zk-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .zk-chip{border:1.5px solid rgba(255,233,196,.65);background:rgba(255,248,232,.12);color:#fff;border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;display:inline-block}
+  .zk-members{display:none;margin-top:10px}
+  .zk-members.open{display:block}
+  .zk-members a{display:inline-block;margin:0 6px 6px 0;color:#2b1d33;background:#ffe9c4;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;text-decoration:none}
+  .zk-note{font-size:11.5px;line-height:1.8;opacity:.9;margin-top:12px}
+  #zkQuiet{position:fixed;z-index:9;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));border:1.5px solid rgba(255,233,196,.6);background:rgba(26,16,38,.55);color:#ffe9c4;border-radius:999px;padding:7px 13px;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer}
+  .zk-toast{position:fixed;z-index:10;left:50%;bottom:64px;transform:translateX(-50%) translateY(20px);background:#2b1d33;color:#ffe9c4;border:1.5px solid #ffe9c4;border-radius:999px;padding:9px 18px;font-size:13px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+  .zk-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
-<div class="wrap">
-<p class="backnav"><a href="index.html">← トップへもどる</a></p>
-<div class="member">
-<div class="mname">図鑑の扉<span class="yomi">アフタヌーン・グラフィティ</span></div>
-<p class="lead zk-lead">放課後の図書室です。横にスクロールすると、棚と窓辺が続いていきます。隅には『マリオネットガール』の住人がいて、窓の外では時間が流れます。</p>
-<div class="tags"><span>図書室</span><span>ディスコグラフィー</span><span>プロフィール</span><span>ライブ履歴</span></div>
+<div class="zk-world" aria-hidden="true">
+  <img id="zkView" src="img/room-view-sunset.jpg" alt="">
+  <div id="zkWx"></div>
+  <div id="zkTint"></div>
+  <canvas id="zkFw"></canvas>
+  <img class="zk-roomtop" src="img/room-top.webp" alt="">
 </div>
 
-<div class="zk-scroll" id="zkScroll"><div class="zk-inner">
-  <div class="zk-bay zk-bay1"><span class="zk-baytag">住人の隅</span>
-    <div class="zk-bubble" id="zkBubble"></div>
-    <div class="zk-doll" id="zkDoll">
-
+<div class="zk-doll" id="zkDoll">
 <div class="stage-wrap">
   <div class="stage-hint">操り木をドラッグ、または人形を軽くつついて動かせます</div>
 
@@ -533,43 +409,37 @@
     </div>
   </div>
 </div>
-
 </div>
-    <div class="zk-dollname">マリオネットガール</div>
-    <div class="zk-dollbtns">
-      <button class="zk-btn" id="zkQuiet">静かにする</button>
-    </div>
-    <p style="text-align:center;color:rgba(255,233,196,.75);font-size:11px;margin-top:6px">（彼女をタップすると反応します）</p>
-  </div>
-  <div class="zk-bay"><span class="zk-baytag">窓辺</span>
-    <img class="zk-layer" id="zkView" src="img/room-view-sunset.jpg" alt="窓の外の景色">
-    <div class="zk-weather"><div class="zk-wx" id="zkWx"></div><canvas id="zkFw" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
-    <img class="zk-layer" src="img/room-top.webp" alt="図書室">
-    <div class="zk-tint" id="zkTint"></div>
-    
-  </div>
-  <div class="zk-bay zk-bay3"><span class="zk-baytag">棚の続き</span>
-    <div class="zk-shelfrow"><img src="img/shelf-loop.jpg" alt=""><img class="flip" src="img/shelf-loop.jpg" alt=""></div>
-    <a class="zk-chip" style="top:15%;left:10%" href="disco.html">ディスコグラフィーの棚 →</a>
-    <button class="zk-chip" style="top:46%;left:50%" id="zkProfBtn">プロフィールの棚</button>
-    <button class="zk-chip" style="top:75%;left:14%" id="zkHistBtn">ライブ履歴の棚</button>
-    <div class="zk-mpanel" id="zkProfPanel" hidden>
-      <h4>プロフィールの棚（メンバー紹介）</h4>
-      <a href="rina.html">結城りな</a>
-      <a href="riju.html">村星りじゅ</a>
-      <a href="sora.html">茜空</a>
-      <a href="moa.html">芹澤もあ</a>
-      <a href="ruri.html">葵るり</a>
-      <a href="yu.html">宮沢友</a>
-      <a href="koharu.html">若菜こはる</a>
-    </div>
-    <div class="zk-toast" id="zkToast"></div>
-  </div>
-</div></div>
+<div class="zk-bubble" id="zkBubble"></div>
+<button id="zkQuiet">静かにする</button>
 
-<p class="zk-note">※図書室は少しずつ育っていく場所です。棚の中身や物語は、これから増えていきます。<br>※マリオネットガールは操り木を引いたり、軽くつついたりして動かせます。「静かにする」で隅で静かにしてもらえます。</p>
-<p class="backnav"><a href="index.html">← トップへもどる</a></p>
+<div class="zk-front">
+  <div class="zk-top">
+    <div class="backnav"><a href="index.html">← トップへ戻る</a></div>
+    <div class="zk-title">
+      <div class="mname">図鑑の扉</div>
+      <div class="yomi">♪ アフタヌーン・グラフィティ</div>
+      <div class="lead">放課後の図書室です。ページ全体がこの部屋で、時間は流れ、天気は勝手に変わっていきます。窓辺には『マリオネットガール』の住人が座っています。</div>
+    </div>
+  </div>
+  <div class="zk-spacer"></div>
+  <div class="zk-shelves">
+    <div class="zk-panel">
+      <h3>棚を巡る</h3>
+      <div class="zk-chips">
+        <a class="zk-chip" href="disco.html">ディスコグラフィーの棚</a>
+        <button class="zk-chip" id="zkProfBtn">プロフィールの棚</button>
+        <button class="zk-chip" id="zkHistBtn">ライブ履歴の棚</button>
+      </div>
+      <div class="zk-members" id="zkMembers">
+        <a href="rina.html">結城りな</a><a href="riju.html">村星りじゅ</a><a href="sora.html">茜空</a><a href="moa.html">芹澤もあ</a><a href="ruri.html">葵るり</a><a href="yu.html">宮沢友</a><a href="koharu.html">若菜こはる</a>
+      </div>
+      <p class="zk-note">この部屋は少しずつ育っていきます。棚が本でいっぱいになるほど、部屋は横へ広がっていく予定です。彼女は操り木を引いたり、軽くつついたりして動かせます。出てきてほしくないときは「静かにする」をどうぞ。</p>
+    </div>
+  </div>
 </div>
+<div class="zk-toast" id="zkToast"></div>
+
 <script>
 /**
  * ============================================================================
@@ -1493,15 +1363,32 @@ window.MarionetteModel = (() => {
   };
 })();
 </script>
+
 <script>
 (function(){
-  // 静かにする（彼女を隠す／出す）
-  var doll = document.getElementById('zkDoll'), quiet = false;
-  document.getElementById('zkQuiet').addEventListener('click', function(){
-    quiet = !quiet;
-    doll.style.display = quiet ? 'none' : '';
-    this.textContent = quiet ? '起こす' : '静かにする';
-  });
+  "use strict";
+  // 彼女は窓辺に座る（モデルのマークアップは .zk-doll 内）
+  // 窓辺に座るプリセット
+  var sitTimer = null;
+  function sit(){
+    if(!window.MarionetteModel) return;
+    try {
+      MarionetteModel.registerPreset('windowSit', { duration: 2600, loop: true, keyframes: [
+        { t: 0.0, barY: 0.42, barX: 0.0, rightKneePull: 0.9, leftKneePull: 0.9, rightHandPull: 0.15, leftHandPull: 0.15, headTilt: 0.04 },
+        { t: 0.5, barY: 0.45, barX: 0.03, rightKneePull: 0.92, leftKneePull: 0.88, rightHandPull: 0.18, leftHandPull: 0.12, headTilt: -0.03 },
+        { t: 1.0, barY: 0.42, barX: 0.0, rightKneePull: 0.9, leftKneePull: 0.9, rightHandPull: 0.15, leftHandPull: 0.15, headTilt: 0.04 }
+      ]});
+      MarionetteModel.playPreset('windowSit');
+    } catch(e) {}
+  }
+  function act(name, backMs){
+    if(!window.MarionetteModel) return;
+    MarionetteModel.playPreset(name);
+    clearTimeout(sitTimer);
+    sitTimer = setTimeout(sit, backMs || 6000);
+  }
+  setTimeout(sit, 400);
+
   // 世界の流れ：時間は実時刻で流れ、天気は季節とランダムで勝手に変わる（来客は操作しない）
   var wx = document.getElementById('zkWx'), view = document.getElementById('zkView'), tint = document.getElementById('zkTint');
   var mode = '', timer = null, curHour = 17, curPeriod = 'evening';
@@ -1519,9 +1406,9 @@ window.MarionetteModel = (() => {
   }
   function setWx(w){
     mode = w; clearWx();
-    if(w==='rain'){ for(var i=0;i<50;i++){ var d=document.createElement('div'); d.className='zk-drop'; d.style.left=(Math.random()*100)+'%'; d.style.top=(Math.random()*100)+'%'; wx.appendChild(d); }
+    if(w==='rain'){ for(var i=0;i<60;i++){ var d=document.createElement('div'); d.className='zk-drop'; d.style.left=(Math.random()*100)+'%'; d.style.top=(Math.random()*100)+'%'; wx.appendChild(d); }
       timer=setInterval(function(){ wx.querySelectorAll('.zk-drop').forEach(function(d){ var t=parseFloat(d.style.top)+4; if(t>102)t=-4; d.style.top=t+'%'; }); },50); }
-    if(w==='snow'){ for(var i=0;i<36;i++){ var f=document.createElement('div'); f.className='zk-flake'; f.textContent='●'; f.style.fontSize=(3+Math.random()*4)+'px'; f.style.left=(Math.random()*100)+'%'; f.style.top=(Math.random()*100)+'%'; wx.appendChild(f); }
+    if(w==='snow'){ for(var i=0;i<44;i++){ var f=document.createElement('div'); f.className='zk-flake'; f.textContent='●'; f.style.fontSize=(3+Math.random()*4)+'px'; f.style.left=(Math.random()*100)+'%'; f.style.top=(Math.random()*100)+'%'; wx.appendChild(f); }
       timer=setInterval(function(){ wx.querySelectorAll('.zk-flake').forEach(function(d){ var t=parseFloat(d.style.top)+0.7; if(t>102)t=-3; d.style.top=t+'%'; }); },60); }
     document.dispatchEvent(new CustomEvent('library:envchange',{detail:{period:curPeriod, weather:mode||'clear', hour:curHour}}));
   }
@@ -1546,24 +1433,15 @@ window.MarionetteModel = (() => {
     if(winter){ w = r<0.22 ? 'snow' : (r<0.30 ? 'rain' : 'clear'); }
     else { w = r<0.16 ? 'rain' : 'clear'; }
     setWx(w);
-    // 夏の夜は、まれに花火
     var h = new Date().getHours();
     if(summer && h>=19 && h<21 && Math.random()<0.10){ setTimeout(fireworks, 4000); }
   }
-  // 彼女をタップしたら反応する
-  var dollEl = document.getElementById('zkDoll');
-  dollEl.style.cursor = 'pointer';
-  dollEl.addEventListener('click', function(){
-    if(!window.MarionetteModel) return;
-    var acts = ['wave','guide','bow'];
-    MarionetteModel.playPreset(acts[Math.floor(Math.random()*acts.length)]);
-  });
-  // 世界の時計：実時刻で流れ、天気は数分ごとに抽選し直す
   applyHour(new Date().getHours());
   rollWeather();
   setInterval(function(){ applyHour(new Date().getHours()); }, 60000);
   setInterval(rollWeather, 240000);
-  // 来訪の挨拶：初めての人と、常連さんで言葉を変える（台詞は仮置き。台本で育てる）
+
+  // 吹き出しと来訪の挨拶（初めての人と常連さんで言葉が変わる。台詞は仮置き）
   var bubble = document.getElementById('zkBubble'), bTimer = null;
   function say(text, holdMs){
     bubble.textContent = text;
@@ -1579,26 +1457,37 @@ window.MarionetteModel = (() => {
       localStorage.setItem('zukanLastVisit', String(Date.now()));
     } catch (e) {}
     setTimeout(function(){
-      if(!window.MarionetteModel) return;
-      if(visits === 0){
-        MarionetteModel.playPreset('wave');
-        say('あら、見ない顔ね。いらっしゃい、図書室へようこそ');
-      } else {
-        MarionetteModel.playPreset('guide');
-        say('あら、また来てくれたのね。ごゆっくりしていってね');
-      }
-    }, 1400);
+      if(visits === 0){ act('wave', 6500); say('あら、見ない顔ね。いらっしゃい、図書室へようこそ'); }
+      else { act('guide', 6500); say('あら、また来てくれたのね。ごゆっくりしていってね'); }
+    }, 1500);
   })();
-  // 棚
-  var toast = document.getElementById('zkToast'), tt = null;
-  document.getElementById('zkHistBtn').addEventListener('click', function(){
-    toast.textContent = 'ライブ履歴の棚は準備中です'; toast.classList.add('show');
-    clearTimeout(tt); tt = setTimeout(function(){ toast.classList.remove('show'); }, 2200);
+
+  // タップで反応（ひとしきり動いたら、窓辺の座り姿に戻る）
+  document.getElementById('zkDoll').addEventListener('click', function(){
+    var acts = ['wave','guide','bow'];
+    act(acts[Math.floor(Math.random()*acts.length)], 5500);
   });
-  var profPanel = document.getElementById('zkProfPanel');
-  document.getElementById('zkProfBtn').addEventListener('click', function(){ profPanel.hidden = !profPanel.hidden; });
-  // 初期状態：実時刻
-  applyHour(new Date().getHours());
+
+  // 静かにする
+  var quiet = false;
+  document.getElementById('zkQuiet').addEventListener('click', function(){
+    quiet = !quiet;
+    document.getElementById('zkDoll').style.display = quiet ? 'none' : '';
+    bubble.style.display = quiet ? 'none' : '';
+    this.textContent = quiet ? '起こす' : '静かにする';
+  });
+
+  // 棚
+  document.getElementById('zkProfBtn').addEventListener('click', function(){
+    document.getElementById('zkMembers').classList.toggle('open');
+  });
+  var toast = document.getElementById('zkToast'), tTimer = null;
+  document.getElementById('zkHistBtn').addEventListener('click', function(){
+    toast.textContent = 'ライブ履歴の棚は準備中です';
+    toast.classList.add('show');
+    clearTimeout(tTimer);
+    tTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2600);
+  });
 })();
 </script>
 </body>
