@@ -356,7 +356,7 @@ gtag('config', 'G-0RF123WR73');
   <div id="zukOverlay" hidden>
     <div class="zuk-ov-back" id="zukBack"></div>
     <div class="zuk-ov-box">
-      <video id="zukVid" src="img/zukan-opening.mp4" playsinline preload="metadata"></video>
+      <video id="zukVid" src="img/zukan-opening.mp4" playsinline preload="auto"></video>
       <div class="zuk-ov-btns">
         <button type="button" id="zukSound">音：オン</button>
         <button type="button" id="zukSkip">図書室へ →</button>
@@ -1083,10 +1083,11 @@ gtag('config', 'G-0RF123WR73');
     var ov = document.getElementById("zukOverlay");
     var vid = document.getElementById("zukVid");
     var soundBtn = document.getElementById("zukSound");
-    var soundOn = true, done = false;
+    var soundOn = true, done = false, fallTimer = null;
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function go() { if (done) return; done = true; window.location.href = "zukan.html"; }
+    function go() { if (done) return; done = true; if (fallTimer) { clearTimeout(fallTimer); fallTimer = null; } window.location.href = "zukan.html"; }
     function closeZuk() {
+      if (fallTimer) { clearTimeout(fallTimer); fallTimer = null; }
       try { vid.pause(); } catch (e) {}
       ov.hidden = true;
       document.body.style.overflow = "";
@@ -1100,6 +1101,8 @@ gtag('config', 'G-0RF123WR73');
       try { vid.currentTime = 0; } catch (e) {}
       var p = vid.play();
       if (p && p.catch) p.catch(function() {});
+      if (fallTimer) clearTimeout(fallTimer);
+      fallTimer = setTimeout(go, 11500);
     };
     vid.addEventListener("ended", go);
     vid.addEventListener("click", go);
