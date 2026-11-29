@@ -353,6 +353,17 @@ gtag('config', 'G-0RF123WR73');
     <button type="button" class="lind-ov-close" id="lindClose">✕ とじる</button>
   </div>
 </div>
+  <div id="zukOverlay" hidden>
+    <div class="zuk-ov-back" id="zukBack"></div>
+    <div class="zuk-ov-box">
+      <video id="zukVid" src="img/zukan-opening.mp4" playsinline preload="metadata"></video>
+      <div class="zuk-ov-btns">
+        <button type="button" id="zukSound">音：オン</button>
+        <button type="button" id="zukSkip">図書室へ →</button>
+        <button type="button" id="zukClose">✕ とじる</button>
+      </div>
+    </div>
+  </div>
   </section>
   <style>
 .doors3-lead{text-align:center;font-weight:700;margin:14px 0 10px;color:#666}
@@ -573,6 +584,14 @@ gtag('config', 'G-0RF123WR73');
     .lind-ov-back{position:absolute;inset:0;background:rgba(20,30,50,.55)}
     .lind-ov-box{position:relative;width:min(92vw,420px);padding:10px}
     .lind-ov-close{margin:12px auto 0;display:block;border:none;border-radius:999px;padding:8px 18px;background:#fff;color:#2a4b7c;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25);font-family:inherit}
+    /* 図鑑の扉オーバーレイ */
+    #zukOverlay{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center}
+    #zukOverlay[hidden]{display:none}
+    .zuk-ov-back{position:absolute;inset:0;background:rgba(24,20,14,.72)}
+    .zuk-ov-box{position:relative;width:min(92vw,400px);padding:10px;text-align:center}
+    .zuk-ov-box video{width:100%;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.5);background:#000}
+    .zuk-ov-btns{display:flex;gap:8px;justify-content:center;margin-top:12px}
+    .zuk-ov-btns button{border:none;border-radius:999px;padding:8px 18px;background:#fff;color:#6b4a1f;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25);font-family:inherit}
   </style>
   <script>
   (function(){
@@ -605,7 +624,7 @@ gtag('config', 'G-0RF123WR73');
         b.type='button'; b.className='doors3-door'+(i===sel?' sel':'');
         var sparks = d.id==='kira' ? '<span class="doors3-mowa"></span><span class="doors3-spark" style="left:12%;top:14%;font-size:14px">✦</span><span class="doors3-spark" style="right:14%;top:30%;font-size:11px;animation-delay:.6s">✦</span><span class="doors3-spark" style="left:20%;bottom:16%;font-size:10px;animation-delay:1.1s">✦</span>' : '';
         b.innerHTML='<div class="doors3-face '+d.cls+'">'+sparks+icon(d.icon)+'<div class="doors3-name">'+d.name+'</div><div class="doors3-song">♪ '+d.song+'</div><span class="doors3-knob"></span></div>';
-        b.addEventListener('click',function(){ if(d.id==='lind'){ if(window.openLindDoor){ window.openLindDoor(); } else { sel=i; render(); } return; } if(d.link){ openDoor(d,b); return; } sel=i; render(); });
+        b.addEventListener('click',function(){ if(d.id==='lind'){ if(window.openLindDoor){ window.openLindDoor(); } else { sel=i; render(); } return; } if(d.id==='after'){ if(window.openZukanDoor){ window.openZukanDoor(); } else { sel=i; render(); } return; } if(d.link){ openDoor(d,b); return; } sel=i; render(); });
         wrap.appendChild(b);
       });
       var d=DOORS[sel];
@@ -1057,6 +1076,41 @@ gtag('config', 'G-0RF123WR73');
     }
     document.getElementById("lindClose").addEventListener("click", closeLind);
     document.getElementById("lindBack").addEventListener("click", closeLind);
+  })();
+  </script>
+  <script>
+  (function() {
+    var ov = document.getElementById("zukOverlay");
+    var vid = document.getElementById("zukVid");
+    var soundBtn = document.getElementById("zukSound");
+    var soundOn = true, done = false;
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function go() { if (done) return; done = true; window.location.href = "zukan.html"; }
+    function closeZuk() {
+      try { vid.pause(); } catch (e) {}
+      ov.hidden = true;
+      document.body.style.overflow = "";
+    }
+    window.openZukanDoor = function() {
+      if (reduced) { go(); return; }
+      done = false;
+      ov.hidden = false;
+      document.body.style.overflow = "hidden";
+      vid.muted = !soundOn;
+      try { vid.currentTime = 0; } catch (e) {}
+      var p = vid.play();
+      if (p && p.catch) p.catch(function() {});
+    };
+    vid.addEventListener("ended", go);
+    vid.addEventListener("click", go);
+    document.getElementById("zukSkip").addEventListener("click", go);
+    document.getElementById("zukClose").addEventListener("click", closeZuk);
+    document.getElementById("zukBack").addEventListener("click", closeZuk);
+    soundBtn.addEventListener("click", function() {
+      soundOn = !soundOn;
+      vid.muted = !soundOn;
+      soundBtn.textContent = soundOn ? "音：オン" : "音：オフ";
+    });
   })();
   </script>
 
