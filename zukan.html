@@ -78,7 +78,7 @@
   #hotDisco{left:0;top:12vh;width:31vw;height:24vh}
   #hotProf{left:0;top:37vh;width:31vw;height:24vh}
   #hotLives{left:31vw;top:12vh;width:29vw;height:24vh}
-  .zk-shadow{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);width:150px;height:28px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.6),rgba(0,0,0,0) 68%);opacity:0;transition:opacity .6s;pointer-events:none;z-index:1}
+  .zk-shadow{position:absolute;left:50%;top:75%;transform:translate(-50%,-50%);width:160px;height:30px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,0));opacity:0;transition:opacity .6s;pointer-events:none;z-index:5}
 </style>
 </head>
 <body>
@@ -1453,6 +1453,8 @@ window.MarionetteModel = (() => {
     else if(p.pose && window.MarionetteModel){ clearTimeout(sitTimer); MarionetteModel.playPreset(p.pose); }
     return true;
   }
+  var zkSh = document.getElementById('zkShadow');
+  if(zkSh && dollBox) dollBox.appendChild(zkSh);
   window.goPlace = goPlace;
   // 説明表示は一定時間で消える（画面のどこかを触ればまた出る）
   var lastUI = Date.now();
