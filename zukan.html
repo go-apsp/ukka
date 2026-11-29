@@ -43,6 +43,9 @@
 .zk-mpanel h4{margin:0 0 8px;font-size:13px;color:#5a4632}
 .zk-mpanel a{display:block;padding:6px 2px;color:#8a5a1d;text-decoration:none;font-weight:700;font-size:14px;border-bottom:1px dashed #e5d9c8}
 .zk-mpanel a:last-child{border-bottom:none}
+.zk-bubble{position:absolute;z-index:7;left:50%;top:6%;transform:translateX(-50%) translateY(6px);max-width:82%;background:#fffdf7;color:#4a3826;border:2px solid #4a3826;border-radius:14px;padding:8px 13px;font-size:13.5px;font-weight:700;line-height:1.55;opacity:0;transition:.35s;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.zk-bubble.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.zk-bubble::after{content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);border:5px solid transparent;border-top:7px solid #4a3826}
 .zk-note{font-size:12px;color:#998a76;margin-top:10px;line-height:1.7}
 
   
@@ -183,6 +186,7 @@
 
 <div class="zk-scroll" id="zkScroll"><div class="zk-inner">
   <div class="zk-bay zk-bay1"><span class="zk-baytag">住人の隅</span>
+    <div class="zk-bubble" id="zkBubble"></div>
     <div class="zk-doll" id="zkDoll">
 
 <div class="stage-wrap">
@@ -1559,6 +1563,32 @@ window.MarionetteModel = (() => {
   rollWeather();
   setInterval(function(){ applyHour(new Date().getHours()); }, 60000);
   setInterval(rollWeather, 240000);
+  // 来訪の挨拶：初めての人と、常連さんで言葉を変える（台詞は仮置き。台本で育てる）
+  var bubble = document.getElementById('zkBubble'), bTimer = null;
+  function say(text, holdMs){
+    bubble.textContent = text;
+    bubble.classList.add('show');
+    clearTimeout(bTimer);
+    bTimer = setTimeout(function(){ bubble.classList.remove('show'); }, holdMs || 5200);
+  }
+  (function greet(){
+    var visits = 0;
+    try {
+      visits = parseInt(localStorage.getItem('zukanVisits') || '0', 10) || 0;
+      localStorage.setItem('zukanVisits', String(visits + 1));
+      localStorage.setItem('zukanLastVisit', String(Date.now()));
+    } catch (e) {}
+    setTimeout(function(){
+      if(!window.MarionetteModel) return;
+      if(visits === 0){
+        MarionetteModel.playPreset('wave');
+        say('あら、見ない顔ね。いらっしゃい、図書室へようこそ');
+      } else {
+        MarionetteModel.playPreset('guide');
+        say('あら、また来てくれたのね。ごゆっくりしていってね');
+      }
+    }, 1400);
+  })();
   // 棚
   var toast = document.getElementById('zkToast'), tt = null;
   document.getElementById('zkHistBtn').addEventListener('click', function(){
