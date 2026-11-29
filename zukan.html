@@ -53,6 +53,21 @@
   #zkQuiet{position:fixed;z-index:9;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));border:1.5px solid rgba(255,233,196,.6);background:rgba(26,16,38,.55);color:#ffe9c4;border-radius:999px;padding:7px 13px;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer}
   .zk-toast{position:fixed;z-index:10;left:50%;bottom:64px;transform:translateX(-50%) translateY(20px);background:#2b1d33;color:#ffe9c4;border:1.5px solid #ffe9c4;border-radius:999px;padding:9px 18px;font-size:13px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
   .zk-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .zk-die{position:fixed;z-index:9;right:12vw;top:44vh;width:56px;height:56px;background:#fffdf7;border:2.5px solid #4a3826;border-radius:13px;display:none;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+  .zk-die.show{display:block}
+  .zk-die.rolling{animation:zkRoll .12s linear infinite}
+  @keyframes zkRoll{0%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(6deg) translateY(-7px)}100%{transform:rotate(-5deg) translateY(1px)}}
+  .zk-pip{position:absolute;width:11px;height:11px;border-radius:50%;background:#4a3826;transform:translate(-50%,-50%)}
+  .zk-card{position:fixed;z-index:11;left:50%;top:44%;width:min(80vw,300px);transform:translate(-50%,-50%) rotateY(90deg);background:linear-gradient(160deg,#3a2b4d,#241833);border:2px solid #d8b56a;border-radius:14px;color:#ffe9c4;padding:18px 18px 14px;text-align:center;opacity:0;pointer-events:none;transition:transform .45s ease,opacity .3s;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+  .zk-card.show{transform:translate(-50%,-50%) rotateY(0);opacity:1;pointer-events:auto}
+  .zk-card .zk-card-lab{font-size:10.5px;letter-spacing:.18em;color:#d8b56a}
+  .zk-card .zk-card-date{font-size:19px;font-weight:800;margin:7px 0 3px}
+  .zk-card .zk-card-title{font-size:14.5px;font-weight:700;line-height:1.55}
+  .zk-card .zk-card-venue{font-size:12px;opacity:.85;margin-top:5px}
+  .zk-card .zk-card-close{font-size:10.5px;opacity:.65;margin-top:11px}
+  .zk-choices{position:fixed;z-index:9;right:4vw;top:calc(15vh + 74px);display:none;gap:8px}
+  .zk-choices.show{display:flex}
+  .zk-choices button{border:2px solid #4a3826;background:#fffdf7;color:#4a3826;border-radius:999px;padding:7px 15px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 </style>
 </head>
 <body>
@@ -439,6 +454,15 @@
   </div>
 </div>
 <div class="zk-toast" id="zkToast"></div>
+<div class="zk-die" id="zkDie"></div>
+<div class="zk-card" id="zkCard">
+  <div class="zk-card-lab">― 今日は何があった日 ―</div>
+  <div class="zk-card-date" id="zkCardDate"></div>
+  <div class="zk-card-title" id="zkCardTitle"></div>
+  <div class="zk-card-venue" id="zkCardVenue"></div>
+  <div class="zk-card-close">（タップで閉じる）</div>
+</div>
+<div class="zk-choices" id="zkChoices"></div>
 
 <script>
 /**
@@ -1364,6 +1388,8 @@ window.MarionetteModel = (() => {
 })();
 </script>
 
+<script src="lives.js?v=1"></script>
+<script src="stories.js?v=1"></script>
 <script>
 (function(){
   "use strict";
@@ -1491,6 +1517,7 @@ window.MarionetteModel = (() => {
 
   // タップで反応（ひとしきり動いたら、窓辺の座り姿に戻る）
   document.getElementById('zkDoll').addEventListener('click', function(){
+    if(window.__zkTapHook && window.__zkTapHook()) return;
     var acts = ['wave','guide','bow'];
     act(acts[Math.floor(Math.random()*acts.length)], 5500);
   });
@@ -1499,6 +1526,7 @@ window.MarionetteModel = (() => {
   var quiet = false;
   document.getElementById('zkQuiet').addEventListener('click', function(){
     quiet = !quiet;
+    if(quiet && ZK.token) ZK.token.cancelled = true;
     document.getElementById('zkDoll').style.display = quiet ? 'none' : '';
     bubble.style.display = quiet ? 'none' : '';
     this.textContent = quiet ? '起こす' : '静かにする';
@@ -1508,6 +1536,182 @@ window.MarionetteModel = (() => {
   document.getElementById('zkProfBtn').addEventListener('click', function(){
     document.getElementById('zkMembers').classList.toggle('open');
   });
+
+  // ===== 台本プレイヤー（使用書のテキスト形式を読んで演じる） =====
+  var ZK = { playing: false, lastEnd: 0, lastAct: Date.now(), token: null, tapPlayed: false };
+  document.addEventListener('pointerdown', function(){ ZK.lastAct = Date.now(); }, true);
+  function zsleep(ms, token){ return new Promise(function(res){ var t0 = Date.now(); (function chk(){ if(token && token.cancelled) return res(); if(Date.now()-t0 >= ms) return res(); setTimeout(chk, 100); })(); }); }
+  function mdOf(d){ return ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2); }
+  function findCandidates(){
+    if(!window.ZK_LIVES) return [];
+    var now = new Date();
+    for(var off = 0; off <= 3; off++){
+      var ds = off === 0 ? [0] : [off, -off];
+      for(var i = 0; i < ds.length; i++){
+        var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ds[i]);
+        var rows = ZK_LIVES[mdOf(d)];
+        if(rows && rows.length){
+          return rows.map(function(r){ return { y: r.y, m: d.getMonth()+1, d: d.getDate(), t: r.t, v: r.v }; });
+        }
+      }
+    }
+    return [];
+  }
+  function entryText(e){ return e ? (e.y + '年' + e.m + '月' + e.d + '日、' + e.t + '（' + e.v + '）') : ''; }
+  function parseStory(text){
+    var lines = text.split('\n'), header = {}, blocks = [], cur = null, step = null, inHead = true;
+    function newBlock(label){ cur = { label: label, steps: [] }; blocks.push(cur); step = null; }
+    function newStep(){ step = {}; if(!cur) newBlock(null); cur.steps.push(step); }
+    function seg(s, st){
+      if(!s) return;
+      if(s.indexOf('選択肢：') === 0){
+        st.choice = { options: [], timeout: null };
+        s.slice(4).split('／').forEach(function(o){ var p = o.split('→'); if(p.length === 2) st.choice.options.push({ label: p[0].trim(), target: p[1].trim() }); });
+        return;
+      }
+      var m;
+      if((m = s.match(/^動き：(.+)$/))) st.preset = m[1].trim();
+      else if((m = s.match(/^表情：(.+)$/))) st.expr = m[1].trim();
+      else if((m = s.match(/^台詞「(.*)」$/))) st.say = m[1];
+      else if((m = s.match(/^台詞：(.+)$/))) st.say = m[1];
+      else if((m = s.match(/^移動：(.+)$/))) st.move = m[1].trim();
+      else if((m = s.match(/^待ち：(\d+)/))) st.wait = parseInt(m[1], 10);
+      else if(s === '（サイコロ）') st.dice = true;
+    }
+    lines.forEach(function(raw){
+      var t = raw.trim(); if(!t) return;
+      var lm = t.match(/^（(.+)）$/);
+      if(lm && lm[1] !== 'おわり' && lm[1] !== 'サイコロ' && !/応答がなければ/.test(lm[1])){ inHead = false; newBlock(lm[1]); return; }
+      if(lm && lm[1] === 'おわり'){ if(!cur) newBlock(null); cur.steps.push({ end: true }); step = null; return; }
+      var tm = t.match(/^（(\d+)秒応答がなければ→(.+)）$/);
+      if(tm && step && step.choice){ step.choice.timeout = { sec: parseInt(tm[1], 10), target: tm[2].trim() }; return; }
+      var sm = t.match(/^(\d+)[.．]\s*(.*)$/);
+      if(sm){ inHead = false; newStep(); sm[2].split('／').forEach(function(s2){ seg(s2.trim(), step); }); return; }
+      if(inHead){ var hm = t.match(/^([^：]+)：(.+)$/); if(hm){ header[hm[1].trim()] = hm[2].trim(); return; } }
+      if(step) seg(t, step);
+    });
+    return { header: header, blocks: blocks };
+  }
+  var PIPS = { 1: [[50,50]], 2: [[28,28],[72,72]], 3: [[26,26],[50,50],[74,74]], 4: [[28,28],[72,28],[28,72],[72,72]], 5: [[26,26],[74,26],[50,50],[26,74],[74,74]], 6: [[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]] };
+  function drawDie(face){
+    var die = document.getElementById('zkDie');
+    die.innerHTML = '';
+    PIPS[face].forEach(function(p){ var s = document.createElement('div'); s.className = 'zk-pip'; s.style.left = p[0] + '%'; s.style.top = p[1] + '%'; die.appendChild(s); });
+  }
+  function doDice(token, cands){
+    return new Promise(function(resolve){
+      var die = document.getElementById('zkDie');
+      var roll = 1 + Math.floor(Math.random() * 6);
+      die.classList.add('show', 'rolling');
+      var iv = setInterval(function(){ drawDie(1 + Math.floor(Math.random() * 6)); }, 120);
+      setTimeout(function(){
+        clearInterval(iv); die.classList.remove('rolling'); drawDie(roll);
+        setTimeout(function(){
+          die.classList.remove('show');
+          var e = cands.length ? cands[(roll - 1) % cands.length] : null;
+          if(e){
+            document.getElementById('zkCardDate').textContent = e.y + '年' + e.m + '月' + e.d + '日';
+            document.getElementById('zkCardTitle').textContent = e.t;
+            document.getElementById('zkCardVenue').textContent = e.v;
+            var card = document.getElementById('zkCard');
+            card.classList.add('show');
+            var done = false;
+            function close(){ if(done) return; done = true; card.classList.remove('show'); card.removeEventListener('click', close); resolve(e); }
+            card.addEventListener('click', close);
+            setTimeout(close, 8000);
+          } else resolve(null);
+        }, 1100);
+      }, 950);
+    });
+  }
+  function doChoice(choice, token){
+    return new Promise(function(resolve){
+      var box = document.getElementById('zkChoices');
+      box.innerHTML = '';
+      var done = false;
+      function fin(target){ if(done) return; done = true; box.classList.remove('show'); box.innerHTML = ''; resolve(target); }
+      choice.options.forEach(function(o){
+        var b = document.createElement('button'); b.textContent = o.label;
+        b.addEventListener('click', function(){ fin(o.target); });
+        box.appendChild(b);
+      });
+      box.classList.add('show');
+      if(choice.timeout) setTimeout(function(){ fin(choice.timeout.target); }, choice.timeout.sec * 1000);
+      (function watch(){ if(done) return; if(token && token.cancelled) return fin(null); setTimeout(watch, 150); })();
+    });
+  }
+  function fillSlots(s, ctx){
+    var e = ctx.slotEntry || (ctx.cands.length ? ctx.cands[0] : null);
+    return s.split('{今日は何があった日}').join(entryText(e)).split('{今日のライブ}').join(entryText(e));
+  }
+  async function runStory(story, token){
+    var parsed = parseStory(story.text);
+    var ctx = { cands: findCandidates(), slotEntry: null };
+    if(parsed.header['場面']) goPlace(parsed.header['場面'].replace(/（.+）$/, ''));
+    var bi = 0;
+    while(bi < parsed.blocks.length){
+      var block = parsed.blocks[bi]; var jumped = false;
+      for(var si = 0; si < block.steps.length; si++){
+        if(token.cancelled) return;
+        var st = block.steps[si];
+        if(st.end) return;
+        if(st.move){ goPlace(st.move); await zsleep(1400, token); }
+        if(st.dice || st.preset === 'dice'){ ctx.slotEntry = await doDice(token, ctx.cands); }
+        else if(st.preset && window.MarionetteModel){ try { MarionetteModel.playPreset(st.preset); } catch(e) {} }
+        if(st.expr && window.MarionetteModel){ try { MarionetteModel.setExpression(st.expr); } catch(e) {} }
+        if(st.say){
+          var txt = fillSlots(st.say, ctx);
+          say(txt, Math.min(2400 + txt.length * 110, 8000));
+          await zsleep(st.wait ? st.wait * 1000 : Math.min(2000 + txt.length * 110, 7500), token);
+        } else if(st.wait){ await zsleep(st.wait * 1000, token); }
+        if(st.choice){
+          var target = await doChoice(st.choice, token);
+          if(token.cancelled) return;
+          var nb = parsed.blocks.findIndex(function(b){ return b.label === target; });
+          if(nb >= 0){ bi = nb; jumped = true; break; }
+        }
+      }
+      if(!jumped) bi++;
+    }
+  }
+  function eligible(story, trigger){
+    var parsed = parseStory(story.text);
+    if(parsed.header['きっかけ'] !== trigger) return false;
+    if(story.text.indexOf('{今日は何があった日}') >= 0 && findCandidates().length === 0) return false;
+    return true;
+  }
+  function playStory(story){
+    if(ZK.playing || quiet) return false;
+    ZK.playing = true;
+    var token = { cancelled: false }; ZK.token = token;
+    runStory(story, token).then(function(){
+      ZK.playing = false; ZK.lastEnd = Date.now(); ZK.lastAct = Date.now();
+      if(!quiet) goPlace('窓辺');
+    });
+    return true;
+  }
+  window.__zkTapHook = function(){
+    if(ZK.playing || quiet) return ZK.playing;
+    if(ZK.tapPlayed) return false;
+    var s = (window.ZK_STORIES || []).find(function(x){ return eligible(x, '彼女をタップした時'); });
+    if(s){ ZK.tapPlayed = true; return playStory(s); }
+    return false;
+  };
+  setInterval(function(){
+    if(ZK.playing || quiet) return;
+    if(Date.now() - ZK.lastAct < 30000) return;
+    if(Date.now() - ZK.lastEnd < 60000) return;
+    var list = (window.ZK_STORIES || []).filter(function(x){ return eligible(x, 'しばらく何もない時'); });
+    if(list.length) playStory(list[Math.floor(Math.random() * list.length)]);
+  }, 5000);
+  (function(){
+    var m = /[?&]story=([^&]+)/.exec(location.search);
+    if(m){ var id = decodeURIComponent(m[1]); setTimeout(function(){
+      var s = (window.ZK_STORIES || []).find(function(x){ return x.id === id; });
+      if(s) playStory(s);
+    }, 2600); }
+  })();
+
   var toast = document.getElementById('zkToast'), tTimer = null;
   document.getElementById('zkHistBtn').addEventListener('click', function(){
     toast.textContent = 'ライブ履歴の棚は準備中です';
