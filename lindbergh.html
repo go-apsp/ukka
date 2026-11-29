@@ -15,10 +15,24 @@ gtag('js', new Date());
 gtag('config', 'G-0RF123WR73');
 </script>
 <style>
-.lind-soon{margin:26px auto 6px;max-width:520px;background:#fff;border:2px solid #bcd8f7;border-radius:16px;padding:26px 18px;text-align:center}
-.lind-soon .pl{font-size:34px;line-height:1;display:block;margin-bottom:10px}
-.lind-soon p{margin:0;font-size:1.02em;font-weight:700;color:#2b6fe2}
-.lind-soon small{display:block;margin-top:8px;font-weight:400;color:#666;font-size:.85em;line-height:1.7}
+.lind-sky{position:relative;height:190px;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#79b8f3 0%,#b8dcfa 55%,#eef6ff 100%);box-shadow:0 6px 18px rgba(43,111,226,.18);margin:14px 0 6px}
+.lind-sky svg{display:block;width:100%;height:100%}
+.lind-cloud{position:absolute;color:#fff;opacity:.75;font-size:22px;animation:lindDrift 16s ease-in-out infinite alternate}
+@keyframes lindDrift{from{transform:translateX(-8px)}to{transform:translateX(12px)}}
+.prop-blade{transform-origin:36px 2px;animation:lindProp .11s linear infinite}
+@keyframes lindProp{0%{transform:scaleY(1);opacity:.9}50%{transform:scaleY(.2);opacity:.45}100%{transform:scaleY(1);opacity:.9}}
+.scarf-wave{transform-origin:-2px -13px;animation:lindScarf .36s ease-in-out infinite alternate}
+@keyframes lindScarf{from{transform:rotate(-6deg) scaleX(.96)}to{transform:rotate(8deg) scaleX(1.06)}}
+.story-head{margin:20px 0 4px;text-align:center}
+.story-head .s-no{font-size:11px;font-weight:700;letter-spacing:.22em;color:#2b6fe2}
+.story-head .s-title{font-family:"Zen Maru Gothic","M PLUS Rounded 1c",sans-serif;font-size:26px;font-weight:900;color:#1f3352;margin-top:2px}
+.scene{background:#fff;border:2px solid #d7e7fa;border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:0 3px 10px rgba(43,111,226,.07)}
+.scene .sc-no{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.14em;color:#fff;background:#57b6e8;border-radius:999px;padding:2px 10px}
+.scene h3{margin:8px 0 6px;font-size:1.05em;color:#1f3352}
+.scene p{margin:0;font-size:.94em;line-height:1.85}
+.story-next{margin:16px 0 4px;text-align:center;font-weight:700;color:#2b6fe2;background:#eef6ff;border:1px dashed #9cc4f2;border-radius:12px;padding:12px}
+.story-note{margin-top:14px;font-size:.8em;color:#888;line-height:1.7}
+@media (prefers-reduced-motion: reduce){.lind-cloud,.prop-blade,.scarf-wave{animation:none}}
 </style>
 </head>
 <body>
@@ -27,18 +41,130 @@ gtag('config', 'G-0RF123WR73');
   <div class="member" id="lindbergh">
     <p class="mname">辿る扉</p>
     <p class="yomi">♪ リンドバーグ ／ HISTORY &amp; STORIES</p>
-    <p class="lead">イベントの深掘りや、これまでの歩みを辿る入口です。大西洋を飛んだリンドバーグのように、過去の共演や出来事を空から眺めて「あの縁がここに繋がっていたのか」を見つけに行きます。</p>
-    <div class="tags">
-      <span class="tag">ukkaの歩み</span>
-      <span class="tag">縁を辿る</span>
-      <span class="tag">紙芝居</span>
+    <p class="lead">ukkaの歩みを、紙芝居のように1枚ずつめくっていく場所です。出来事と出来事を線でつないで、過去から現在へ、そして未来へ。まずは、いちばん最初の物語から。</p>
+
+    <div class="lind-sky" aria-hidden="true">
+      <span class="lind-cloud" style="left:8%;top:16px">☁</span>
+      <span class="lind-cloud" style="right:12%;top:44px;animation-delay:-6s;font-size:17px">☁</span>
+      <svg viewBox="0 0 720 190" preserveAspectRatio="xMidYMid meet">
+        <path d="M0 168 Q180 156 360 166 T720 162 L720 190 L0 190 Z" fill="#e5effb"/>
+        <g id="lindPlane" opacity="0">
+        <!-- 風になびくマフラー -->
+        <path
+          class="scarf-wave"
+          d="M-3 -13 Q-14 -16 -23 -11 Q-15 -7 -4 -10 Z"
+          fill="#eb5e55"
+        />
+
+        <!-- 二等身ちびキャラのリンドバーグ（コックピット） -->
+        <g id="chibiLindbergh">
+          <!-- 胴体（パイロットジャケット） -->
+          <path d="M-7 -4 Q-7 -12 0 -12 Q7 -12 7 -4 Z" fill="#6f4e37" />
+          <!-- 頭（二等身バランスの大きめ丸顔） -->
+          <circle cx="1" cy="-21" r="10.2" fill="#ffe0c2" stroke="#7c573c" stroke-width="1" />
+          <!-- 革の飛行帽（耳当て付き） -->
+          <path
+            d="M-9.5 -20 C-10 -31 4 -35 10.5 -25 C7 -28 -2 -28 -4 -21 L-4 -14 C-7.5 -14 -9.5 -16.5 -9.5 -20 Z"
+            fill="#7b4b2a"
+            stroke="#513019"
+            stroke-width="1"
+          />
+          <!-- 飛行帽のあご紐 -->
+          <path d="M-4 -14 Q0 -10 5 -13" fill="none" stroke="#513019" stroke-width="1.2" />
+          <!-- ゴーグルのバンド -->
+          <path d="M-9 -24 Q0 -26 9.5 -24" fill="none" stroke="#3c2a21" stroke-width="2" />
+          <!-- ゴーグル -->
+          <ellipse cx="6.2" cy="-23.2" rx="4.2" ry="3.4" fill="#9de3ff" stroke="#594132" stroke-width="1.6" />
+          <ellipse cx="10.4" cy="-23.2" rx="2.3" ry="2.9" fill="#9de3ff" stroke="#594132" stroke-width="1.4" />
+          <!-- ゴーグルの白いハイライト -->
+          <circle cx="5.2" cy="-24.2" r="1.1" fill="#ffffff" />
+          <!-- ほっぺとにっこり口 -->
+          <circle cx="4.5" cy="-17.5" r="1.5" fill="#f79ca1" opacity="0.7" />
+          <path d="M6.8 -16.8 Q8.5 -15.4 10 -17" fill="none" stroke="#6b3e26" stroke-width="1.2" stroke-linecap="round" />
+        </g>
+
+        <!-- 単葉プロペラ機（1920年代の大西洋横断機風） -->
+        <g id="vintagePlane">
+          <!-- 尾翼（垂直・水平） -->
+          <path d="M-34 -1 L-40 -14 L-30 -13 L-23 -1 Z" fill="url(#planeWingGrad)" stroke="#5b6d82" stroke-width="1.2" />
+          <ellipse cx="-33" cy="0" rx="7" ry="2.2" fill="#cbd5e1" stroke="#5b6d82" stroke-width="1" />
+
+          <!-- 胴体 -->
+          <path
+            d="M-35 0 Q-14 -7 24 -7 L31 -4 L31 6 L22 9 Q-14 8 -35 2 Z"
+            fill="url(#planeBodyGrad)"
+            stroke="#5b6d82"
+            stroke-width="1.3"
+          />
+
+          <!-- 機体のアクセントライン -->
+          <path d="M-28 1 L27 1" stroke="#c89f5d" stroke-width="2" stroke-linecap="round" />
+          <circle cx="21" cy="-2" r="1.3" fill="#5b6d82" />
+          <circle cx="25" cy="-2" r="1.3" fill="#5b6d82" />
+
+          <!-- コックピットの縁（風防） -->
+          <path d="M-9 -6 Q1 -10 11 -6" fill="none" stroke="#513019" stroke-width="2" stroke-linecap="round" />
+          <path d="M10 -7 L15 -13" stroke="#9fd3ff" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+
+          <!-- 単葉の主翼（クラシックな高翼・支柱付き） -->
+          <path
+            d="M-6 -6 L16 -8 L20 -3 L-10 -2 Z"
+            fill="url(#planeWingGrad)"
+            stroke="#5b6d82"
+            stroke-width="1.2"
+          />
+          <line x1="2" y1="-3" x2="10" y2="8" stroke="#6c7d91" stroke-width="1.3" />
+
+          <!-- 脚と車輪 -->
+          <line x1="12" y1="8" x2="16" y2="15" stroke="#5b6d82" stroke-width="1.6" />
+          <line x1="20" y1="8" x2="16" y2="15" stroke="#5b6d82" stroke-width="1.6" />
+          <circle cx="16" cy="16.5" r="4.2" fill="#2f3a48" stroke="#5b6d82" stroke-width="1" />
+          <circle cx="16" cy="16.5" r="1.6" fill="#d9e2ec" />
+
+          <!-- ノーズ＆プロペラ -->
+          <path d="M29 -5 L35 -2 L35 5 L29 7 Z" fill="#9fb0c3" stroke="#5b6d82" stroke-width="1.2" />
+          <ellipse cx="36" cy="1.5" rx="2.6" ry="2.6" fill="#c89f5d" stroke="#7a5b2b" stroke-width="1" />
+          <!-- 回転するプロペラ -->
+          <g class="prop-blade">
+            <ellipse cx="36.5" cy="1.5" rx="1.8" ry="15" fill="#475569" opacity="0.72" />
+            <ellipse cx="36.5" cy="1.5" rx="1" ry="13" fill="#e2e8f0" opacity="0.8" />
+          </g>
+        </g>
+      </g>
+      </svg>
     </div>
 
-    <div class="lind-soon">
-      <span class="pl">✈</span>
-      <p>この扉の先は準備中です</p>
-      <small>ukkaの歩みを1枚ずつめくっていく、紙芝居のようなページを準備しています。</small>
+    <div class="story-head">
+      <div class="s-no">STORY 01</div>
+      <div class="s-title">ルーツ</div>
     </div>
+
+    <div class="scene">
+      <span class="sc-no">場面 1</span>
+      <h3>はじまりの知らせ</h3>
+      <p>2015年のはじめ、私立恵比寿中学の研究生として、新しいグループのメンバー募集が始まりました。その様子を追いかけたのが、BSフジの番組『エビ中＋＋（たすたす）』の中の「桜エビ〜ず前線」というコーナー。物語は、テレビの中と外で、静かに動き出していました。</p>
+    </div>
+
+    <div class="scene">
+      <span class="sc-no">場面 2</span>
+      <h3>4人の桜エビ〜ず</h3>
+      <p>2015年5月23日、水春、川瀬あやめ、村星りじゅ、桜井美里の4人で、「桜エビ〜ず」が発足しました。小さな小さな、桜エビの名前のグループです。</p>
+    </div>
+
+    <div class="scene">
+      <span class="sc-no">場面 3</span>
+      <h3>はじめての大きな空</h3>
+      <p>その夏に茜空が加わって5人になり、2015年8月1日、TOKYO IDOL FESTIVAL 2015で初めてのステージに立ちました。当時の紹介の言葉は、「桜エビは成長してもエビにはならないんです。成長を見守ってください！」。大きな空の下の、記念すべき初飛行でした。</p>
+    </div>
+
+    <div class="scene">
+      <span class="sc-no">場面 4</span>
+      <h3>出航！</h3>
+      <p>2016年1月17日、初めてのワンマンライブ「桜エビ〜ずファ〜ストライブ〜出航！もってけ桜エビ〜」が開かれました。この日、芹澤もあが加わって6人の体制に。ライブのタイトル通り、船出の日になりました。</p>
+    </div>
+
+    <p class="story-next">つづく ― 次は「はじめてのCD」のお話</p>
+    <p class="story-note">※この物語は、公式発表や報道など、公開された記録をもとに自分の言葉でまとめたものです。</p>
 
     <div class="links" style="margin-top:20px">
       <a href="index.html">← トップに戻る</a>
@@ -48,5 +174,58 @@ gtag('config', 'G-0RF123WR73');
   <p class="note">このページはファンが個人で作成した非公式ファンページです。</p>
 
 </div>
+<script>
+(function(){
+  var plane = document.getElementById("lindPlane");
+  if(!plane) return;
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var PARK = {x: 592, y: 96};
+  function setP(x, y, rot, s){
+    plane.setAttribute("transform", "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + rot.toFixed(1) + ") scale(" + s.toFixed(3) + ")");
+    plane.setAttribute("opacity", "1");
+  }
+  if(reduced){ setP(PARK.x, PARK.y, 0, 0.9); return; }
+  var DUR = 3800, start = null;
+  var LC = {x: 330, y: 84}, LR = {x: 62, y: 40};
+  function pos(p){
+    // 0-0.3: 登場（左から波打ちながら）
+    if(p < 0.3){
+      var u = p / 0.3;
+      return {x: -60 + (LC.x + 60) * u, y: (LC.y + LR.y) - Math.sin(u * Math.PI) * 14, r: 0};
+    }
+    // 0.3-0.68: 宙返り1回
+    if(p < 0.68){
+      var u2 = (p - 0.3) / 0.38;
+      var a = 2 * Math.PI * u2;
+      return {x: LC.x + LR.x * Math.sin(a), y: LC.y + LR.y * Math.cos(a), r: 0, ang: a};
+    }
+    // 0.68-1: 駐機位置へ
+    var u3 = (p - 0.68) / 0.32;
+    var e = 1 - Math.pow(1 - u3, 2);
+    var sx = LC.x, sy = LC.y + LR.y;
+    return {x: sx + (PARK.x - sx) * e, y: sy + (PARK.y - sy) * e - Math.sin(u3 * Math.PI) * 10, r: 0};
+  }
+  function angleAt(p){
+    var e2 = 0.004;
+    var a = pos(Math.max(0, p - e2)), b = pos(Math.min(0.999, p + e2));
+    return Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+  }
+  function tick(now){
+    if(!start) start = now;
+    var t = now - start, p = Math.min(1, t / DUR);
+    if(p < 1){
+      var s = pos(p);
+      setP(s.x, s.y, angleAt(p), 0.9);
+      requestAnimationFrame(tick);
+    } else {
+      // 駐機後はゆっくり上下に漂う
+      var bob = Math.sin(t / 620) * 3;
+      setP(PARK.x, PARK.y + bob, Math.sin(t / 900) * 2, 0.9);
+      requestAnimationFrame(tick);
+    }
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
 </body>
 </html>
