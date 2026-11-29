@@ -1777,6 +1777,18 @@ window.MarionetteModel = (() => {
   };
   setInterval(function(){
     if(ZK.playing || quiet) return;
+    // 月曜21時の小さな放送：21時台に1回だけ自動再生（アイドル見回りより先に判定）
+    var nowM = new Date();
+    if(nowM.getDay() === 1 && nowM.getHours() === 21){
+      var keyM = nowM.getFullYear() + '-' + (nowM.getMonth() + 1) + '-' + nowM.getDate();
+      if(ZK.mondayPlayed !== keyM){
+        var sm = (window.ZK_STORIES || []).find(function(x){
+          var ph = parseStory(x.text).header;
+          return ph['きっかけ'] && ph['きっかけ'].indexOf('毎週月曜21時') >= 0;
+        });
+        if(sm){ ZK.mondayPlayed = keyM; playStory(sm); return; }
+      }
+    }
     if(Date.now() - ZK.lastAct < 30000) return;
     if(Date.now() - ZK.lastEnd < 60000) return;
     var list = (window.ZK_STORIES || []).filter(function(x){ return eligible(x, 'しばらく何もない時'); });
