@@ -24,7 +24,7 @@
   .zk-flake{position:absolute;color:#fff;opacity:.9;line-height:1}
   .zk-star{position:absolute;background:#fff;border-radius:50%;opacity:.85}
   /* 彼女（窓辺に座る） */
-  .zk-doll{position:fixed;z-index:6;left:45vw;top:23vh;width:min(54vw,330px);height:min(54vh,450px);cursor:pointer;transition:left 1.4s ease,top 1.4s ease}
+  .zk-doll{position:fixed;z-index:8;left:45vw;top:23vh;width:min(54vw,330px);height:min(54vh,450px);cursor:pointer;transition:left 1.4s ease,top 1.4s ease}
   .zk-doll .stage-wrap{position:relative;width:100%;height:100%;margin:0 auto}
   .zk-doll .stage-hint{display:none !important}
   .zk-doll .panel{display:none !important}
@@ -34,6 +34,9 @@
   .zk-bubble::after{content:"";position:absolute;right:34px;bottom:-9px;border:5px solid transparent;border-top:7px solid #4a3826}
   /* 前面の案内レイヤー */
   .zk-front{position:relative;z-index:8}
+  .zk-front{pointer-events:none}
+  .zk-front .zk-panel{pointer-events:auto}
+  .zk-front .backnav a{pointer-events:auto}
   .zk-top{padding:14px 16px 0;color:#fff}
   .zk-top .backnav a{color:#ffe9c4;text-shadow:0 1px 6px rgba(0,0,0,.6)}
   .zk-title{display:inline-block;background:rgba(30,18,44,.45);backdrop-filter:blur(3px);border-radius:14px;padding:10px 14px;margin-top:8px}
@@ -75,7 +78,7 @@
   #hotDisco{left:0;top:12vh;width:31vw;height:24vh}
   #hotProf{left:0;top:37vh;width:31vw;height:24vh}
   #hotLives{left:31vw;top:12vh;width:29vw;height:24vh}
-  .zk-shadow{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);width:120px;height:22px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.5),rgba(0,0,0,0) 68%);opacity:0;transition:opacity .6s;pointer-events:none}
+  .zk-shadow{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);width:150px;height:28px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.6),rgba(0,0,0,0) 68%);opacity:0;transition:opacity .6s;pointer-events:none;z-index:1}
 </style>
 </head>
 <body>
@@ -450,8 +453,8 @@
     </div>
   </div>
   <div class="zk-spacer"></div>
-  <div class="zk-shelves zk-fadeui">
-    <div class="zk-panel">
+  <div class="zk-shelves">
+    <div class="zk-panel zk-fadeui">
       <h3>棚を巡る</h3>
       <div class="zk-chips">
         <a class="zk-chip" href="disco.html">ディスコグラフィーの棚</a>
