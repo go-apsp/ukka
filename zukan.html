@@ -24,7 +24,7 @@
   .zk-flake{position:absolute;color:#fff;opacity:.9;line-height:1}
   .zk-star{position:absolute;background:#fff;border-radius:50%;opacity:.85}
   /* 彼女（窓辺に座る） */
-  .zk-doll{position:fixed;z-index:6;right:1vw;top:23vh;width:min(54vw,330px);height:min(54vh,450px);cursor:pointer}
+  .zk-doll{position:fixed;z-index:6;left:45vw;top:23vh;width:min(54vw,330px);height:min(54vh,450px);cursor:pointer;transition:left 1.4s ease,top 1.4s ease}
   .zk-doll .stage-wrap{position:relative;width:100%;height:100%;margin:0 auto}
   .zk-doll .stage-hint{display:none !important}
   .zk-doll .panel{display:none !important}
@@ -1388,6 +1388,33 @@ window.MarionetteModel = (() => {
     sitTimer = setTimeout(sit, backMs || 6000);
   }
   setTimeout(sit, 400);
+  // 場所プリセット（座標はミューズが実機で確認したもの。使用書の表と同じ）
+  var PLACES = {
+    '窓辺':     { left: 45, top: 23, pose: 'sit' },
+    '窓辺に座る': { left: 45, top: 23, pose: 'sit' },
+    '窓辺に立つ': { left: 45, top: 20, pose: 'idle' },
+    '棚の前':   { left: 3,  top: 27, pose: 'guide' },
+    '部屋の中央': { left: 23, top: 25, pose: 'idle' },
+    '中央':     { left: 23, top: 25, pose: 'idle' },
+    '部屋の隅': { left: 2,  top: 34, pose: 'idle' },
+    '隅':       { left: 2,  top: 34, pose: 'idle' }
+  };
+  var dollBox = document.getElementById('zkDoll');
+  function goPlace(name){
+    var p = PLACES[name];
+    if(!p) return false;
+    dollBox.style.left = p.left + 'vw';
+    dollBox.style.top = p.top + 'vh';
+    if(p.pose === 'sit'){ clearTimeout(sitTimer); sitTimer = setTimeout(sit, 1450); }
+    else if(p.pose && window.MarionetteModel){ clearTimeout(sitTimer); MarionetteModel.playPreset(p.pose); }
+    return true;
+  }
+  window.goPlace = goPlace;
+  // 確認用： ?place=棚の前 のようにURLで場所を指定して開ける
+  (function(){
+    var m = /[?&]place=([^&]+)/.exec(location.search);
+    if(m){ try { goPlace(decodeURIComponent(m[1])); } catch(e) {} }
+  })();
 
   // 世界の流れ：時間は実時刻で流れ、天気は季節とランダムで勝手に変わる（来客は操作しない）
   var wx = document.getElementById('zkWx'), view = document.getElementById('zkView'), tint = document.getElementById('zkTint');
