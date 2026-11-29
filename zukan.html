@@ -68,6 +68,14 @@
   .zk-choices{position:fixed;z-index:9;right:4vw;top:calc(15vh + 74px);display:none;gap:8px}
   .zk-choices.show{display:flex}
   .zk-choices button{border:2px solid #4a3826;background:#fffdf7;color:#4a3826;border-radius:999px;padding:7px 15px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+  .zk-fadeui{transition:opacity .9s ease}
+  body.zk-ui-off .zk-fadeui{opacity:0;pointer-events:none}
+  .zk-hot{position:fixed;z-index:7;background:transparent;border:0;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+  .zk-hot-lab{position:absolute;left:8px;bottom:8px;background:rgba(26,16,38,.68);color:#ffe9c4;font-size:11.5px;font-weight:700;border-radius:999px;padding:5px 11px;border:1px solid rgba(255,233,196,.5);white-space:nowrap}
+  #hotDisco{left:0;top:12vh;width:31vw;height:24vh}
+  #hotProf{left:0;top:37vh;width:31vw;height:24vh}
+  #hotLives{left:31vw;top:12vh;width:29vw;height:24vh}
+  .zk-shadow{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);width:120px;height:22px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.5),rgba(0,0,0,0) 68%);opacity:0;transition:opacity .6s;pointer-events:none}
 </style>
 </head>
 <body>
@@ -78,9 +86,13 @@
   <canvas id="zkFw"></canvas>
   <img class="zk-roomtop" src="img/room-top.webp" alt="">
 </div>
+<button class="zk-hot" id="hotDisco" aria-label="ディスコグラフィーの棚"><span class="zk-hot-lab zk-fadeui">ディスコグラフィーの棚</span></button>
+<button class="zk-hot" id="hotProf" aria-label="プロフィールの棚"><span class="zk-hot-lab zk-fadeui">プロフィールの棚</span></button>
+<button class="zk-hot" id="hotLives" aria-label="ライブ履歴の棚"><span class="zk-hot-lab zk-fadeui">ライブ履歴の棚</span></button>
 
 <div class="zk-doll" id="zkDoll">
 <div class="stage-wrap">
+  <div class="zk-shadow" id="zkShadow"></div>
   <div class="stage-hint">操り木をドラッグ、または人形を軽くつついて動かせます</div>
 
   <svg id="marionetteSvg" viewBox="0 0 360 520" xmlns="http://www.w3.org/2000/svg">
@@ -431,14 +443,14 @@
 <div class="zk-front">
   <div class="zk-top">
     <div class="backnav"><a href="index.html">← トップへ戻る</a></div>
-    <div class="zk-title">
+    <div class="zk-title zk-fadeui">
       <div class="mname">図鑑の扉</div>
       <div class="yomi">♪ アフタヌーン・グラフィティ</div>
       <div class="lead">放課後の図書室です。ページ全体がこの部屋で、時間は流れ、天気は勝手に変わっていきます。窓辺には『マリオネットガール』の住人が座っています。</div>
     </div>
   </div>
   <div class="zk-spacer"></div>
-  <div class="zk-shelves">
+  <div class="zk-shelves zk-fadeui">
     <div class="zk-panel">
       <h3>棚を巡る</h3>
       <div class="zk-chips">
@@ -1432,11 +1444,33 @@ window.MarionetteModel = (() => {
     if(!p) return false;
     dollBox.style.left = p.left + 'vw';
     dollBox.style.top = p.top + 'vh';
+    var sh = document.getElementById('zkShadow');
+    if(sh) sh.style.opacity = (name === '棚の前') ? '1' : '0';
     if(p.pose === 'sit'){ clearTimeout(sitTimer); sitTimer = setTimeout(sit, 1450); }
     else if(p.pose && window.MarionetteModel){ clearTimeout(sitTimer); MarionetteModel.playPreset(p.pose); }
     return true;
   }
   window.goPlace = goPlace;
+  // 説明表示は一定時間で消える（画面のどこかを触ればまた出る）
+  var lastUI = Date.now();
+  function showUI(){ document.body.classList.remove('zk-ui-off'); lastUI = Date.now(); }
+  document.addEventListener('pointerdown', showUI, true);
+  setInterval(function(){ if(Date.now() - lastUI > 7000) document.body.classList.add('zk-ui-off'); }, 1000);
+  // 棚そのものをタップして選ぶ
+  document.getElementById('hotDisco').addEventListener('click', function(){ location.href = 'disco.html'; });
+  document.getElementById('hotProf').addEventListener('click', function(){
+    showUI();
+    var m = document.getElementById('zkMembers');
+    if(m) m.classList.add('open');
+    var b = document.getElementById('zkProfBtn');
+    if(b) b.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+  document.getElementById('hotLives').addEventListener('click', function(){
+    var t = document.getElementById('zkToast');
+    t.textContent = 'ライブ履歴の棚は準備中です';
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 2600);
+  });
   // 確認用： ?place=棚の前 のようにURLで場所を指定して開ける
   (function(){
     var m = /[?&]place=([^&]+)/.exec(location.search);
