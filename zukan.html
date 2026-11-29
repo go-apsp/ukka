@@ -1570,7 +1570,7 @@ window.MarionetteModel = (() => {
   function parseStory(text){
     var lines = text.split('\n'), header = {}, blocks = [], cur = null, step = null, inHead = true;
     function newBlock(label){ cur = { label: label, steps: [] }; blocks.push(cur); step = null; }
-    function newStep(){ step = {}; if(!cur) newBlock(null); cur.steps.push(step); }
+    function newStep(){ if(!cur) newBlock(null); step = {}; cur.steps.push(step); }
     function seg(s, st){
       if(!s) return;
       if(s.indexOf('選択肢：') === 0){
