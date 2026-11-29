@@ -533,23 +533,16 @@
 </div>
     <div class="zk-dollname">マリオネットガール</div>
     <div class="zk-dollbtns">
-      <button class="zk-btn" data-preset="guide">案内</button>
-      <button class="zk-btn" data-preset="wave">手振り</button>
-      <button class="zk-btn" data-preset="bow">お辞儀</button>
-      <button class="zk-btn" data-preset="watchWindow">窓を見る</button>
-      <button class="zk-btn" data-preset="idle">待機</button>
       <button class="zk-btn" id="zkQuiet">静かにする</button>
     </div>
+    <p style="text-align:center;color:rgba(255,233,196,.75);font-size:11px;margin-top:6px">（彼女をタップすると反応します）</p>
   </div>
   <div class="zk-bay"><span class="zk-baytag">窓辺</span>
     <img class="zk-layer" id="zkView" src="img/room-view-sunset.jpg" alt="窓の外の景色">
     <div class="zk-weather"><div class="zk-wx" id="zkWx"></div><canvas id="zkFw" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
     <img class="zk-layer" src="img/room-top.webp" alt="図書室">
     <div class="zk-tint" id="zkTint"></div>
-    <div class="zk-envbar">
-      <button class="zk-btn on" data-h="real">実時刻</button><button class="zk-btn" data-h="7">朝</button><button class="zk-btn" data-h="13">昼</button><button class="zk-btn" data-h="17">夕</button><button class="zk-btn" data-h="21">夜</button>
-      <button class="zk-btn" data-w="rain">雨</button><button class="zk-btn" data-w="snow">雪</button><button class="zk-btn" id="zkFwBtn">花火</button>
-    </div>
+    
   </div>
   <div class="zk-bay zk-bay3"><span class="zk-baytag">棚の続き</span>
     <div class="zk-shelfrow"><img src="img/shelf-loop.jpg" alt=""><img class="flip" src="img/shelf-loop.jpg" alt=""></div>
@@ -1498,10 +1491,6 @@ window.MarionetteModel = (() => {
 </script>
 <script>
 (function(){
-  // プリセットボタン
-  document.querySelectorAll('[data-preset]').forEach(function(b){
-    b.addEventListener('click', function(){ if(window.MarionetteModel) MarionetteModel.playPreset(b.dataset.preset); });
-  });
   // 静かにする（彼女を隠す／出す）
   var doll = document.getElementById('zkDoll'), quiet = false;
   document.getElementById('zkQuiet').addEventListener('click', function(){
@@ -1509,11 +1498,11 @@ window.MarionetteModel = (() => {
     doll.style.display = quiet ? 'none' : '';
     this.textContent = quiet ? '起こす' : '静かにする';
   });
-  // 環境（時間・天気・花火）— モデルの連動イベントを飛ばす
+  // 世界の流れ：時間は実時刻で流れ、天気は季節とランダムで勝手に変わる（来客は操作しない）
   var wx = document.getElementById('zkWx'), view = document.getElementById('zkView'), tint = document.getElementById('zkTint');
   var mode = '', timer = null, curHour = 17, curPeriod = 'evening';
   function periodOf(h){ return h>=5&&h<8?'dawn':h>=8&&h<16?'day':h>=16&&h<19?'evening':'night'; }
-  function clearWx(){ wx.innerHTML=''; if(timer){clearInterval(timer); timer=null;} }
+  function clearWx(){ wx.querySelectorAll('.zk-drop,.zk-flake').forEach(function(e){e.remove();}); if(timer){clearInterval(timer); timer=null;} }
   function stars(on){ wx.querySelectorAll('.zk-star').forEach(function(s){s.remove();});
     if(on){ for(var i=0;i<26;i++){ var s=document.createElement('div'); s.className='zk-star'; var z=(1+Math.random()*2); s.style.width=z+'px'; s.style.height=z+'px'; s.style.left=(Math.random()*100)+'%'; s.style.top=(Math.random()*55)+'%'; wx.appendChild(s);} } }
   function applyHour(h){
@@ -1526,32 +1515,50 @@ window.MarionetteModel = (() => {
   }
   function setWx(w){
     mode = w; clearWx();
-    document.querySelectorAll('[data-w]').forEach(function(b){ b.classList.toggle('on', b.dataset.w===w); });
     if(w==='rain'){ for(var i=0;i<50;i++){ var d=document.createElement('div'); d.className='zk-drop'; d.style.left=(Math.random()*100)+'%'; d.style.top=(Math.random()*100)+'%'; wx.appendChild(d); }
       timer=setInterval(function(){ wx.querySelectorAll('.zk-drop').forEach(function(d){ var t=parseFloat(d.style.top)+4; if(t>102)t=-4; d.style.top=t+'%'; }); },50); }
     if(w==='snow'){ for(var i=0;i<36;i++){ var f=document.createElement('div'); f.className='zk-flake'; f.textContent='●'; f.style.fontSize=(3+Math.random()*4)+'px'; f.style.left=(Math.random()*100)+'%'; f.style.top=(Math.random()*100)+'%'; wx.appendChild(f); }
       timer=setInterval(function(){ wx.querySelectorAll('.zk-flake').forEach(function(d){ var t=parseFloat(d.style.top)+0.7; if(t>102)t=-3; d.style.top=t+'%'; }); },60); }
-    document.dispatchEvent(new CustomEvent('library:envchange',{detail:{period:curPeriod, weather:w||'clear', hour:curHour}}));
+    document.dispatchEvent(new CustomEvent('library:envchange',{detail:{period:curPeriod, weather:mode||'clear', hour:curHour}}));
   }
-  var realBtn = document.querySelector('[data-h="real"]');
-  document.querySelectorAll('[data-h]').forEach(function(b){ b.addEventListener('click', function(){
-    document.querySelectorAll('[data-h]').forEach(function(x){x.classList.remove('on');}); b.classList.add('on');
-    if(b.dataset.h==='real'){ applyHour(new Date().getHours()); } else { applyHour(+b.dataset.h); }
-  }); });
-  document.querySelectorAll('[data-w]').forEach(function(b){ b.addEventListener('click', function(){ setWx(mode===b.dataset.w?'':b.dataset.w); }); });
   // 花火（簡易）
   var cv = document.getElementById('zkFw'), cx = cv.getContext('2d'), parts = [], raf = null;
-  function sizeCv(){ cv.width = cv.clientWidth; cv.height = cv.clientHeight; }
   function burst(){ var x=cv.width*(0.25+Math.random()*0.5), y=cv.height*(0.15+Math.random()*0.25), cols=['#ffd76a','#ff9d7a','#9fd8ff','#ffffff']; var c=cols[Math.floor(Math.random()*cols.length)];
     for(var i=0;i<42;i++){ var a=Math.random()*Math.PI*2, s=1+Math.random()*2.6; parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:c}); } }
   function tick(){ cx.clearRect(0,0,cv.width,cv.height); parts=parts.filter(function(p){return p.l>0;});
     parts.forEach(function(p){ p.x+=p.vx; p.y+=p.vy; p.vy+=0.02; p.l-=0.012; cx.globalAlpha=Math.max(p.l,0); cx.fillStyle=p.c; cx.beginPath(); cx.arc(p.x,p.y,2,0,7); cx.fill(); });
     cx.globalAlpha=1; if(parts.length){ raf=requestAnimationFrame(tick); } else { cx.clearRect(0,0,cv.width,cv.height); raf=null; } }
-  document.getElementById('zkFwBtn').addEventListener('click', function(){
-    sizeCv();
+  function fireworks(){
+    cv.width = cv.clientWidth; cv.height = cv.clientHeight;
     document.dispatchEvent(new CustomEvent('library:fireworks',{detail:{}}));
     var n=0; var iv=setInterval(function(){ burst(); if(!raf) tick(); if(++n>=5) clearInterval(iv); }, 650);
+  }
+  // 天気の抽選（季節で重み付け）
+  function rollWeather(){
+    var m = new Date().getMonth() + 1;
+    var winter = (m===12||m===1||m===2), summer = (m===7||m===8);
+    var r = Math.random();
+    var w = 'clear';
+    if(winter){ w = r<0.22 ? 'snow' : (r<0.30 ? 'rain' : 'clear'); }
+    else { w = r<0.16 ? 'rain' : 'clear'; }
+    setWx(w);
+    // 夏の夜は、まれに花火
+    var h = new Date().getHours();
+    if(summer && h>=19 && h<21 && Math.random()<0.10){ setTimeout(fireworks, 4000); }
+  }
+  // 彼女をタップしたら反応する
+  var dollEl = document.getElementById('zkDoll');
+  dollEl.style.cursor = 'pointer';
+  dollEl.addEventListener('click', function(){
+    if(!window.MarionetteModel) return;
+    var acts = ['wave','guide','bow'];
+    MarionetteModel.playPreset(acts[Math.floor(Math.random()*acts.length)]);
   });
+  // 世界の時計：実時刻で流れ、天気は数分ごとに抽選し直す
+  applyHour(new Date().getHours());
+  rollWeather();
+  setInterval(function(){ applyHour(new Date().getHours()); }, 60000);
+  setInterval(rollWeather, 240000);
   // 棚
   var toast = document.getElementById('zkToast'), tt = null;
   document.getElementById('zkHistBtn').addEventListener('click', function(){
