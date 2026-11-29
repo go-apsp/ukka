@@ -73,6 +73,7 @@
   .zk-choices button{border:2px solid #4a3826;background:#fffdf7;color:#4a3826;border-radius:999px;padding:7px 15px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.3)}
   .zk-fadeui{transition:opacity .9s ease}
   body.zk-ui-off .zk-fadeui{opacity:0;pointer-events:none}
+  body{-webkit-touch-callout:none}
   .zk-hot{position:fixed;z-index:7;background:transparent;border:0;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
   .zk-hot-lab{position:absolute;left:8px;bottom:8px;background:rgba(26,16,38,.68);color:#ffe9c4;font-size:11.5px;font-weight:700;border-radius:999px;padding:5px 11px;border:1px solid rgba(255,233,196,.5);white-space:nowrap}
   #hotDisco{left:0;top:12vh;width:31vw;height:24vh}
@@ -1456,11 +1457,27 @@ window.MarionetteModel = (() => {
   var zkSh = document.getElementById('zkShadow');
   if(zkSh && dollBox) dollBox.appendChild(zkSh);
   window.goPlace = goPlace;
-  // 説明表示は一定時間で消える（画面のどこかを触ればまた出る）
+  // 説明表示は一定時間で消える。再表示は長押し（600ms）だけ。普通のタップでは出ない
   var lastUI = Date.now();
   function showUI(){ document.body.classList.remove('zk-ui-off'); lastUI = Date.now(); }
-  document.addEventListener('pointerdown', showUI, true);
   setInterval(function(){ if(Date.now() - lastUI > 7000) document.body.classList.add('zk-ui-off'); }, 1000);
+  var lpTimer = null, lpX = 0, lpY = 0, suppressClickUntil = 0;
+  document.addEventListener('pointerdown', function(e){
+    if(!document.body.classList.contains('zk-ui-off')) lastUI = Date.now();
+    lpX = e.clientX; lpY = e.clientY;
+    clearTimeout(lpTimer);
+    lpTimer = setTimeout(function(){ showUI(); suppressClickUntil = Date.now() + 900; }, 600);
+  }, true);
+  function lpCancel(){ clearTimeout(lpTimer); }
+  document.addEventListener('pointerup', lpCancel, true);
+  document.addEventListener('pointercancel', lpCancel, true);
+  document.addEventListener('pointermove', function(e){
+    if(Math.abs(e.clientX - lpX) > 12 || Math.abs(e.clientY - lpY) > 12) lpCancel();
+  }, true);
+  document.addEventListener('click', function(e){
+    if(Date.now() < suppressClickUntil){ e.stopPropagation(); e.preventDefault(); suppressClickUntil = 0; }
+  }, true);
+  document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
   // 棚そのものをタップして選ぶ
   document.getElementById('hotDisco').addEventListener('click', function(){ location.href = 'disco.html'; });
   document.getElementById('hotProf').addEventListener('click', function(){
