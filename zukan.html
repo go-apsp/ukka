@@ -1755,12 +1755,31 @@ window.MarionetteModel = (() => {
     var parsed = parseStory(story.text);
     if(parsed.header['きっかけ'] !== trigger) return false;
     if(story.text.indexOf('{今日は何があった日}') >= 0 && findCandidates().length === 0) return false;
+    if(story.text.indexOf('{時事ネタ}') >= 0) return false;
+    var th = parsed.header['時間'];
+    if(th){
+      var hh = new Date().getHours();
+      if(th.indexOf('早朝') >= 0 && !(hh >= 5 && hh < 8)) return false;
+      if(th.indexOf('夕方') >= 0 && !(hh >= 16 && hh < 19)) return false;
+      if(th.indexOf('夜') >= 0 && !(hh >= 19 || hh < 5)) return false;
+    }
+    var tw = parsed.header['天候'];
+    if(tw){
+      if(tw.indexOf('雨') >= 0 && mode !== 'rain') return false;
+      if(tw.indexOf('雪') >= 0 && mode !== 'snow') return false;
+      if(tw.indexOf('晴') >= 0 && mode !== '' && mode !== 'clear') return false;
+    }
+    var cd = parsed.header['条件'];
+    if(cd && cd.indexOf('月曜日') >= 0 && new Date().getDay() !== 1) return false;
     return true;
   }
   function playStory(story){
     zlog('playStory: ' + story.id + ' playing=' + ZK.playing + ' quiet=' + quiet);
     if(ZK.playing || quiet) return false;
     ZK.playing = true;
+    if((parseStory(story.text).header['天候'] || '').indexOf('花火') >= 0){
+      setTimeout(function(){ try { fireworks(); } catch(e) {} }, 700);
+    }
     var token = { cancelled: false }; ZK.token = token;
     runStory(story, token).then(function(){
       ZK.playing = false; ZK.lastEnd = Date.now(); ZK.lastAct = Date.now();
@@ -1771,8 +1790,8 @@ window.MarionetteModel = (() => {
   window.__zkTapHook = function(){
     if(ZK.playing || quiet) return ZK.playing;
     if(ZK.tapPlayed) return false;
-    var s = (window.ZK_STORIES || []).find(function(x){ return eligible(x, '彼女をタップした時'); });
-    if(s){ ZK.tapPlayed = true; return playStory(s); }
+    var list = (window.ZK_STORIES || []).filter(function(x){ return eligible(x, '彼女をタップした時'); });
+    if(list.length){ ZK.tapPlayed = true; return playStory(list[Math.floor(Math.random() * list.length)]); }
     return false;
   };
   setInterval(function(){
@@ -1802,6 +1821,12 @@ window.MarionetteModel = (() => {
       if(s) playStory(s);
     }, 2600); }
   })();
+
+  setTimeout(function(){
+    if(ZK.playing || quiet || ZK.arrivalPlayed) return;
+    var list = (window.ZK_STORIES || []).filter(function(x){ return eligible(x, '入ってきた時'); });
+    if(list.length){ ZK.arrivalPlayed = true; playStory(list[Math.floor(Math.random() * list.length)]); }
+  }, 9000);
 
   var toast = document.getElementById('zkToast'), tTimer = null;
   document.getElementById('zkHistBtn').addEventListener('click', function(){
