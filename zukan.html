@@ -1409,6 +1409,7 @@ window.MarionetteModel = (() => {
 
 <script src="lives.js?v=1"></script>
 <script src="stories.js?v=1"></script>
+<script src="news.js?v=1"></script>
 <script>
 (function(){
   "use strict";
@@ -1776,7 +1777,7 @@ window.MarionetteModel = (() => {
   }
   function fillSlots(s, ctx){
     var e = ctx.slotEntry || (ctx.cands.length ? ctx.cands[0] : null);
-    return s.split('{今日は何があった日}').join(entryText(e)).split('{今日のライブ}').join(entryText(e));
+    return s.split('{今日は何があった日}').join(entryText(e)).split('{今日のライブ}').join(entryText(e)).split('{時事ネタ}').join(window.ZK_NEWS || '');
   }
   async function runStory(story, token){
     var parsed = parseStory(story.text);
@@ -1828,7 +1829,7 @@ window.MarionetteModel = (() => {
     var parsed = parseStory(story.text);
     if(parsed.header['きっかけ'] !== trigger) return false;
     if(story.text.indexOf('{今日は何があった日}') >= 0 && findCandidates().length === 0) return false;
-    if(story.text.indexOf('{時事ネタ}') >= 0) return false;
+    if(story.text.indexOf('{時事ネタ}') >= 0 && !(window.ZK_NEWS && String(window.ZK_NEWS).trim())) return false;
     var th = parsed.header['時間'];
     if(th){
       var hh = new Date().getHours();
