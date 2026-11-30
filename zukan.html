@@ -29,6 +29,8 @@
   .zk-doll .stage-hint{display:none !important}
   .zk-doll .panel{display:none !important}
   .zk-doll #marionetteSvg{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 6px 10px rgba(20,10,30,.35))}
+  .zk-book{position:fixed;z-index:6;width:27px;height:11vh;border-radius:3px 5px 5px 3px;box-shadow:2px 3px 6px rgba(20,10,30,.45), inset 3px 0 0 rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;pointer-events:none;transform:rotate(-2deg)}
+  .zk-book span{writing-mode:vertical-rl;color:#fff;font-size:10px;font-weight:700;letter-spacing:.12em;text-shadow:0 1px 2px rgba(0,0,0,.5);white-space:nowrap}
   .zk-bubble{position:fixed;z-index:7;right:4vw;top:15vh;max-width:74vw;background:#fffdf7;color:#4a3826;border:2px solid #4a3826;border-radius:14px;padding:8px 13px;font-size:13.5px;font-weight:700;line-height:1.55;opacity:0;transform:translateY(6px);transition:.35s;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
   .zk-bubble.show{opacity:1;transform:translateY(0)}
   .zk-bubble::after{content:"";position:absolute;right:34px;bottom:-9px;border:5px solid transparent;border-top:7px solid #4a3826}
@@ -1457,6 +1459,47 @@ window.MarionetteModel = (() => {
   var zkSh = document.getElementById('zkShadow');
   if(zkSh && dollBox) dollBox.appendChild(zkSh);
   window.goPlace = goPlace;
+
+  // 本プリセット：台本に出てきた本はここへ登録し、棚の上に背表紙を用意する（座標はミューズが実機で確認したもの）
+  window.ZK_BOOKS = {
+    'エジソン': { left: 14, top: 25, dollLeft: 12, dollTop: 30, color: '#a5671b' },
+    'リンドバーグ': { left: 40, top: 42, dollLeft: 22, dollTop: 40, color: '#2b6fe2' }
+  };
+  Object.keys(window.ZK_BOOKS).forEach(function(title){
+    var b = window.ZK_BOOKS[title];
+    var el = document.createElement('div');
+    el.className = 'zk-book';
+    el.style.left = b.left + 'vw';
+    el.style.top = b.top + 'vh';
+    el.style.background = b.color;
+    var s = document.createElement('span');
+    s.textContent = title;
+    el.appendChild(s);
+    document.body.appendChild(el);
+  });
+  function goBook(title){
+    var b = window.ZK_BOOKS[title];
+    if(!b) return false;
+    dollBox.style.left = b.dollLeft + 'vw';
+    dollBox.style.top = b.dollTop + 'vh';
+    var sh = document.getElementById('zkShadow');
+    if(sh) sh.style.opacity = '1';
+    clearTimeout(sitTimer);
+    sitTimer = setTimeout(function(){
+      if(!window.MarionetteModel) return;
+      try {
+        MarionetteModel.registerPreset('point', { duration: 2000, loop: false, keyframes: [
+          { t: 0.0, rightHandPull: 0.1, headTilt: 0.0, eyeLookX: 0.0 },
+          { t: 0.25, rightHandPull: 0.92, headTilt: -0.12, eyeLookX: 0.5 },
+          { t: 0.8, rightHandPull: 0.92, headTilt: -0.12, eyeLookX: 0.5 },
+          { t: 1.0, rightHandPull: 0.15, headTilt: 0.0, eyeLookX: 0.0 }
+        ]});
+        MarionetteModel.playPreset('point');
+      } catch(e) {}
+    }, 1450);
+    return true;
+  }
+  window.goBook = goBook;
   // 説明表示は一定時間で消える。再表示は長押し（600ms）だけ。普通のタップでは出ない
   var lastUI = Date.now();
   function showUI(){ document.body.classList.remove('zk-ui-off'); lastUI = Date.now(); }
@@ -1497,6 +1540,10 @@ window.MarionetteModel = (() => {
   (function(){
     var m = /[?&]place=([^&]+)/.exec(location.search);
     if(m){ try { goPlace(decodeURIComponent(m[1])); } catch(e) {} }
+  })();
+  (function(){
+    var m = /[?&]book=([^&]+)/.exec(location.search);
+    if(m){ setTimeout(function(){ try { goBook(decodeURIComponent(m[1])); } catch(e) {} }, 600); }
   })();
 
   // 世界の流れ：時間は実時刻で流れ、天気は季節とランダムで勝手に変わる（来客は操作しない）
@@ -1721,10 +1768,14 @@ window.MarionetteModel = (() => {
         if(token.cancelled) return;
         var st = block.steps[si];
         if(st.end) return;
-        if(st.move){ goPlace(st.move); await zsleep(1400, token); }
+        if(st.move){
+          var bm = st.move.match(/^本「(.+)」$/);
+          if(bm) goBook(bm[1]); else goPlace(st.move);
+          await zsleep(1400, token);
+        }
         if(st.dice || st.preset === 'dice'){ ctx.slotEntry = await doDice(token, ctx.cands); }
         else if(st.preset && window.MarionetteModel){
-          var KNOWN = ['idle','guide','bow','wave','watchWindow','sleepy','windowSit'];
+          var KNOWN = ['idle','guide','bow','wave','watchWindow','sleepy','windowSit','point'];
           if(KNOWN.indexOf(st.preset) >= 0){ try { MarionetteModel.playPreset(st.preset); } catch(e) {} }
           else {
             // 部品に無い動きは、止まる・目を動かす・小さく揺れるで代用する（台本は自由に書いてよい）
