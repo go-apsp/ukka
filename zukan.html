@@ -1460,23 +1460,45 @@ window.MarionetteModel = (() => {
   if(zkSh && dollBox) dollBox.appendChild(zkSh);
   window.goPlace = goPlace;
 
-  // 本プリセット：台本に出てきた本はここへ登録し、棚の上に背表紙を用意する（座標はミューズが実機で確認したもの）
-  window.ZK_BOOKS = {
-    'エジソン': { left: 14, top: 25, dollLeft: 12, dollTop: 30, color: '#a5671b' },
-    'リンドバーグ': { left: 40, top: 42, dollLeft: 22, dollTop: 40, color: '#2b6fe2' }
+  // 本プリセット（ひな形方式）：台本の頭に「本：タイトル（ジャンル）」と書かれた本を、
+  // ジャンルごとの棚へ自動で並べる。座標はひな形が決めるので、本が増えても登録作業はいらない。
+  var BOOK_GENRES = {
+    '自伝': { top: 25, left: 10, dx: 11, dollTop: 30 },
+    '音楽': { top: 43, left: 10, dx: 11, dollTop: 42 },
+    '記録': { top: 60, left: 10, dx: 11, dollTop: 50 }
   };
-  Object.keys(window.ZK_BOOKS).forEach(function(title){
-    var b = window.ZK_BOOKS[title];
-    var el = document.createElement('div');
-    el.className = 'zk-book';
-    el.style.left = b.left + 'vw';
-    el.style.top = b.top + 'vh';
-    el.style.background = b.color;
-    var s = document.createElement('span');
-    s.textContent = title;
-    el.appendChild(s);
-    document.body.appendChild(el);
-  });
+  var BOOK_COLORS = ['#a5671b', '#2b6fe2', '#7a4a8c', '#3d9970', '#b0483e', '#c2571b', '#4a6fa5'];
+  window.ZK_BOOKS = {};
+  (function buildBooks(){
+    var counts = {}, order = [];
+    (window.ZK_STORIES || []).forEach(function(st){
+      var re = /^本：(.+?)（(.+?)）\s*$/gm, m;
+      while((m = re.exec(st.text))){
+        var title = m[1].trim(), genre = m[2].trim();
+        if(!window.ZK_BOOKS[title]){ window.ZK_BOOKS[title] = { genre: genre }; order.push(title); }
+      }
+    });
+    order.forEach(function(title){
+      var b = window.ZK_BOOKS[title];
+      var zone = BOOK_GENRES[b.genre] || BOOK_GENRES['記録'];
+      var idx = counts[b.genre] || 0; counts[b.genre] = idx + 1;
+      var row = Math.floor(idx / 5), col = idx % 5;
+      b.left = zone.left + col * zone.dx;
+      b.top = zone.top + row * 13;
+      b.dollLeft = Math.max(2, b.left - 2);
+      b.dollTop = Math.min(zone.dollTop + row * 10, 44);
+      b.color = BOOK_COLORS[idx % BOOK_COLORS.length];
+      var el = document.createElement('div');
+      el.className = 'zk-book';
+      el.style.left = b.left + 'vw';
+      el.style.top = b.top + 'vh';
+      el.style.background = b.color;
+      var s = document.createElement('span');
+      s.textContent = title;
+      el.appendChild(s);
+      document.body.appendChild(el);
+    });
+  })();
   function goBook(title){
     var b = window.ZK_BOOKS[title];
     if(!b) return false;
@@ -1813,6 +1835,7 @@ window.MarionetteModel = (() => {
       if(th.indexOf('早朝') >= 0 && !(hh >= 5 && hh < 8)) return false;
       if(th.indexOf('夕方') >= 0 && !(hh >= 16 && hh < 19)) return false;
       if(th.indexOf('夜') >= 0 && !(hh >= 19 || hh < 5)) return false;
+      if(th.indexOf('昼') >= 0 && !(hh >= 8 && hh < 16)) return false;
     }
     var tw = parsed.header['天候'];
     if(tw){
@@ -1822,6 +1845,13 @@ window.MarionetteModel = (() => {
     }
     var cd = parsed.header['条件'];
     if(cd && cd.indexOf('月曜日') >= 0 && new Date().getDay() !== 1) return false;
+    if(cd){
+      var dm = cd.match(/(\d{1,2})月(\d{1,2})日/);
+      if(dm){
+        var today = new Date();
+        if(today.getMonth() + 1 !== parseInt(dm[1], 10) || today.getDate() !== parseInt(dm[2], 10)) return false;
+      }
+    }
     return true;
   }
   function playStory(story){
