@@ -20,6 +20,10 @@
   #zkTint{position:absolute;inset:0;z-index:3;pointer-events:none;transition:background 1.2s}
   #zkFw{position:absolute;inset:0;z-index:4;width:100%;height:100%;pointer-events:none}
   .zk-roomtop{z-index:5}
+  .zk-mirror{position:absolute;left:57vw;top:24vh;width:58px;height:148px;z-index:6;opacity:0;transition:opacity .8s;pointer-events:none}
+  .zk-mirror .fr{position:absolute;inset:0;border:5px solid #8a6a45;border-radius:29px 29px 10px 10px;background:linear-gradient(115deg,#e8f0f6 0%,#b9cbd9 45%,#dcebf5 60%,#a9bfd2 100%);box-shadow:0 4px 10px rgba(30,18,44,.25)}
+  .zk-mirror .lg{position:absolute;bottom:-9px;width:7px;height:12px;background:#8a6a45;border-radius:2px}
+  body.zk-ballet .zk-mirror{opacity:1}
   .zk-drop{position:absolute;width:2px;height:12px;background:rgba(190,220,255,.75);border-radius:2px}
   .zk-flake{position:absolute;color:#fff;opacity:.9;line-height:1}
   .zk-star{position:absolute;background:#fff;border-radius:50%;opacity:.85}
@@ -91,6 +95,7 @@
   <div id="zkTint"></div>
   <canvas id="zkFw"></canvas>
   <img class="zk-roomtop" src="img/room-top.webp" alt="">
+  <div class="zk-mirror" aria-hidden="true"><div class="fr"></div><div class="lg" style="left:9px"></div><div class="lg" style="right:9px"></div></div>
 </div>
 <button class="zk-hot" id="hotDisco" aria-label="ディスコグラフィーの棚"><span class="zk-hot-lab zk-fadeui">ディスコグラフィーの棚</span></button>
 <button class="zk-hot" id="hotProf" aria-label="プロフィールの棚"><span class="zk-hot-lab zk-fadeui">プロフィールの棚</span></button>
@@ -1408,7 +1413,7 @@ window.MarionetteModel = (() => {
 </script>
 
 <script src="lives.js?v=1"></script>
-<script src="stories.js?v=2"></script>
+<script src="stories.js?v=3"></script>
 <script src="news.js?v=1"></script>
 <script>
 (function(){
@@ -1423,6 +1428,16 @@ window.MarionetteModel = (() => {
         { t: 0.0, barY: 0.42, barX: 0.0, rightKneePull: 0.9, leftKneePull: 0.9, rightHandPull: 0.15, leftHandPull: 0.15, headTilt: 0.04 },
         { t: 0.5, barY: 0.45, barX: 0.03, rightKneePull: 0.92, leftKneePull: 0.88, rightHandPull: 0.18, leftHandPull: 0.12, headTilt: -0.03 },
         { t: 1.0, barY: 0.42, barX: 0.0, rightKneePull: 0.9, leftKneePull: 0.9, rightHandPull: 0.15, leftHandPull: 0.15, headTilt: 0.04 }
+      ]});
+      MarionetteModel.registerPreset('balletPlie', { duration: 3400, loop: true, keyframes: [
+        { t: 0.0, rightHandPull: 0.55, leftHandPull: 0.18, rightKneePull: 0.12, leftKneePull: 0.12, headTilt: 0.05, barTilt: 0.04, eyeLookX: 0.25, eyeLookY: 0.1 },
+        { t: 0.5, rightHandPull: 0.55, leftHandPull: 0.18, rightKneePull: 0.52, leftKneePull: 0.52, headTilt: 0.05, barTilt: 0.04, eyeLookX: 0.25, eyeLookY: 0.28 },
+        { t: 1.0, rightHandPull: 0.55, leftHandPull: 0.18, rightKneePull: 0.12, leftKneePull: 0.12, headTilt: 0.05, barTilt: 0.04, eyeLookX: 0.25, eyeLookY: 0.1 }
+      ]});
+      MarionetteModel.registerPreset('balletBalance', { duration: 3000, loop: true, keyframes: [
+        { t: 0.0, rightHandPull: 0.3, leftHandPull: 0.3, rightKneePull: 0.78, leftKneePull: 0.06, headTilt: 0.1, barTilt: -0.05, eyeLookX: 0.0, eyeLookY: 0.0 },
+        { t: 0.5, rightHandPull: 0.3, leftHandPull: 0.3, rightKneePull: 0.78, leftKneePull: 0.06, headTilt: 0.1, barTilt: 0.06, eyeLookX: 0.0, eyeLookY: 0.0 },
+        { t: 1.0, rightHandPull: 0.3, leftHandPull: 0.3, rightKneePull: 0.78, leftKneePull: 0.06, headTilt: 0.1, barTilt: -0.05, eyeLookX: 0.0, eyeLookY: 0.0 }
       ]});
       MarionetteModel.playPreset('windowSit');
     } catch(e) {}
@@ -1444,6 +1459,7 @@ window.MarionetteModel = (() => {
     'プロフィールの棚の前': { left: 3,  top: 27, pose: 'guide' },
     'ライブ履歴の棚の前': { left: 3,  top: 27, pose: 'guide' },
     '机のそば': { left: 23, top: 25, pose: 'idle' },
+    '鏡の前':   { left: 30, top: 24, pose: 'idle' },
     '部屋の中央': { left: 23, top: 25, pose: 'idle' },
     '中央':     { left: 23, top: 25, pose: 'idle' },
     '部屋の隅': { left: 2,  top: 34, pose: 'idle' },
@@ -1453,6 +1469,7 @@ window.MarionetteModel = (() => {
   function goPlace(name){
     var p = PLACES[name];
     if(!p) return false;
+    window.__zkPlaceName = name;
     dollBox.style.left = p.left + 'vw';
     dollBox.style.top = p.top + 'vh';
     var sh = document.getElementById('zkShadow');
@@ -1702,7 +1719,15 @@ window.MarionetteModel = (() => {
   }
   window.addEventListener('error', function(e){ zlog('ERROR: ' + e.message); });
   zlog('player init. stories=' + (window.ZK_STORIES ? window.ZK_STORIES.length : 'NONE') + ' lives=' + (window.ZK_LIVES ? 'ok' : 'NONE'));
-  var ZK = { playing: false, lastEnd: 0, lastAct: Date.now(), token: null, tapPlayed: false, nextGap: 18000 + Math.random() * 12000 };
+  var ZK = { playing: false, lastEnd: 0, lastAct: Date.now(), token: null, tapPlayed: false, nextGap: 18000 + Math.random() * 12000, startedAt: Date.now(), flowPlayed: {} };
+  // 半日の流れ（ベースレイヤー）：その時間帯に彼女が過ごしている場所。イベントが終わるとここへ戻る
+  function basePlace(hr){
+    if(hr === 9) return '部屋の中央';
+    if(hr === 10) return '鏡の前';
+    if(hr === 11) return '机のそば';
+    if(hr === 12) return '棚の前';
+    return '窓辺';
+  }
   document.addEventListener('pointerdown', function(){ ZK.lastAct = Date.now(); }, true);
   function zsleep(ms, token){ return new Promise(function(res){ var t0 = Date.now(); (function chk(){ if(token && token.cancelled) return res(); if(Date.now()-t0 >= ms) return res(); setTimeout(chk, 100); })(); }); }
   function mdOf(d){ return ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2); }
@@ -1827,7 +1852,7 @@ window.MarionetteModel = (() => {
         }
         if(st.dice || st.preset === 'dice'){ ctx.slotEntry = await doDice(token, ctx.cands); }
         else if(st.preset && window.MarionetteModel){
-          var KNOWN = ['idle','guide','bow','wave','watchWindow','sleepy','windowSit','point'];
+          var KNOWN = ['idle','guide','bow','wave','watchWindow','sleepy','windowSit','point','balletPlie','balletBalance'];
           if(KNOWN.indexOf(st.preset) >= 0){ try { MarionetteModel.playPreset(st.preset); } catch(e) {} }
           else {
             // 部品に無い動きは、止まる・目を動かす・小さく揺れるで代用する（台本は自由に書いてよい）
@@ -1857,6 +1882,12 @@ window.MarionetteModel = (() => {
   function eligible(story, trigger){
     var parsed = parseStory(story.text);
     if(parsed.header['きっかけ'] !== trigger) return false;
+    // 練習時間（10時台）の行動矛盾ガード（内部ルール）：棚の前や机のそばで別のことをする話と、本を指さしに行く話は流さない。窓辺での会話やニュースのような話は流してよい
+    if(new Date().getHours() === 10){
+      var sc10 = parsed.header['場面'] || '';
+      if(sc10.indexOf('棚の前') >= 0 || sc10.indexOf('机のそば') >= 0) return false;
+      if(story.text.indexOf('移動：本') >= 0) return false;
+    }
     if(story.text.indexOf('{今日は何があった日}') >= 0 && findCandidates().length === 0) return false;
     if(story.text.indexOf('{時事ネタ}') >= 0 && !(window.ZK_NEWS && String(window.ZK_NEWS).trim())) return false;
     var th = parsed.header['時間'];
@@ -1888,6 +1919,7 @@ window.MarionetteModel = (() => {
     zlog('playStory: ' + story.id + ' playing=' + ZK.playing + ' quiet=' + quiet);
     if(ZK.playing || quiet) return false;
     ZK.playing = true;
+    document.body.classList.toggle('zk-ballet', story.id.indexOf('ballet-') === 0);
     if((parseStory(story.text).header['天候'] || '').indexOf('花火') >= 0){
       setTimeout(function(){ try { fireworks(); } catch(e) {} }, 700);
     }
@@ -1895,7 +1927,8 @@ window.MarionetteModel = (() => {
     runStory(story, token).then(function(){
       ZK.playing = false; ZK.lastEnd = Date.now(); ZK.lastAct = Date.now();
       ZK.nextGap = 18000 + Math.random() * 12000;
-      if(!quiet) goPlace('窓辺');
+      document.body.classList.remove('zk-ballet');
+      if(!quiet) goPlace(basePlace(new Date().getHours()));
     });
     return true;
   }
@@ -1931,6 +1964,39 @@ window.MarionetteModel = (() => {
         if(poolA.length){ ZK.am805Played = keyA; playStory(poolA[Math.floor(Math.random() * poolA.length)]); return; }
       }
     }
+    // 半日の流れ（9〜12時台）：その時間の暮らしの場面を、各時間帯に1回だけ
+    if(nowM.getHours() >= 9 && nowM.getHours() <= 12 && Date.now() - ZK.startedAt > 20000){
+      var hrF = nowM.getHours();
+      var keyF = nowM.getFullYear() + '-' + (nowM.getMonth() + 1) + '-' + nowM.getDate() + '-' + hrF;
+      if(!ZK.flowPlayed[keyF]){
+        var flowId = null;
+        if(hrF === 9) flowId = 'flow-0900';
+        else if(hrF === 11) flowId = 'flow-1100';
+        else if(hrF === 12) flowId = 'flow-1200';
+        else if(hrF === 10){
+          // 練習枠（10時）：1つの練習を約1ヶ月かけて上達させ、上達したら次の練習へ移る設計。
+          // 第1期バレエ＝2026年12月1日から約1ヶ月。段階は3日ごとに1段ずつ進む。
+          // 1ヶ月を過ぎたら、次の練習が決まるまでバレエの応用編を日課として続ける。
+          var startB = new Date(2026, 11, 1); startB.setHours(0, 0, 0, 0);
+          var todayB = new Date(nowM.getFullYear(), nowM.getMonth(), nowM.getDate());
+          var diffB = Math.round((todayB - startB) / 86400000);
+          if(diffB < 0) flowId = null;
+          else if(diffB < 18) flowId = 'ballet-s' + (Math.floor(diffB / 3) + 1);
+          else flowId = (diffB % 2 === 0) ? 'ballet-rotate-a' : 'ballet-rotate-b';
+        }
+        var sf = flowId && (window.ZK_STORIES || []).find(function(x){ return x.id === flowId; });
+        if(sf){
+          ZK.flowPlayed[keyF] = true;
+          if(flowId.indexOf('ballet-') === 0 && window.__zkPlaceName !== '鏡の前'){
+            // 橋渡し：直前の過ごし方から練習へ切り替わる一言を挟んでから始める
+            say('10時、練習の時間だね。本を置いて、鏡の前へ行こう', 2400);
+            goPlace('鏡の前');
+            setTimeout(function(){ if(!playStory(sf)) delete ZK.flowPlayed[keyF]; }, 2600);
+          } else if(!playStory(sf)){ delete ZK.flowPlayed[keyF]; }
+          return;
+        }
+      }
+    }
     if(Date.now() - ZK.lastAct < ZK.nextGap) return;
     if(Date.now() - ZK.lastEnd < ZK.nextGap) return;
     var list = (window.ZK_STORIES || []).filter(function(x){ return eligible(x, 'しばらく何もない時'); });
@@ -1947,6 +2013,12 @@ window.MarionetteModel = (() => {
 
   setTimeout(function(){
     if(ZK.playing || quiet || ZK.arrivalPlayed) return;
+    // 半日の流れの時間帯（9〜12時）は、まず流れの場面を先に出す（入室の話はその後に回す）
+    var hrA = new Date().getHours();
+    if(hrA >= 9 && hrA <= 12){
+      var keyFA = new Date().getFullYear() + '-' + (new Date().getMonth() + 1) + '-' + new Date().getDate() + '-' + hrA;
+      if(!ZK.flowPlayed[keyFA]) return;
+    }
     var list = (window.ZK_STORIES || []).filter(function(x){ return eligible(x, '入ってきた時'); });
     if(list.length){ ZK.arrivalPlayed = true; playStory(list[Math.floor(Math.random() * list.length)]); }
   }, 9000);
