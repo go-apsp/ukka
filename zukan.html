@@ -1439,6 +1439,56 @@ window.MarionetteModel = (() => {
         { t: 0.5, rightHandPull: 0.3, leftHandPull: 0.3, rightKneePull: 0.78, leftKneePull: 0.06, headTilt: 0.1, barTilt: 0.06, eyeLookX: 0.0, eyeLookY: 0.0 },
         { t: 1.0, rightHandPull: 0.3, leftHandPull: 0.3, rightKneePull: 0.78, leftKneePull: 0.06, headTilt: 0.1, barTilt: -0.05, eyeLookX: 0.0, eyeLookY: 0.0 }
       ]});
+      // 本まわりの動き（チャッピー提案・2026-12-01『月明かりの台所』用に実装）
+      MarionetteModel.registerPreset('think', { duration: 2800, loop: true, keyframes: [
+        { t: 0.0, headTilt: 0.0, eyeLookX: 0.0, eyeLookY: 0.05 },
+        { t: 0.3, headTilt: 0.16, eyeLookX: 0.18, eyeLookY: 0.32 },
+        { t: 0.65, headTilt: 0.12, eyeLookX: 0.22, eyeLookY: 0.28 },
+        { t: 1.0, headTilt: 0.0, eyeLookX: 0.0, eyeLookY: 0.05 }
+      ]});
+      MarionetteModel.registerPreset('bookHold', { duration: 2400, loop: true, keyframes: [
+        { t: 0.0, rightHandPull: 0.38, leftHandPull: 0.38, headTilt: 0.0, eyeLookY: 0.1 },
+        { t: 0.35, rightHandPull: 0.55, leftHandPull: 0.55, headTilt: 0.04, eyeLookY: 0.18 },
+        { t: 0.75, rightHandPull: 0.55, leftHandPull: 0.55, headTilt: 0.04, eyeLookY: 0.18 },
+        { t: 1.0, rightHandPull: 0.38, leftHandPull: 0.38, headTilt: 0.0, eyeLookY: 0.1 }
+      ]});
+      MarionetteModel.registerPreset('bookTake', { duration: 1800, loop: false, keyframes: [
+        { t: 0.0, rightHandPull: 0.15, leftHandPull: 0.15, eyeLookY: 0.0 },
+        { t: 0.35, rightHandPull: 0.75, leftHandPull: 0.6, eyeLookY: -0.2, headTilt: -0.04 },
+        { t: 0.65, rightHandPull: 0.55, leftHandPull: 0.55, eyeLookY: 0.1 },
+        { t: 1.0, rightHandPull: 0.5, leftHandPull: 0.5, eyeLookY: 0.15, headTilt: 0.02 }
+      ]});
+      MarionetteModel.registerPreset('bookOpen', { duration: 2000, loop: false, keyframes: [
+        { t: 0.0, rightHandPull: 0.5, leftHandPull: 0.5, eyeLookY: 0.1 },
+        { t: 0.4, rightHandPull: 0.34, leftHandPull: 0.34, eyeLookY: 0.25, headTilt: 0.05 },
+        { t: 0.8, rightHandPull: 0.36, leftHandPull: 0.32, eyeLookY: 0.28, headTilt: 0.05 },
+        { t: 1.0, rightHandPull: 0.36, leftHandPull: 0.32, eyeLookY: 0.28, headTilt: 0.05 }
+      ]});
+      MarionetteModel.registerPreset('pageTurn', { duration: 1400, loop: false, keyframes: [
+        { t: 0.0, rightHandPull: 0.4, leftHandPull: 0.35, eyeLookX: 0.0, eyeLookY: 0.25 },
+        { t: 0.35, rightHandPull: 0.72, leftHandPull: 0.35, eyeLookX: 0.2, eyeLookY: 0.2 },
+        { t: 0.65, rightHandPull: 0.45, leftHandPull: 0.35, eyeLookX: 0.05, eyeLookY: 0.25 },
+        { t: 1.0, rightHandPull: 0.4, leftHandPull: 0.35, eyeLookX: 0.0, eyeLookY: 0.25 }
+      ]});
+      MarionetteModel.registerPreset('bookClose', { duration: 1600, loop: false, keyframes: [
+        { t: 0.0, rightHandPull: 0.36, leftHandPull: 0.32, eyeLookY: 0.25 },
+        { t: 0.4, rightHandPull: 0.5, leftHandPull: 0.5, eyeLookY: 0.15 },
+        { t: 0.75, rightHandPull: 0.42, leftHandPull: 0.42, eyeLookY: 0.1 },
+        { t: 1.0, rightHandPull: 0.2, leftHandPull: 0.2, eyeLookY: 0.05 }
+      ]});
+      MarionetteModel.registerPreset('writeNote', { duration: 2600, loop: true, keyframes: [
+        { t: 0.0, rightHandPull: 0.45, leftHandPull: 0.3, headTilt: 0.08, eyeLookY: 0.35 },
+        { t: 0.25, rightHandPull: 0.58, leftHandPull: 0.3, headTilt: 0.08, eyeLookY: 0.35 },
+        { t: 0.5, rightHandPull: 0.45, leftHandPull: 0.3, headTilt: 0.08, eyeLookY: 0.35 },
+        { t: 0.75, rightHandPull: 0.58, leftHandPull: 0.3, headTilt: 0.08, eyeLookY: 0.35 },
+        { t: 1.0, rightHandPull: 0.45, leftHandPull: 0.3, headTilt: 0.08, eyeLookY: 0.35 }
+      ]});
+      MarionetteModel.registerPreset('teaSip', { duration: 2400, loop: false, keyframes: [
+        { t: 0.0, rightHandPull: 0.15, leftHandPull: 0.15, headTilt: 0.0 },
+        { t: 0.35, rightHandPull: 0.85, leftHandPull: 0.15, headTilt: -0.05, eyeLookY: 0.05 },
+        { t: 0.6, rightHandPull: 0.85, leftHandPull: 0.15, headTilt: -0.05, eyeLookY: 0.05 },
+        { t: 1.0, rightHandPull: 0.15, leftHandPull: 0.15, headTilt: 0.0 }
+      ]});
       MarionetteModel.playPreset('windowSit');
     } catch(e) {}
   }
@@ -1870,7 +1920,7 @@ window.MarionetteModel = (() => {
         }
         if(st.dice || st.preset === 'dice'){ ctx.slotEntry = await doDice(token, ctx.cands); }
         else if(st.preset && window.MarionetteModel){
-          var KNOWN = ['idle','guide','bow','wave','watchWindow','sleepy','windowSit','point','balletPlie','balletBalance'];
+          var KNOWN = ['idle','guide','bow','wave','watchWindow','sleepy','windowSit','point','balletPlie','balletBalance','think','bookHold','bookTake','bookOpen','pageTurn','bookClose','writeNote','teaSip'];
           if(KNOWN.indexOf(st.preset) >= 0){ try { MarionetteModel.playPreset(st.preset); } catch(e) {} }
           else {
             // 部品に無い動きは、止まる・目を動かす・小さく揺れるで代用する（台本は自由に書いてよい）
