@@ -1734,17 +1734,18 @@ window.MarionetteModel = (() => {
   function findCandidates(){
     if(!window.ZK_LIVES) return [];
     var now = new Date();
+    var pool = [];
     for(var off = 0; off <= 3; off++){
       var ds = off === 0 ? [0] : [off, -off];
       for(var i = 0; i < ds.length; i++){
         var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ds[i]);
         var rows = ZK_LIVES[mdOf(d)];
         if(rows && rows.length){
-          return rows.map(function(r){ return { y: r.y, m: d.getMonth()+1, d: d.getDate(), t: r.t, v: r.v }; });
+          rows.forEach(function(r){ pool.push({ y: r.y, m: d.getMonth()+1, d: d.getDate(), t: r.t, v: r.v }); });
         }
       }
     }
-    return [];
+    return pool;
   }
   function entryText(e){ return e ? (e.y + '年' + e.m + '月' + e.d + '日、' + e.t + '（' + e.v + '）') : ''; }
   function parseStory(text){
@@ -1797,7 +1798,16 @@ window.MarionetteModel = (() => {
         clearInterval(iv); die.classList.remove('rolling'); drawDie(roll);
         setTimeout(function(){
           die.classList.remove('show');
-          var e = cands.length ? cands[(roll - 1) % cands.length] : null;
+          var e = null;
+          if(cands.length){
+            var pickable = cands;
+            if(cands.length > 1 && window.__zkLastDice){
+              var rest = cands.filter(function(x){ return !(x.y === window.__zkLastDice.y && x.t === window.__zkLastDice.t); });
+              if(rest.length) pickable = rest;
+            }
+            e = pickable[Math.floor(Math.random() * pickable.length)];
+            window.__zkLastDice = e;
+          }
           if(e){
             document.getElementById('zkCardDate').textContent = e.y + '年' + e.m + '月' + e.d + '日';
             document.getElementById('zkCardTitle').textContent = e.t;
