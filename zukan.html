@@ -1798,11 +1798,19 @@ window.MarionetteModel = (() => {
         clearInterval(iv); die.classList.remove('rolling'); drawDie(roll);
         setTimeout(function(){
           die.classList.remove('show');
+          // サイコロは「今日」ではなく、ライブ履歴ぜんぶ（全日付）からランダムに1日を引く
           var e = null;
-          if(cands.length){
-            var pickable = cands;
-            if(cands.length > 1 && window.__zkLastDice){
-              var rest = cands.filter(function(x){ return !(x.y === window.__zkLastDice.y && x.t === window.__zkLastDice.t); });
+          var all = [];
+          if(window.ZK_LIVES){
+            Object.keys(ZK_LIVES).forEach(function(k){
+              var md = k.split('-');
+              (ZK_LIVES[k] || []).forEach(function(r){ all.push({ y: r.y, m: parseInt(md[0], 10), d: parseInt(md[1], 10), t: r.t, v: r.v }); });
+            });
+          }
+          if(all.length){
+            var pickable = all;
+            if(all.length > 1 && window.__zkLastDice){
+              var rest = all.filter(function(x){ return !(x.y === window.__zkLastDice.y && x.t === window.__zkLastDice.t); });
               if(rest.length) pickable = rest;
             }
             e = pickable[Math.floor(Math.random() * pickable.length)];
@@ -1898,7 +1906,7 @@ window.MarionetteModel = (() => {
       if(sc10.indexOf('棚の前') >= 0 || sc10.indexOf('机のそば') >= 0) return false;
       if(story.text.indexOf('移動：本') >= 0) return false;
     }
-    if(story.text.indexOf('{今日は何があった日}') >= 0 && findCandidates().length === 0) return false;
+    if(story.text.indexOf('{今日は何があった日}') >= 0 && story.text.indexOf('（サイコロ）') < 0 && findCandidates().length === 0) return false;
     if(story.text.indexOf('{時事ネタ}') >= 0 && !(window.ZK_NEWS && String(window.ZK_NEWS).trim())) return false;
     var th = parsed.header['時間'];
     if(th){
