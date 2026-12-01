@@ -2213,6 +2213,21 @@ window.MarionetteModel = (() => {
       if(s) playStory(s);
     }, 2600); }
   })();
+  // 幕間の確認用URL（?makuma=1）：1日1回の制限を受けずに、第四の壁の幕間をいつでも呼び出せる作者用の裏口
+  (function(){
+    if(!/[?&]makuma=1/.test(location.search)) return;
+    setTimeout(function(){
+      if(ZK.playing || quiet || ZK.interlude) return;
+      var hr = new Date().getHours();
+      var seen = kitchenSeen();
+      var missed = [];
+      KITCHEN_BANDS.forEach(function(b){ if(b[0] < hr && seen.indexOf(b[1]) < 0) missed.push(b[1]); });
+      if(!missed.length) missed = ['kitchen-morning'];
+      var nextName = '夜の章';
+      for(var ni = 0; ni < KITCHEN_BANDS.length; ni++){ if(KITCHEN_BANDS[ni][0] >= hr){ nextName = KITCHEN_BANDS[ni][2]; break; } }
+      runInterlude(missed, nextName);
+    }, 4500);
+  })();
 
   setTimeout(function(){
     if(ZK.playing || quiet || ZK.arrivalPlayed) return;
