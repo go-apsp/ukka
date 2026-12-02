@@ -1,0 +1,2438 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>図鑑の扉 ― アフタヌーン・グラフィティ | ukkaを楽しむ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0RF123WR73"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-0RF123WR73');</script>
+<style>
+  html,body{margin:0;padding:0;background:#2b1d33}
+  body{font-family:"M PLUS Rounded 1c",sans-serif}
+  /* 世界（全画面・固定） */
+  .zk-world{position:fixed;inset:0;z-index:0;overflow:hidden;background:#3a2b4d}
+  .zk-world img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+  #zkView{z-index:1}
+  #zkWx{position:absolute;inset:0;z-index:2;clip-path:polygon(64% 5%,84% 4%,100% 0%,100% 72%,84% 68%,64% 68%);pointer-events:none}
+  #zkTint{position:absolute;inset:0;z-index:3;pointer-events:none;transition:background 1.2s}
+  #zkFw{position:absolute;inset:0;z-index:4;width:100%;height:100%;pointer-events:none}
+  .zk-roomtop{z-index:5}
+  .zk-mirror{position:absolute;left:57vw;top:24vh;width:58px;height:148px;z-index:6;opacity:0;transition:opacity .8s;pointer-events:none}
+  .zk-mirror .fr{position:absolute;inset:0;border:5px solid #8a6a45;border-radius:29px 29px 10px 10px;background:linear-gradient(115deg,#e8f0f6 0%,#b9cbd9 45%,#dcebf5 60%,#a9bfd2 100%);box-shadow:0 4px 10px rgba(30,18,44,.25)}
+  .zk-mirror .lg{position:absolute;bottom:-9px;width:7px;height:12px;background:#8a6a45;border-radius:2px}
+  body.zk-ballet .zk-mirror{opacity:1}
+  .zk-drop{position:absolute;width:2px;height:12px;background:rgba(190,220,255,.75);border-radius:2px}
+  .zk-flake{position:absolute;color:#fff;opacity:.9;line-height:1}
+  .zk-star{position:absolute;background:#fff;border-radius:50%;opacity:.85}
+  /* 彼女（窓辺に座る） */
+  .zk-doll{position:fixed;z-index:8;left:45vw;top:23vh;width:min(54vw,330px);height:min(54vh,450px);cursor:pointer;transition:left 1.4s ease,top 1.4s ease}
+  .zk-doll .stage-wrap{position:relative;width:100%;height:100%;margin:0 auto}
+  .zk-doll .stage-hint{display:none !important}
+  .zk-doll .panel{display:none !important}
+  .zk-doll #marionetteSvg{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 6px 10px rgba(20,10,30,.35))}
+  .zk-book{position:fixed;z-index:6;width:27px;height:11vh;border-radius:3px 5px 5px 3px;box-shadow:2px 3px 6px rgba(20,10,30,.45), inset 3px 0 0 rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;pointer-events:none;transform:rotate(-2deg)}
+  .zk-book span{writing-mode:vertical-rl;color:#fff;font-size:10px;font-weight:700;letter-spacing:.12em;text-shadow:0 1px 2px rgba(0,0,0,.5);white-space:nowrap}
+  .zk-bubble{position:fixed;z-index:7;right:4vw;top:15vh;max-width:74vw;background:#fffdf7;color:#4a3826;border:2px solid #4a3826;border-radius:14px;padding:8px 13px;font-size:13.5px;font-weight:700;line-height:1.55;opacity:0;transform:translateY(6px);transition:.35s;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+  .zk-bubble.show{opacity:1;transform:translateY(0)}
+  .zk-bubble::after{content:"";position:absolute;right:34px;bottom:-9px;border:5px solid transparent;border-top:7px solid #4a3826}
+  /* 前面の案内レイヤー */
+  .zk-front{position:relative;z-index:8}
+  .zk-front{pointer-events:none}
+  .zk-front .zk-panel{pointer-events:auto}
+  .zk-front .backnav a{pointer-events:auto}
+  .zk-top{padding:14px 16px 0;color:#fff}
+  .zk-top .backnav a{color:#ffe9c4;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+  .zk-title{display:inline-block;background:rgba(30,18,44,.45);backdrop-filter:blur(3px);border-radius:14px;padding:10px 14px;margin-top:8px}
+  .zk-title .mname{font-size:21px;font-weight:800;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .zk-title .yomi{font-size:11.5px;color:#ffe9c4}
+  .zk-title .lead{font-size:12.5px;color:#fff;opacity:.92;line-height:1.7;margin-top:5px;max-width:520px}
+  .zk-spacer{height:56vh}
+  .zk-shelves{padding:0 14px calc(26px + env(safe-area-inset-bottom))}
+  .zk-panel{background:rgba(26,16,38,.62);backdrop-filter:blur(5px);border:1px solid rgba(255,233,196,.35);border-radius:16px;padding:14px 16px;color:#fff;max-width:640px;margin:0 auto}
+  .zk-panel h3{margin:0 0 8px;font-size:14px;color:#ffe9c4}
+  .zk-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .zk-chip{border:1.5px solid rgba(255,233,196,.65);background:rgba(255,248,232,.12);color:#fff;border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;display:inline-block}
+  .zk-members{display:none;margin-top:10px}
+  .zk-members.open{display:block}
+  .zk-members a{display:inline-block;margin:0 6px 6px 0;color:#2b1d33;background:#ffe9c4;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;text-decoration:none}
+  .zk-note{font-size:11.5px;line-height:1.8;opacity:.9;margin-top:12px}
+  #zkQuiet{position:fixed;z-index:9;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));border:1.5px solid rgba(255,233,196,.6);background:rgba(26,16,38,.55);color:#ffe9c4;border-radius:999px;padding:7px 13px;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer}
+  .zk-toast{position:fixed;z-index:10;left:50%;bottom:64px;transform:translateX(-50%) translateY(20px);background:#2b1d33;color:#ffe9c4;border:1.5px solid #ffe9c4;border-radius:999px;padding:9px 18px;font-size:13px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+  .zk-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .zk-die{position:fixed;z-index:9;right:12vw;top:44vh;width:56px;height:56px;background:#fffdf7;border:2.5px solid #4a3826;border-radius:13px;display:none;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+  .zk-die.show{display:block}
+  .zk-die.rolling{animation:zkRoll .12s linear infinite}
+  @keyframes zkRoll{0%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(6deg) translateY(-7px)}100%{transform:rotate(-5deg) translateY(1px)}}
+  .zk-pip{position:absolute;width:11px;height:11px;border-radius:50%;background:#4a3826;transform:translate(-50%,-50%)}
+  .zk-card{position:fixed;z-index:11;left:50%;top:44%;width:min(80vw,300px);transform:translate(-50%,-50%) rotateY(90deg);background:linear-gradient(160deg,#3a2b4d,#241833);border:2px solid #d8b56a;border-radius:14px;color:#ffe9c4;padding:18px 18px 14px;text-align:center;opacity:0;pointer-events:none;transition:transform .45s ease,opacity .3s;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+  .zk-card.show{transform:translate(-50%,-50%) rotateY(0);opacity:1;pointer-events:auto}
+  .zk-card .zk-card-lab{font-size:10.5px;letter-spacing:.18em;color:#d8b56a}
+  .zk-card .zk-card-date{font-size:19px;font-weight:800;margin:7px 0 3px}
+  .zk-card .zk-card-title{font-size:14.5px;font-weight:700;line-height:1.55}
+  .zk-card .zk-card-venue{font-size:12px;opacity:.85;margin-top:5px}
+  .zk-card .zk-card-close{font-size:10.5px;opacity:.65;margin-top:11px}
+  .zk-dark{position:fixed;inset:0;z-index:7;background:rgba(12,9,26,.84);opacity:0;pointer-events:none;transition:opacity .55s ease}
+  .zk-dark.show{opacity:1}
+  .zk-gaze{position:fixed;z-index:12;left:50%;top:13%;width:min(74vw,270px);transform:translateX(-50%) scale(.8);background:#fffdf7;border:2.5px solid #3a2b1c;border-radius:18px;padding:10px 10px 8px;opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .25s;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+  .zk-gaze.show{transform:translateX(-50%) scale(1) rotate(-1.2deg);opacity:1;pointer-events:auto}
+  .zk-gaze::after{content:'';position:absolute;left:64%;bottom:-11px;width:18px;height:18px;background:#fffdf7;border-right:2.5px solid #3a2b1c;border-bottom:2.5px solid #3a2b1c;transform:rotate(45deg) skew(8deg,8deg)}
+  .zk-gaze img{width:100%;border-radius:10px;display:block}
+  .zk-gaze .zk-gaze-cap{font-size:12px;font-weight:700;color:#5a4632;text-align:center;margin-top:7px}
+  .zk-gaze .zk-gaze-close{font-size:10px;color:#9a8a76;text-align:center;margin-top:2px}
+  .zk-choices{position:fixed;z-index:9;right:4vw;top:calc(15vh + 74px);display:none;gap:8px}
+  .zk-choices.show{display:flex}
+  .zk-choices button{border:2px solid #4a3826;background:#fffdf7;color:#4a3826;border-radius:999px;padding:7px 15px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+  .zk-fadeui{transition:opacity .9s ease}
+  body.zk-ui-off .zk-fadeui{opacity:0;pointer-events:none}
+  body{-webkit-touch-callout:none}
+  .zk-hot{position:fixed;z-index:7;background:transparent;border:0;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+  .zk-hot-lab{position:absolute;left:8px;bottom:8px;background:rgba(26,16,38,.68);color:#ffe9c4;font-size:11.5px;font-weight:700;border-radius:999px;padding:5px 11px;border:1px solid rgba(255,233,196,.5);white-space:nowrap}
+  #hotDisco{left:0;top:12vh;width:31vw;height:24vh}
+  #hotProf{left:0;top:37vh;width:31vw;height:24vh}
+  #hotLives{left:31vw;top:12vh;width:29vw;height:24vh}
+  .zk-shadow{position:absolute;left:50%;top:87%;transform:translate(-50%,-50%);width:190px;height:32px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.7),rgba(0,0,0,0));opacity:0;transition:opacity .6s;pointer-events:none;z-index:5}
+
+  /* ===== パノラマ図書室（帯レイヤー＋カメラ） ===== */
+  .zk-strip{position:absolute;inset:0;overflow:hidden;touch-action:none}
+  .zk-layer{position:absolute;top:0;left:0;height:100%;will-change:transform}
+  .zk-layer img.fill{position:absolute;inset:0;width:100%;height:100%}
+  #zkScene{z-index:1}
+  #zkTrain{position:absolute;z-index:2;width:15%;height:auto;left:-25%;top:31.5%;opacity:0;pointer-events:none}
+  .zk-wxwrap{z-index:2}
+  #zkWx{clip-path:polygon(57.5% 4%,100% 2%,100% 80%,57.5% 70%)}
+  #zkTint{z-index:3;height:100%}
+  #zkFw{left:57.5%;top:2%;width:42.5%;height:78%}
+  .zk-room{z-index:5}
+  .zk-grid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .zk-doll{position:absolute;left:66%;top:34%;width:auto;height:58%;aspect-ratio:0.62}
+  .zk-mirror{left:54.5%;top:26%}
+  .zk-book{position:absolute}
+  .zk-hot{position:absolute;z-index:6}
+  #hotDisco{left:0.5%;top:5%;width:24%;height:34%}
+  #hotProf{left:26.5%;top:5%;width:13%;height:40%}
+  #hotLives{left:41%;top:6%;width:16%;height:38%}
+</style>
+</head>
+<body>
+<div class="zk-world" aria-hidden="true">
+  <div class="zk-strip" id="zkStrip">
+    <div class="zk-layer" id="zkScene"><img class="fill" id="zkView" src="img/pano-scene-sunset.jpg" alt=""><img id="zkTrain" src="img/pano-train.webp" alt=""></div>
+    <div class="zk-layer zk-wxwrap" id="zkWxWrap"><div id="zkWx"></div><canvas id="zkFw"></canvas></div>
+    <div class="zk-layer" id="zkTint"></div>
+    <div class="zk-layer zk-room" id="zkRoom">
+      <img class="fill" src="img/pano-room.webp" alt="">
+      <svg class="zk-grid" viewBox="0 0 1024 254" preserveAspectRatio="none" aria-hidden="true"><g stroke="#6a4e35" stroke-width="2.1" opacity="0.85"><line x1="589" y1="4" x2="589" y2="178"/><line x1="625" y1="4" x2="625" y2="180"/><line x1="661" y1="4" x2="661" y2="182"/><line x1="697" y1="4" x2="697" y2="184"/><line x1="733" y1="4" x2="733" y2="186"/><line x1="769" y1="4" x2="769" y2="188"/><line x1="805" y1="4" x2="805" y2="189"/><line x1="841" y1="4" x2="841" y2="191"/><line x1="877" y1="4" x2="877" y2="193"/><line x1="913" y1="4" x2="913" y2="195"/><line x1="949" y1="4" x2="949" y2="197"/><line x1="985" y1="4" x2="985" y2="199"/><line x1="1021" y1="4" x2="1021" y2="201"/><line x1="589" y1="55" x2="1024" y2="55"/><line x1="589" y1="100" x2="1024" y2="100"/><line x1="589" y1="145" x2="1024" y2="145"/></g><g stroke="#5d4430" stroke-width="3.6" opacity="0.9"><line x1="589" y1="4" x2="589" y2="178"/><line x1="589" y1="6" x2="1024" y2="3"/><line x1="589" y1="178" x2="1024" y2="201"/></g></svg>
+      <div class="zk-mirror" aria-hidden="true"><div class="fr"></div><div class="lg" style="left:9px"></div><div class="lg" style="right:9px"></div></div>
+      <button class="zk-hot" id="hotDisco" aria-label="ディスコグラフィーの棚"><span class="zk-hot-lab zk-fadeui">ディスコグラフィーの棚</span></button>
+      <button class="zk-hot" id="hotProf" aria-label="プロフィールの棚"><span class="zk-hot-lab zk-fadeui">プロフィールの棚</span></button>
+      <button class="zk-hot" id="hotLives" aria-label="ライブ履歴の棚"><span class="zk-hot-lab zk-fadeui">ライブ履歴の棚</span></button>
+      <div class="zk-doll" id="zkDoll">
+<div class="stage-wrap">
+  <div class="zk-shadow" id="zkShadow"></div>
+  <div class="stage-hint">操り木をドラッグ、または人形を軽くつついて動かせます</div>
+
+  <svg id="marionetteSvg" viewBox="0 0 360 520" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- ゴシックドレス用チェック柄（SVG仮パーツ用） -->
+      <pattern id="plaidPattern" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(14)">
+        <rect width="12" height="12" fill="#8b2c2c"/>
+        <rect width="12" height="3" y="2" fill="#2c2424" opacity="0.55"/>
+        <rect width="3" height="12" x="2" fill="#2c2424" opacity="0.55"/>
+        <line x1="0" y1="8" x2="12" y2="8" stroke="#e9c89b" stroke-width="0.8" opacity="0.7"/>
+        <line x1="8" y1="0" x2="8" y2="12" stroke="#e9c89b" stroke-width="0.8" opacity="0.7"/>
+      </pattern>
+
+      <linearGradient id="woodGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#b9865c"/>
+        <stop offset="50%" stop-color="#8d5d3b"/>
+        <stop offset="100%" stop-color="#694228"/>
+      </linearGradient>
+
+      <linearGradient id="skinGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#fff4ea"/>
+        <stop offset="100%" stop-color="#f3d6c4"/>
+      </linearGradient>
+
+      <linearGradient id="hairGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#b69072"/>
+        <stop offset="100%" stop-color="#7c5b44"/>
+      </linearGradient>
+
+      <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+        <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#0d0806" flood-opacity="0.35"/>
+      </filter>
+    </defs>
+
+    <!-- 背面レイヤー：操り糸（後ろ側：肩・頭・膝） -->
+    <g id="stringsBack" fill="none" stroke="#e6d9c7" stroke-width="1.05" stroke-opacity="0.72" stroke-linecap="round"></g>
+
+    <!-- 背面パーツ：ツインテール・ゼンマイ鍵・脚 -->
+    <g id="puppetRoot" filter="url(#softShadow)">
+      <!-- ツインテール（向かって左＝キャラ右） -->
+      <g id="part-twinTailR">
+        <g class="svg-fallback">
+          <path d="M 0,0 C -26,-8 -40,22 -30,48 C -24,62 -8,68 -4,52 C 2,36 8,18 0,0 Z" fill="url(#hairGrad)" stroke="#3d291e" stroke-width="2"/>
+          <path d="M -12,16 C -22,26 -22,42 -14,50" fill="none" stroke="#5c3f2e" stroke-width="1.3" stroke-linecap="round"/>
+          <!-- リボン -->
+          <path d="M -4,-2 L -20,-14 L -14,4 Z M -4,-2 L -18,12 L -2,8 Z" fill="url(#plaidPattern)" stroke="#2c1d18" stroke-width="1.5"/>
+          <circle cx="-4" cy="-1" r="4" fill="#9a3232" stroke="#2c1d18" stroke-width="1.4"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+
+      <!-- ツインテール（向かって右＝キャラ左） -->
+      <g id="part-twinTailL">
+        <g class="svg-fallback">
+          <path d="M 0,0 C 26,-8 40,22 30,48 C 24,62 8,68 4,52 C -2,36 -8,18 0,0 Z" fill="url(#hairGrad)" stroke="#3d291e" stroke-width="2"/>
+          <path d="M 12,16 C 22,26 22,42 14,50" fill="none" stroke="#5c3f2e" stroke-width="1.3" stroke-linecap="round"/>
+          <!-- リボン -->
+          <path d="M 4,-2 L 20,-14 L 14,4 Z M 4,-2 L 18,12 L 2,8 Z" fill="url(#plaidPattern)" stroke="#2c1d18" stroke-width="1.5"/>
+          <circle cx="4" cy="-1" r="4" fill="#9a3232" stroke="#2c1d18" stroke-width="1.4"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+
+      <!-- 背中のゼンマイ鍵 -->
+      <g id="part-windKey">
+        <g class="svg-fallback">
+          <rect x="0" y="-3" width="16" height="6" rx="2" fill="#cfa15a" stroke="#3c2a17" stroke-width="1.6"/>
+          <circle cx="21" cy="-7" r="7" fill="none" stroke="#cfa15a" stroke-width="4.2"/>
+          <circle cx="21" cy="-7" r="7" fill="none" stroke="#3c2a17" stroke-width="1.4"/>
+          <circle cx="21" cy="7" r="7" fill="none" stroke="#cfa15a" stroke-width="4.2"/>
+          <circle cx="21" cy="7" r="7" fill="none" stroke="#3c2a17" stroke-width="1.4"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+
+      <!-- 脚（向かって左＝キャラ右脚） -->
+      <g id="part-thighR">
+        <g class="svg-fallback">
+          <rect x="-6.5" y="0" width="13" height="36" rx="6" fill="url(#skinGrad)" stroke="#3b2820" stroke-width="1.7"/>
+          <circle cx="0" cy="36" r="5.5" fill="#ecd0bd" stroke="#3b2820" stroke-width="1.4"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+      <g id="part-shinR">
+        <g class="svg-fallback">
+          <!-- ストライプタイツ＋靴 -->
+          <rect x="-5.5" y="0" width="11" height="36" rx="5" fill="#776b68" stroke="#3b2820" stroke-width="1.7"/>
+          <line x1="-1.5" y1="2" x2="-1.5" y2="34" stroke="#4f4543" stroke-width="2"/>
+          <line x1="2.5" y1="2" x2="2.5" y2="34" stroke="#4f4543" stroke-width="1.6"/>
+          <ellipse cx="-2" cy="39" rx="10" ry="6" fill="#4e382e" stroke="#241813" stroke-width="1.8"/>
+          <path d="M -8,36 Q 0,34 6,36" fill="none" stroke="#241813" stroke-width="1.5"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+
+      <!-- 脚（向かって右＝キャラ左脚） -->
+      <g id="part-thighL">
+        <g class="svg-fallback">
+          <rect x="-6.5" y="0" width="13" height="36" rx="6" fill="url(#skinGrad)" stroke="#3b2820" stroke-width="1.7"/>
+          <circle cx="0" cy="36" r="5.5" fill="#ecd0bd" stroke="#3b2820" stroke-width="1.4"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+      <g id="part-shinL">
+        <g class="svg-fallback">
+          <!-- 白ステッチソックス＋靴 -->
+          <rect x="-5.5" y="0" width="11" height="36" rx="5" fill="#ded7ce" stroke="#3b2820" stroke-width="1.7"/>
+          <line x1="2" y1="4" x2="2" y2="32" stroke="#8b7d70" stroke-width="1.2" stroke-dasharray="3,2"/>
+          <ellipse cx="2" cy="39" rx="10" ry="6" fill="#4e382e" stroke="#241813" stroke-width="1.8"/>
+          <path d="M -6,36 Q 0,34 8,36" fill="none" stroke="#241813" stroke-width="1.5"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+
+      <!-- 上腕・前腕（向かって左＝キャラ右腕・案内する手） -->
+      <g id="part-upperArmR">
+        <g class="svg-fallback">
+          <ellipse cx="0" cy="8" rx="9" ry="10" fill="#433a39" stroke="#241c1b" stroke-width="1.7"/>
+          <rect x="-4.8" y="12" width="9.6" height="24" rx="4.5" fill="url(#skinGrad)" stroke="#3b2820" stroke-width="1.6"/>
+          <circle cx="0" cy="36" r="4.8" fill="#ebd0be" stroke="#3b2820" stroke-width="1.4"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+      <g id="part-forearmR">
+        <g class="svg-fallback">
+          <rect x="-4.4" y="0" width="8.8" height="28" rx="4" fill="url(#skinGrad)" stroke="#3b2820" stroke-width="1.6"/>
+          <circle cx="0" cy="28" r="3.8" fill="#ebd0be" stroke="#3b2820" stroke-width="1.3"/>
+          <!-- 開いた手のひら -->
+          <ellipse cx="0" cy="34" rx="6.5" ry="5.5" fill="url(#skinGrad)" stroke="#3b2820" stroke-width="1.5"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+
+      <!-- 胴体（ゴシックドレス・チェックパッチ・フリル） -->
+      <g id="part-torso">
+        <g class="svg-fallback">
+          <!-- 背面のチェックリボン垂れ -->
+          <polygon points="-28,68 -44,102 -30,96 -18,104 -14,72" fill="url(#plaidPattern)" stroke="#241a18" stroke-width="1.5"/>
+          <polygon points="28,68 44,102 30,96 18,104 14,72" fill="url(#plaidPattern)" stroke="#241a18" stroke-width="1.5"/>
+          <!-- スカート裾レース -->
+          <path d="M -52,78 Q -38,94 0,94 Q 38,94 52,78 L 44,68 L -44,68 Z" fill="#dfd5c9" stroke="#2c211e" stroke-width="1.6"/>
+          <!-- メインスカート -->
+          <path d="M -18,32 C -34,42 -50,62 -52,78 Q 0,88 52,78 C 50,62 34,42 18,32 Z" fill="#463e3c" stroke="#231c1b" stroke-width="2"/>
+          <!-- チェック柄パッチ -->
+          <polygon points="-32,52 -12,48 -14,68 -38,70" fill="url(#plaidPattern)" stroke="#231c1b" stroke-width="1.3"/>
+          <polygon points="8,44 26,48 34,74 12,76" fill="url(#plaidPattern)" stroke="#231c1b" stroke-width="1.3"/>
+          <!-- スカートフリルリボン -->
+          <path d="M -46,72 Q 0,81 46,72" fill="none" stroke="#d8cfc4" stroke-width="3.2" stroke-dasharray="5,3"/>
+          <circle cx="0" cy="76" r="3.5" fill="#9c3434" stroke="#241a18" stroke-width="1.2"/>
+          <!-- 身頃・襟 -->
+          <path d="M -18,4 L 18,4 L 16,36 L -16,36 Z" fill="#3a3231" stroke="#231c1b" stroke-width="1.8"/>
+          <path d="M -14,4 Q 0,24 14,4 Z" fill="#e5ddd2" stroke="#2c211e" stroke-width="1.5"/>
+          <!-- 胸元リボン -->
+          <path d="M 0,10 L -11,4 L -9,16 Z M 0,10 L 11,4 L 9,16 Z" fill="#963131" stroke="#241a18" stroke-width="1.4"/>
+          <circle cx="0" cy="10" r="3.2" fill="#b84242" stroke="#241a18" stroke-width="1.3"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+
+      <!-- 上腕・前腕（向かって右＝キャラ左腕・本を持つ手） -->
+      <g id="part-upperArmL">
+        <g class="svg-fallback">
+          <ellipse cx="0" cy="8" rx="9" ry="10" fill="#433a39" stroke="#241c1b" stroke-width="1.7"/>
+          <rect x="-4.8" y="12" width="9.6" height="24" rx="4.5" fill="url(#skinGrad)" stroke="#3b2820" stroke-width="1.6"/>
+          <circle cx="0" cy="36" r="4.8" fill="#ebd0be" stroke="#3b2820" stroke-width="1.4"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+      <g id="part-forearmL">
+        <g class="svg-fallback">
+          <rect x="-4.4" y="0" width="8.8" height="28" rx="4" fill="url(#skinGrad)" stroke="#3b2820" stroke-width="1.6"/>
+          <circle cx="0" cy="28" r="3.8" fill="#ebd0be" stroke="#3b2820" stroke-width="1.3"/>
+          <ellipse cx="0" cy="33" rx="6" ry="5" fill="url(#skinGrad)" stroke="#3b2820" stroke-width="1.5"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+
+      <!-- 手持ちの小さな図鑑（本） -->
+      <g id="part-book">
+        <g class="svg-fallback">
+          <!-- 表紙 -->
+          <path d="M -20,-8 L 0,-2 L 20,-10 L 16,12 L 0,18 L -18,10 Z" fill="#7c5035" stroke="#2b1b12" stroke-width="1.7"/>
+          <!-- 左ページ -->
+          <path id="bookPageL" d="M -17,-9 L -1,-3 L -2,14 L -16,8 Z" fill="#f7ebd5" stroke="#4a3625" stroke-width="1.2"/>
+          <!-- 右ページ -->
+          <path id="bookPageR" d="M 1,-3 L 18,-11 L 15,9 L 0,14 Z" fill="#efe0c2" stroke="#4a3625" stroke-width="1.2"/>
+          <line x1="-13" y1="-2" x2="-5" y2="1" stroke="#9e8264" stroke-width="1"/>
+          <line x1="-13" y1="3" x2="-5" y2="6" stroke="#9e8264" stroke-width="1"/>
+          <line x1="5" y1="-1" x2="13" y2="-4" stroke="#9e8264" stroke-width="1"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+
+      <!-- 頭部（2頭身のかわいい顔＋前髪＋表情切り替え） -->
+      <g id="part-head">
+        <g class="svg-fallback">
+          <!-- 輪郭・耳 -->
+          <circle cx="-40" cy="4" r="8" fill="url(#skinGrad)" stroke="#3d291e" stroke-width="1.8"/>
+          <circle cx="40" cy="4" r="8" fill="url(#skinGrad)" stroke="#3d291e" stroke-width="1.8"/>
+          <path d="M -40,-8 C -42,-42 -26,-54 0,-54 C 26,-54 42,-42 40,-8 C 39,24 22,36 0,36 C -22,36 -39,24 -40,-8 Z"
+                fill="url(#skinGrad)" stroke="#3d291e" stroke-width="2.2"/>
+
+          <!-- チーク -->
+          <ellipse cx="-24" cy="14" rx="8" ry="4.5" fill="#ef8f86" opacity="0.45"/>
+          <ellipse cx="24" cy="14" rx="8" ry="4.5" fill="#ef8f86" opacity="0.45"/>
+          <!-- 人形らしい頬の小さな点 -->
+          <circle cx="-25" cy="16" r="1.2" fill="#8b4e44" opacity="0.65"/>
+          <circle cx="-21" cy="18" r="1" fill="#8b4e44" opacity="0.55"/>
+          <circle cx="25" cy="16" r="1.2" fill="#8b4e44" opacity="0.65"/>
+          <circle cx="21" cy="18" r="1" fill="#8b4e44" opacity="0.55"/>
+
+          <!-- 目（視線・まばたき・表情連動） -->
+          <g id="eyesGroup">
+            <!-- 左側（キャラ右目） -->
+            <g id="eyeR" transform="translate(-17, 2)">
+              <ellipse cx="0" cy="0" rx="9" ry="10.5" fill="#ffffff" stroke="#2d1f18" stroke-width="1.8"/>
+              <g class="iris">
+                <circle cx="0" cy="1" r="6.5" fill="#5e6770"/>
+                <circle cx="0" cy="2" r="3.6" fill="#23282e"/>
+                <circle cx="-2.4" cy="-2.2" r="2.2" fill="#ffffff"/>
+                <circle cx="2.2" cy="3.2" r="1.1" fill="#ffffff"/>
+              </g>
+              <path class="eyelid" d="M -10,-7 Q 0,-13 10,-6" fill="none" stroke="#2d1f18" stroke-width="2.6" stroke-linecap="round"/>
+            </g>
+            <!-- 右側（キャラ左目） -->
+            <g id="eyeL" transform="translate(17, 2)">
+              <ellipse cx="0" cy="0" rx="9" ry="10.5" fill="#ffffff" stroke="#2d1f18" stroke-width="1.8"/>
+              <g class="iris">
+                <circle cx="0" cy="1" r="6.5" fill="#5e6770"/>
+                <circle cx="0" cy="2" r="3.6" fill="#23282e"/>
+                <circle cx="-2.4" cy="-2.2" r="2.2" fill="#ffffff"/>
+                <circle cx="2.2" cy="3.2" r="1.1" fill="#ffffff"/>
+              </g>
+              <path class="eyelid" d="M -10,-6 Q 0,-13 10,-7" fill="none" stroke="#2d1f18" stroke-width="2.6" stroke-linecap="round"/>
+            </g>
+          </g>
+
+          <!-- 閉じた目（まばたき・ウインク・うとうと用） -->
+          <path id="closedEyeR" d="M -25,3 Q -17,9 -9,3" fill="none" stroke="#2d1f18" stroke-width="2.4" stroke-linecap="round" style="display:none"/>
+          <path id="closedEyeL" d="M 9,3 Q 17,9 25,3" fill="none" stroke="#2d1f18" stroke-width="2.4" stroke-linecap="round" style="display:none"/>
+
+          <!-- 口（表情で形が変わる） -->
+          <path id="mouthPath" d="M -6,19 Q 0,24 6,19" fill="none" stroke="#a64b46" stroke-width="2.2" stroke-linecap="round"/>
+
+          <!-- ふわふわ前髪 -->
+          <path d="M -42,-8 C -44,-44 -26,-58 0,-58 C 26,-58 44,-44 42,-8 C 36,-18 28,-22 22,-10 C 16,-24 8,-24 2,-10 C -4,-24 -14,-24 -22,-10 C -28,-22 -36,-18 -42,-8 Z"
+                fill="url(#hairGrad)" stroke="#3d291e" stroke-width="2.1" stroke-linejoin="round"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+    </g>
+
+    <!-- 前面レイヤー：操り糸（手前側：両手首） -->
+    <g id="stringsFront" fill="none" stroke="#f0e4d3" stroke-width="1.15" stroke-opacity="0.82" stroke-linecap="round"></g>
+
+    <!-- 十字の操り木（コントローラー） -->
+    <g id="part-controlBar" style="cursor: grab;">
+      <g class="svg-fallback">
+        <polygon id="barArmA" fill="url(#woodGrad)" stroke="#2e1d13" stroke-width="1.8" stroke-linejoin="round"/>
+        <polygon id="barArmB" fill="url(#woodGrad)" stroke="#2e1d13" stroke-width="1.8" stroke-linejoin="round"/>
+        <circle id="barCenterPin" r="5" fill="#6f482c" stroke="#2e1d13" stroke-width="1.5"/>
+      </g>
+      <image class="img-slot" style="display:none"/>
+    </g>
+
+    <!-- デバッグ用：物理骨格・関節・糸テンション可視化レイヤー -->
+    <g id="debugLayer" style="display:none" pointer-events="none"></g>
+  </svg>
+</div>
+
+<!-- 動作確認・パラメータ調整パネル -->
+<div class="panel collapsed" id="controlPanel">
+  <div class="panel-header" id="panelToggle">
+    <span>操り木コントロール＆プリセット確認</span>
+    <small id="panelToggleLabel">▲ 開く</small>
+  </div>
+  <div class="panel-body">
+    <div class="section-title">プリセット演技（ミューズ追加見本）</div>
+    <div class="btn-row" id="presetBtns">
+      <button data-preset="idle" class="active">待機</button>
+      <button data-preset="guide">案内する</button>
+      <button data-preset="bow">お辞儀</button>
+      <button data-preset="wave">手を振る</button>
+      <button data-preset="watchWindow">窓を見る</button>
+      <button data-preset="sleepy">うとうと</button>
+      <button data-preset="manual">手動操作</button>
+    </div>
+
+    <div class="section-title">表情・表示</div>
+    <div class="btn-row" id="exprBtns">
+      <button data-expr="smile" class="active">笑顔</button>
+      <button data-expr="wink">ウインク</button>
+      <button data-expr="surprised">おどろき</button>
+      <button data-expr="curious">興味津々</button>
+      <button data-expr="sleepy">ねむい</button>
+      <button id="debugToggleBtn">骨格表示 OFF</button>
+    </div>
+
+    <div class="section-title">パラメータ手動調整（操り木＆各糸）</div>
+    <div class="slider-grid">
+      <div class="slider-item">
+        <label><span>操り木 X</span><span id="val-barX">0.00</span></label>
+        <input type="range" id="ctrl-barX" min="-1" max="1" step="0.02" value="0">
+      </div>
+      <div class="slider-item">
+        <label><span>操り木 Y</span><span id="val-barY">0.00</span></label>
+        <input type="range" id="ctrl-barY" min="-1" max="1" step="0.02" value="0">
+      </div>
+      <div class="slider-item">
+        <label><span>操り木 傾き</span><span id="val-barTilt">0.00</span></label>
+        <input type="range" id="ctrl-barTilt" min="-1" max="1" step="0.02" value="0">
+      </div>
+      <div class="slider-item">
+        <label><span>お辞儀(Pitch)</span><span id="val-barPitch">0.00</span></label>
+        <input type="range" id="ctrl-barPitch" min="-1" max="1" step="0.02" value="0">
+      </div>
+      <div class="slider-item">
+        <label><span>右手の糸(左)</span><span id="val-rightHandPull">0.15</span></label>
+        <input type="range" id="ctrl-rightHandPull" min="0" max="1" step="0.02" value="0.15">
+      </div>
+      <div class="slider-item">
+        <label><span>左手の糸(本)</span><span id="val-leftHandPull">0.20</span></label>
+        <input type="range" id="ctrl-leftHandPull" min="0" max="1" step="0.02" value="0.20">
+      </div>
+      <div class="slider-item">
+        <label><span>右膝の糸</span><span id="val-rightKneePull">0.00</span></label>
+        <input type="range" id="ctrl-rightKneePull" min="0" max="1" step="0.02" value="0">
+      </div>
+      <div class="slider-item">
+        <label><span>左膝の糸</span><span id="val-leftKneePull">0.00</span></label>
+        <input type="range" id="ctrl-leftKneePull" min="0" max="1" step="0.02" value="0">
+      </div>
+      <div class="slider-item">
+        <label><span>首の傾げ</span><span id="val-headTilt">0.00</span></label>
+        <input type="range" id="ctrl-headTilt" min="-1" max="1" step="0.02" value="0">
+      </div>
+      <div class="slider-item">
+        <label><span>視線 X</span><span id="val-eyeLookX">0.00</span></label>
+        <input type="range" id="ctrl-eyeLookX" min="-1" max="1" step="0.02" value="0">
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+<div class="zk-bubble" id="zkBubble"></div>
+<button id="zkQuiet">静かにする</button>
+
+<div class="zk-front">
+  <div class="zk-top">
+    <div class="backnav"><a href="index.html">← トップへ戻る</a></div>
+    <div class="zk-title zk-fadeui">
+      <div class="mname">図鑑の扉</div>
+      <div class="yomi">♪ アフタヌーン・グラフィティ</div>
+      <div class="lead">放課後の図書室です。ページ全体がこの部屋で、時間は流れ、天気は勝手に変わっていきます。窓辺には『マリオネットガール』の住人が座っています。</div>
+    </div>
+  </div>
+  <div class="zk-spacer"></div>
+  <div class="zk-shelves">
+    <div class="zk-panel zk-fadeui">
+      <h3>棚を巡る</h3>
+      <div class="zk-chips">
+        <a class="zk-chip" href="disco.html">ディスコグラフィーの棚</a>
+        <button class="zk-chip" id="zkProfBtn">プロフィールの棚</button>
+        <button class="zk-chip" id="zkHistBtn">ライブ履歴の棚</button>
+      </div>
+      <div class="zk-members" id="zkMembers">
+        <a href="rina.html">結城りな</a><a href="riju.html">村星りじゅ</a><a href="sora.html">茜空</a><a href="moa.html">芹澤もあ</a><a href="ruri.html">葵るり</a><a href="yu.html">宮沢友</a><a href="koharu.html">若菜こはる</a>
+      </div>
+      <p class="zk-note">この部屋は少しずつ育っていきます。棚が本でいっぱいになるほど、部屋は横へ広がっていく予定です。彼女は操り木を引いたり、軽くつついたりして動かせます。出てきてほしくないときは「静かにする」をどうぞ。</p>
+    </div>
+  </div>
+</div>
+<div class="zk-toast" id="zkToast"></div>
+<div class="zk-die" id="zkDie"></div>
+<div class="zk-dark" id="zkDark"></div>
+<div class="zk-gaze" id="zkGaze">
+  <img id="zkGazeImg" alt="">
+  <div class="zk-gaze-cap" id="zkGazeCap"></div>
+  <div class="zk-gaze-close">タップで閉じる</div>
+</div>
+<div class="zk-card" id="zkCard">
+  <div class="zk-card-lab">― 今日は何があった日 ―</div>
+  <div class="zk-card-date" id="zkCardDate"></div>
+  <div class="zk-card-title" id="zkCardTitle"></div>
+  <div class="zk-card-venue" id="zkCardVenue"></div>
+  <div class="zk-card-close">（タップで閉じる）</div>
+</div>
+<div class="zk-choices" id="zkChoices"></div>
+<div id="zkDebug" style="display:none;position:fixed;z-index:99;left:6px;bottom:6px;max-width:92vw;max-height:44vh;overflow:auto;background:rgba(0,0,0,.88);color:#b6ffb6;font-size:10.5px;line-height:1.5;padding:8px 10px;border-radius:8px;white-space:pre-wrap"></div>
+
+<script>
+/**
+ * ============================================================================
+ * 水彩透過PNG パーツ差し替え設定（後からここへURLを入れるだけで差し替え可能）
+ * ============================================================================
+ * 値が null のパーツは内蔵のSVG仮パーツを表示します。
+ * 透過PNGを用意したら、例: head: './parts/head.png' のように指定してください。
+ * 実行時に MarionetteModel.setPartImages({ head: '...' }) でも差し替え可能です。
+ */
+const PART_IMAGES = {
+  controlBar: 'img/wc9-part-controlBar.png',
+  head:       'img/wc10-part-head.png',
+  twinTailR:  'img/wc9-part-twinTailR.png',
+  twinTailL:  'img/wc9-part-twinTailL.png',
+  windKey:    'img/wc9-part-windKey.png',
+  torso:      'img/wc9-part-torso.png',
+  upperArmR:  'img/wc9-part-upperArmR.png',
+  forearmR:   'img/wc9-part-forearmR.png',
+  upperArmL:  'img/wc9-part-upperArmL.png',
+  forearmL:   'img/wc9-part-forearmL.png',
+  book:       'img/wc9-part-book.png',
+  thighR:     'img/wc9-part-thighR.png',
+  shinR:      'img/wc9-part-shinR.png',
+  thighL:     'img/wc9-part-thighL.png',
+  shinL:      'img/wc9-part-shinL.png',
+};
+
+/**
+ * 各PNGパーツの配置枠（関節ピボット (0,0) を基準にした x, y, width, height）
+ * 水彩PNGの描き起こしサイズに合わせてここだけ微調整すれば位置がぴったり合います。
+ */
+const PART_SLOTS = {
+  controlBar: { x: -95, y: -32, width: 190, height: 64 },
+  head:       { x: -64, y: -68, width: 128, height: 112 },
+  twinTailR:  { x: -74, y: -38, width: 88,  height: 134 },
+  twinTailL:  { x: -14, y: -38, width: 88,  height: 134 },
+  windKey:    { x: -4,  y: -20, width: 38,  height: 40 },
+  torso:      { x: -98, y: -6,  width: 196, height: 176 },
+  upperArmR:  { x: -20, y: -16, width: 40,  height: 58 },
+  forearmR:   { x: -16, y: -6,  width: 32,  height: 56 },
+  upperArmL:  { x: -20, y: -16, width: 40,  height: 58 },
+  forearmL:   { x: -16, y: -6,  width: 32,  height: 56 },
+  book:       { x: -28, y: -20, width: 56,  height: 44 },
+  thighR:     { x: -14, y: -4,  width: 28,  height: 46 },
+  shinR:      { x: -16, y: -4,  width: 32,  height: 58 },
+  thighL:     { x: -14, y: -4,  width: 28,  height: 46 },
+  shinL:      { x: -16, y: -4,  width: 32,  height: 58 },
+};
+
+/**
+ * ============================================================================
+ * マリオネット物理エンジン＆ミューズ操作API (window.MarionetteModel)
+ * ============================================================================
+ */
+window.MarionetteModel = (() => {
+  const svg = document.getElementById('marionetteSvg');
+  const stringsBackEl = document.getElementById('stringsBack');
+  const stringsFrontEl = document.getElementById('stringsFront');
+  const debugEl = document.getElementById('debugLayer');
+
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // --- 正規化コントロール値（安全範囲へ自動クランプ） ---
+  const controlTarget = {
+    barX: 0,           // -1..1 (左右移動)
+    barY: 0,           // -1..1 (上下移動: -1が上, +1が下)
+    barTilt: 0,        // -1..1 (操り木の左右傾き)
+    barPitch: 0,       // -1..1 (前後傾き: +1でお辞儀)
+    headTilt: 0,       // -1..1 (首の傾げ)
+    rightHandPull: 0.15, // 0..1 (向かって左：案内する右手)
+    leftHandPull: 0.20,  // 0..1 (向かって右：本を持つ左手)
+    rightKneePull: 0,    // 0..1 (向かって左：右膝)
+    leftKneePull: 0,     // 0..1 (向かって右：左膝)
+    eyeLookX: 0,       // -1..1 (視線 左右)
+    eyeLookY: 0,       // -1..1 (視線 上下)
+    windKeySpeed: 0.35,// 0..2 (背中のゼンマイ回転速度)
+    expression: 'smile', // 'smile' | 'wink' | 'surprised' | 'curious' | 'sleepy'
+  };
+
+  // スムーズ補間後の現在値
+  const ctrl = { ...controlTarget };
+
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Number.isFinite(v) ? v : 0));
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  // --- 物理定数 ---
+  const CONFIG = {
+    barCenterX: 180,
+    barCenterY: 74,
+    barRangeX: 52,
+    barRangeY: 36,
+    gravity: 980,
+    damping: 0.945,
+    iterations: 10,
+    // 骨格長（2頭身プロポーション）
+    shoulderWidth: 46,
+    torsoSideLen: 72,  // 肩〜骨盤
+    headLen: 92,       // 首〜頭頂
+    upperArmLen: 36,
+    forearmLen: 34,
+    thighLen: 36,
+    shinLen: 38,
+    tailLen: 44,
+    // 各糸の基準長と最大引き量
+    strings: {
+      head:      { baseLen: 104, maxPull: 26 },
+      shoulderR: { baseLen: 214, maxPull: 34 },
+      shoulderL: { baseLen: 214, maxPull: 34 },
+      handR:     { baseLen: 248, maxPull: 96 },
+      handL:     { baseLen: 248, maxPull: 92 },
+      kneeR:     { baseLen: 332, maxPull: 62 },
+      kneeL:     { baseLen: 332, maxPull: 62 },
+    }
+  };
+
+  // --- Verlet 質点の作成 ---
+  function makeNode(x, y, mass = 1) {
+    return { x, y, ox: x, oy: y, invMass: mass > 0 ? 1 / mass : 0 };
+  }
+
+  // 全物理ノード（初期静止姿勢）
+  const nodes = {
+    shoulderR: makeNode(157, 290, 1.4), // 向かって左（キャラ右肩）
+    shoulderL: makeNode(203, 290, 1.4), // 向かって右（キャラ左肩）
+    pelvis:    makeNode(180, 358, 2.0),
+    headTop:   makeNode(180, 198, 1.1),
+    elbowR:    makeNode(132, 314, 0.55),
+    wristR:    makeNode(104, 304, 0.45),
+    elbowL:    makeNode(228, 314, 0.55),
+    wristL:    makeNode(254, 306, 0.55),
+    kneeR:     makeNode(164, 396, 0.65),
+    ankleR:    makeNode(162, 434, 0.55),
+    kneeL:     makeNode(196, 396, 0.65),
+    ankleL:    makeNode(198, 434, 0.55),
+    tailTipR:  makeNode(118, 266, 0.25),
+    tailTipL:  makeNode(242, 266, 0.25),
+  };
+
+  // 派生ポイント（剛体変換で毎フレーム更新）
+  const derived = {
+    neck: { x: 180, y: 290 },
+    headCenter: { x: 180, y: 244 },
+    hipR: { x: 164, y: 360 },
+    hipL: { x: 196, y: 360 },
+    tailAnchorR: { x: 142, y: 222 },
+    tailAnchorL: { x: 218, y: 222 },
+    torsoAngle: 0,
+    headAngle: 0,
+  };
+
+  // 操り木アンカー座標（3D→2D投影）
+  const barAnchors = {
+    center: { x: 180, y: 74 },
+    head: { x: 180, y: 74 },
+    shoulderR: { x: 140, y: 74 },
+    shoulderL: { x: 220, y: 74 },
+    handR: { x: 102, y: 78 },
+    handL: { x: 258, y: 78 },
+    kneeR: { x: 152, y: 66 },
+    kneeL: { x: 208, y: 66 },
+    tipA1: { x: 96, y: 78 },
+    tipA2: { x: 264, y: 78 },
+    tipB1: { x: 138, y: 54 },
+    tipB2: { x: 222, y: 94 },
+  };
+
+  function updateControlBar() {
+    const cx = CONFIG.barCenterX + ctrl.barX * CONFIG.barRangeX;
+    const cy = CONFIG.barCenterY + ctrl.barY * CONFIG.barRangeY;
+    const tilt = ctrl.barTilt * 0.42;   // rad
+    const pitch = ctrl.barPitch * 0.55; // rad
+
+    // 3Dローカル点 (lx, lz) を傾き・お辞儀回転して2D画面座標へ投影
+    const project = (lx, lz) => {
+      const cosT = Math.cos(tilt), sinT = Math.sin(tilt);
+      const x1 = lx * cosT;
+      const y1 = lx * sinT;
+      const y2 = y1 + lz * (0.36 + pitch * 0.52);
+      const x2 = x1 + lz * 0.14; // わずかな斜め見下ろしパース
+      return { x: cx + x2, y: cy + y2 };
+    };
+
+    barAnchors.center = { x: cx, y: cy };
+    barAnchors.head = project(ctrl.headTilt * 14, 0);
+    barAnchors.shoulderR = project(-36, -6);
+    barAnchors.shoulderL = project(36, -6);
+    barAnchors.handR = project(-78, 12);
+    barAnchors.handL = project(78, 12);
+    barAnchors.kneeR = project(-28, 36);
+    barAnchors.kneeL = project(28, 36);
+
+    // 十字操り木の見た目用4端点
+    barAnchors.tipA1 = project(-86, 12);
+    barAnchors.tipA2 = project(86, 12);
+    barAnchors.tipB1 = project(0, -48);
+    barAnchors.tipB2 = project(0, 48);
+  }
+
+  // --- 距離制約（剛体ボーン） ---
+  function solveDistance(a, b, targetLen, stiffness = 1.0) {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const dist = Math.hypot(dx, dy) || 0.0001;
+    const diff = ((dist - targetLen) / dist) * stiffness;
+    const totalInv = a.invMass + b.invMass;
+    if (totalInv === 0) return;
+    const wA = a.invMass / totalInv;
+    const wB = b.invMass / totalInv;
+    a.x += dx * diff * wA;
+    a.y += dy * diff * wA;
+    b.x -= dx * diff * wB;
+    b.y -= dy * diff * wB;
+  }
+
+  // --- 片側距離制約（糸：張ったときだけ引く、緩んだときは押さない！） ---
+  function solveString(anchor, node, maxLen, stiffness = 0.92) {
+    const dx = node.x - anchor.x;
+    const dy = node.y - anchor.y;
+    const dist = Math.hypot(dx, dy) || 0.0001;
+    if (dist <= maxLen) return; // 緩んでいるので力は働かない
+    const diff = ((dist - maxLen) / dist) * stiffness;
+    node.x -= dx * diff;
+    node.y -= dy * diff;
+  }
+
+  // --- 固定点から子ノードへの距離制約（派生アンカー用） ---
+  function solveFromFixed(anchor, node, targetLen, stiffness = 1.0) {
+    const dx = node.x - anchor.x;
+    const dy = node.y - anchor.y;
+    const dist = Math.hypot(dx, dy) || 0.0001;
+    const diff = ((dist - targetLen) / dist) * stiffness;
+    node.x -= dx * diff;
+    node.y -= dy * diff;
+  }
+
+  function updateDerived() {
+    const sR = nodes.shoulderR;
+    const sL = nodes.shoulderL;
+    const pel = nodes.pelvis;
+
+    derived.neck.x = (sR.x + sL.x) * 0.5;
+    derived.neck.y = (sR.y + sL.y) * 0.5;
+    derived.torsoAngle = Math.atan2(sL.y - sR.y, sL.x - sR.x);
+
+    const cosT = Math.cos(derived.torsoAngle);
+    const sinT = Math.sin(derived.torsoAngle);
+    derived.hipR.x = pel.x - 15 * cosT;
+    derived.hipR.y = pel.y - 15 * sinT;
+    derived.hipL.x = pel.x + 15 * cosT;
+    derived.hipL.y = pel.y + 15 * sinT;
+
+    derived.headCenter.x = (derived.neck.x + nodes.headTop.x) * 0.5;
+    derived.headCenter.y = (derived.neck.y + nodes.headTop.y) * 0.5;
+    derived.headAngle = Math.atan2(nodes.headTop.x - derived.neck.x, -(nodes.headTop.y - derived.neck.y));
+
+    const cosH = Math.cos(derived.headAngle);
+    const sinH = Math.sin(derived.headAngle);
+    derived.tailAnchorR.x = derived.headCenter.x + (-36 * cosH - (-22) * sinH);
+    derived.tailAnchorR.y = derived.headCenter.y + (-36 * sinH + (-22) * cosH);
+    derived.tailAnchorL.x = derived.headCenter.x + (36 * cosH - (-22) * sinH);
+    derived.tailAnchorL.y = derived.headCenter.y + (36 * sinH + (-22) * cosH);
+  }
+
+  // --- ドラッグ中のノード情報 ---
+  let dragState = null;
+
+  // --- 物理ステップ ---
+  function stepPhysics(dt) {
+    const dt2 = dt * dt;
+    const allNodes = Object.values(nodes);
+
+    // 1. Verlet積分（重力＋減衰）
+    for (const n of allNodes) {
+      if (dragState && dragState.node === n) continue;
+      const vx = (n.x - n.ox) * CONFIG.damping;
+      const vy = (n.y - n.oy) * CONFIG.damping;
+      n.ox = n.x;
+      n.oy = n.y;
+      n.x += vx;
+      n.y += vy + CONFIG.gravity * dt2;
+    }
+
+    // 腕が胴体へめり込みにくいわずかな自然な外向きバイアス
+    nodes.elbowR.x -= 28 * dt2;
+    nodes.elbowL.x += 28 * dt2;
+    nodes.kneeR.x -= 14 * dt2;
+    nodes.kneeL.x += 14 * dt2;
+
+    // 操り木の最新アンカー計算
+    updateControlBar();
+
+    // 各糸の現在長（お辞儀Pitch時は頭の糸を少し緩めて前傾させる）
+    const pitchHeadSlack = Math.max(0, ctrl.barPitch) * 24;
+    const sCfg = CONFIG.strings;
+    const lenHead = sCfg.head.baseLen + pitchHeadSlack;
+    const lenShR = sCfg.shoulderR.baseLen;
+    const lenShL = sCfg.shoulderL.baseLen;
+    const lenHandR = sCfg.handR.baseLen - ctrl.rightHandPull * sCfg.handR.maxPull;
+    const lenHandL = sCfg.handL.baseLen - ctrl.leftHandPull * sCfg.handL.maxPull;
+    const lenKneeR = sCfg.kneeR.baseLen - ctrl.rightKneePull * sCfg.kneeR.maxPull;
+    const lenKneeL = sCfg.kneeL.baseLen - ctrl.leftKneePull * sCfg.kneeL.maxPull;
+
+    // お辞儀時の見かけの胴体長（2.5Dの奥行き圧縮）
+    const apparentTorsoLen = CONFIG.torsoSideLen * (1 - Math.abs(ctrl.barPitch) * 0.14);
+
+    // 2. 制約ソルバー反復
+    for (let it = 0; it < CONFIG.iterations; it++) {
+      // 操り糸（片側張力）
+      solveString(barAnchors.head, nodes.headTop, lenHead, 0.95);
+      solveString(barAnchors.shoulderR, nodes.shoulderR, lenShR, 0.92);
+      solveString(barAnchors.shoulderL, nodes.shoulderL, lenShL, 0.92);
+      solveString(barAnchors.handR, nodes.wristR, lenHandR, 0.9);
+      solveString(barAnchors.handL, nodes.wristL, lenHandL, 0.9);
+      solveString(barAnchors.kneeR, nodes.kneeR, lenKneeR, 0.85);
+      solveString(barAnchors.kneeL, nodes.kneeL, lenKneeL, 0.85);
+
+      // 胴体剛体トライアングル (shoulderR - shoulderL - pelvis)
+      solveDistance(nodes.shoulderR, nodes.shoulderL, CONFIG.shoulderWidth, 1.0);
+      solveDistance(nodes.shoulderR, nodes.pelvis, apparentTorsoLen, 1.0);
+      solveDistance(nodes.shoulderL, nodes.pelvis, apparentTorsoLen, 1.0);
+
+      // 胴体が上下反転しない安全装置（AIが極端な数値を入れても破綻防止）
+      const cross = (nodes.shoulderL.x - nodes.shoulderR.x) * (nodes.pelvis.y - nodes.shoulderR.y)
+                  - (nodes.shoulderL.y - nodes.shoulderR.y) * (nodes.pelvis.x - nodes.shoulderR.x);
+      if (cross < 800) {
+        nodes.pelvis.y += 4;
+      }
+
+      updateDerived();
+
+      // 頭（首〜頭頂）の距離制約＋可動域クランプ（±32°以内）
+      const neckProxy = { x: derived.neck.x, y: derived.neck.y, invMass: 0 };
+      solveFromFixed(neckProxy, nodes.headTop, CONFIG.headLen, 0.98);
+      const targetHeadAngle = derived.torsoAngle + ctrl.headTilt * 0.42;
+      let relAngle = derived.headAngle - derived.torsoAngle;
+      while (relAngle > Math.PI) relAngle -= Math.PI * 2;
+      while (relAngle < -Math.PI) relAngle += Math.PI * 2;
+      const clampedRel = clamp(relAngle, -0.56, 0.56);
+      const desiredAngle = lerp(derived.torsoAngle + clampedRel, targetHeadAngle, 0.14);
+      nodes.headTop.x = lerp(nodes.headTop.x, derived.neck.x + Math.sin(desiredAngle) * CONFIG.headLen, 0.25);
+      nodes.headTop.y = lerp(nodes.headTop.y, derived.neck.y - Math.cos(desiredAngle) * CONFIG.headLen, 0.25);
+
+      // 両腕ボーン
+      solveDistance(nodes.shoulderR, nodes.elbowR, CONFIG.upperArmLen, 0.95);
+      solveDistance(nodes.elbowR, nodes.wristR, CONFIG.forearmLen, 0.95);
+      solveDistance(nodes.shoulderL, nodes.elbowL, CONFIG.upperArmLen, 0.95);
+      solveDistance(nodes.elbowL, nodes.wristL, CONFIG.forearmLen, 0.95);
+
+      // 腕が体の内側へ深く交差しすぎない安全装置
+      if (nodes.elbowR.x > nodes.shoulderR.x - 4) nodes.elbowR.x = lerp(nodes.elbowR.x, nodes.shoulderR.x - 6, 0.3);
+      if (nodes.elbowL.x < nodes.shoulderL.x + 4) nodes.elbowL.x = lerp(nodes.elbowL.x, nodes.shoulderL.x + 6, 0.3);
+
+      // 両脚ボーン
+      solveFromFixed(derived.hipR, nodes.kneeR, CONFIG.thighLen, 0.95);
+      solveDistance(nodes.kneeR, nodes.ankleR, CONFIG.shinLen, 0.95);
+      solveFromFixed(derived.hipL, nodes.kneeL, CONFIG.thighLen, 0.95);
+      solveDistance(nodes.kneeL, nodes.ankleL, CONFIG.shinLen, 0.95);
+
+      // ツインテール揺れ物
+      solveFromFixed(derived.tailAnchorR, nodes.tailTipR, CONFIG.tailLen, 0.9);
+      solveFromFixed(derived.tailAnchorL, nodes.tailTipL, CONFIG.tailLen, 0.9);
+
+      // 画面枠内キープ（ドラッグ時の飛び出し防止）
+      for (const n of allNodes) {
+        n.x = clamp(n.x, 22, 338);
+        n.y = clamp(n.y, 120, 495);
+      }
+    }
+
+    updateDerived();
+  }
+
+  // --- SVG描画更新 ---
+  const partEls = {};
+  for (const key of Object.keys(PART_IMAGES)) {
+    partEls[key] = document.getElementById(`part-${key}`);
+  }
+  const barArmA = document.getElementById('barArmA');
+  const barArmB = document.getElementById('barArmB');
+  const barCenterPin = document.getElementById('barCenterPin');
+  const eyeR = document.getElementById('eyeR');
+  const eyeL = document.getElementById('eyeL');
+  const closedEyeR = document.getElementById('closedEyeR');
+  const closedEyeL = document.getElementById('closedEyeL');
+  const mouthPath = document.getElementById('mouthPath');
+
+  const radToDeg = (r) => r * (180 / Math.PI);
+
+  function setBoneTransform(el, x, y, angleRad, scaleX = 1, scaleY = 1) {
+    if (!el) return;
+    el.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${radToDeg(angleRad).toFixed(2)}) scale(${scaleX}, ${scaleY})`);
+  }
+
+  // 糸の描画（張っていれば直線、緩んでいればたわみ曲線）
+  function makeStringPath(ax, ay, bx, by, maxLen) {
+    const dist = Math.hypot(bx - ax, by - ay);
+    const slack = Math.max(0, maxLen - dist);
+    if (slack < 1.5) {
+      return `M ${ax.toFixed(1)},${ay.toFixed(1)} L ${bx.toFixed(1)},${by.toFixed(1)}`;
+    }
+    const mx = (ax + bx) * 0.5 + (bx - ax) * 0.08 + Math.min(18, slack * 0.35) * (ax < 180 ? -0.45 : 0.45);
+    const my = (ay + by) * 0.5 + Math.min(24, slack * 0.48);
+    return `M ${ax.toFixed(1)},${ay.toFixed(1)} Q ${mx.toFixed(1)},${my.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}`;
+  }
+
+  function makeWoodenBarPoly(p1, p2, halfW) {
+    const dx = p2.x - p1.x, dy = p2.y - p1.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = (-dy / len) * halfW, ny = (dx / len) * halfW;
+    return `${(p1.x + nx).toFixed(1)},${(p1.y + ny).toFixed(1)} ${(p2.x + nx).toFixed(1)},${(p2.y + ny).toFixed(1)} ${(p2.x - nx).toFixed(1)},${(p2.y - ny).toFixed(1)} ${(p1.x - nx).toFixed(1)},${(p1.y - ny).toFixed(1)}`;
+  }
+
+  let windKeyAngle = 0;
+  let blinkTimer = 2.6;
+  let isBlinking = false;
+  let debugMode = false;
+
+  function renderExpressions(dt) {
+    blinkTimer -= dt;
+    if (!isBlinking && blinkTimer <= 0) {
+      isBlinking = true;
+      blinkTimer = 0.13;
+    } else if (isBlinking && blinkTimer <= 0) {
+      isBlinking = false;
+      blinkTimer = 2.4 + Math.random() * 2.8;
+    }
+
+    const expr = ctrl.expression;
+    const closeR = isBlinking || expr === 'sleepy';
+    const closeL = isBlinking || expr === 'sleepy' || expr === 'wink';
+
+    eyeR.style.display = closeR ? 'none' : '';
+    closedEyeR.style.display = closeR ? '' : 'none';
+    eyeL.style.display = closeL ? 'none' : '';
+    closedEyeL.style.display = closeL ? '' : 'none';
+
+    // 視線移動
+    const lx = clamp(ctrl.eyeLookX, -1, 1) * 3.0;
+    const ly = clamp(ctrl.eyeLookY, -1, 1) * 2.2;
+    eyeR.querySelector('.iris').setAttribute('transform', `translate(${lx.toFixed(1)}, ${ly.toFixed(1)})`);
+    eyeL.querySelector('.iris').setAttribute('transform', `translate(${lx.toFixed(1)}, ${ly.toFixed(1)})`);
+
+    // 口の形
+    if (expr === 'surprised') {
+      mouthPath.setAttribute('d', 'M -3.5,20 A 3.5,4 0 1,0 3.5,20 A 3.5,4 0 1,0 -3.5,20');
+      mouthPath.setAttribute('fill', '#c96862');
+    } else if (expr === 'curious') {
+      mouthPath.setAttribute('d', 'M -4,20 Q 0,21 4,19');
+      mouthPath.setAttribute('fill', 'none');
+    } else if (expr === 'sleepy') {
+      mouthPath.setAttribute('d', 'M -4,20 Q 0,22 4,20');
+      mouthPath.setAttribute('fill', 'none');
+    } else {
+      mouthPath.setAttribute('d', 'M -6,19 Q 0,24.5 6,19');
+      mouthPath.setAttribute('fill', 'none');
+    }
+  }
+
+  function render(dt) {
+    // 1. 操り木の描画
+    if (PART_IMAGES.controlBar) {
+      setBoneTransform(partEls.controlBar, barAnchors.center.x, barAnchors.center.y, ctrl.barTilt * 0.42);
+    } else {
+      partEls.controlBar.removeAttribute('transform');
+      barArmA.setAttribute('points', makeWoodenBarPoly(barAnchors.tipA1, barAnchors.tipA2, 7.5));
+      barArmB.setAttribute('points', makeWoodenBarPoly(barAnchors.tipB1, barAnchors.tipB2, 6.5));
+      barCenterPin.setAttribute('cx', barAnchors.center.x.toFixed(1));
+      barCenterPin.setAttribute('cy', barAnchors.center.y.toFixed(1));
+    }
+
+    // 2. 糸の描画（背面5本・前面2本）
+    const sCfg = CONFIG.strings;
+    const pitchHeadSlack = Math.max(0, ctrl.barPitch) * 24;
+    const backStrings = [
+      [barAnchors.head, nodes.headTop, sCfg.head.baseLen + pitchHeadSlack],
+      [barAnchors.shoulderR, nodes.shoulderR, sCfg.shoulderR.baseLen],
+      [barAnchors.shoulderL, nodes.shoulderL, sCfg.shoulderL.baseLen],
+      [barAnchors.kneeR, nodes.kneeR, sCfg.kneeR.baseLen - ctrl.rightKneePull * sCfg.kneeR.maxPull],
+      [barAnchors.kneeL, nodes.kneeL, sCfg.kneeL.baseLen - ctrl.leftKneePull * sCfg.kneeL.maxPull],
+    ];
+    const frontStrings = [
+      [barAnchors.handR, nodes.wristR, sCfg.handR.baseLen - ctrl.rightHandPull * sCfg.handR.maxPull],
+      [barAnchors.handL, nodes.wristL, sCfg.handL.baseLen - ctrl.leftHandPull * sCfg.handL.maxPull],
+    ];
+
+    stringsBackEl.innerHTML = backStrings
+      .map(([a, b, len]) => `<path d="${makeStringPath(a.x, a.y, b.x, b.y, len)}"/>`)
+      .join('');
+    stringsFrontEl.innerHTML = frontStrings
+      .map(([a, b, len]) => `<path d="${makeStringPath(a.x, a.y, b.x, b.y, len)}"/>`)
+      .join('');
+
+    // 3. 各ボディパーツの配置（SVG仮パーツ・差し替え水彩PNGで共通）
+    const torsoScaleY = 1 - Math.abs(ctrl.barPitch) * 0.1;
+    setBoneTransform(partEls.torso, derived.neck.x, derived.neck.y - 4, derived.torsoAngle, 1, torsoScaleY);
+    setBoneTransform(partEls.head, derived.headCenter.x, derived.headCenter.y, derived.headAngle);
+
+    // 背中のゼンマイ鍵（回転＋胴体追従）
+    windKeyAngle += dt * ctrl.windKeySpeed * 1.4;
+    const wkCos = Math.cos(derived.torsoAngle), wkSin = Math.sin(derived.torsoAngle);
+    const wkX = derived.neck.x + (18 * wkCos - 12 * wkSin);
+    const wkY = derived.neck.y + (18 * wkSin + 12 * wkCos);
+    setBoneTransform(partEls.windKey, wkX, wkY, derived.torsoAngle - 0.25 + Math.sin(windKeyAngle) * 0.12, 1, 0.72 + Math.abs(Math.cos(windKeyAngle)) * 0.28);
+
+    // ツインテール
+    const tailAngleR = Math.atan2(nodes.tailTipR.y - derived.tailAnchorR.y, nodes.tailTipR.x - derived.tailAnchorR.x) - Math.PI * 0.62;
+    const tailAngleL = Math.atan2(nodes.tailTipL.y - derived.tailAnchorL.y, nodes.tailTipL.x - derived.tailAnchorL.x) - Math.PI * 0.38;
+    setBoneTransform(partEls.twinTailR, derived.tailAnchorR.x, derived.tailAnchorR.y, tailAngleR);
+    setBoneTransform(partEls.twinTailL, derived.tailAnchorL.x, derived.tailAnchorL.y, tailAngleL);
+
+    // 腕（ボーン角度は下向き(+Y)を0度基準に揃える）
+    const angleDown = (a, b) => Math.atan2(b.y - a.y, b.x - a.x) - Math.PI * 0.5;
+    setBoneTransform(partEls.upperArmR, nodes.shoulderR.x, nodes.shoulderR.y, angleDown(nodes.shoulderR, nodes.elbowR));
+    setBoneTransform(partEls.forearmR, nodes.elbowR.x, nodes.elbowR.y, angleDown(nodes.elbowR, nodes.wristR));
+    setBoneTransform(partEls.upperArmL, nodes.shoulderL.x, nodes.shoulderL.y, angleDown(nodes.shoulderL, nodes.elbowL));
+    setBoneTransform(partEls.forearmL, nodes.elbowL.x, nodes.elbowL.y, angleDown(nodes.elbowL, nodes.wristL));
+
+    // 本（左手首に追従）
+    const bookAngle = angleDown(nodes.elbowL, nodes.wristL) * 0.35 + 0.12;
+    setBoneTransform(partEls.book, nodes.wristL.x + 8, nodes.wristL.y - 4, bookAngle);
+
+    // 脚
+    setBoneTransform(partEls.thighR, derived.hipR.x, derived.hipR.y, angleDown(derived.hipR, nodes.kneeR));
+    setBoneTransform(partEls.shinR, nodes.kneeR.x, nodes.kneeR.y, angleDown(nodes.kneeR, nodes.ankleR));
+    setBoneTransform(partEls.thighL, derived.hipL.x, derived.hipL.y, angleDown(derived.hipL, nodes.kneeL));
+    setBoneTransform(partEls.shinL, nodes.kneeL.x, nodes.kneeL.y, angleDown(nodes.kneeL, nodes.ankleL));
+
+    // 表情
+    renderExpressions(dt);
+
+    // デバッグ骨格表示
+    if (debugMode) {
+      const bones = [
+        [nodes.shoulderR, nodes.shoulderL],
+        [nodes.shoulderR, nodes.pelvis],
+        [nodes.shoulderL, nodes.pelvis],
+        [derived.neck, nodes.headTop],
+        [nodes.shoulderR, nodes.elbowR], [nodes.elbowR, nodes.wristR],
+        [nodes.shoulderL, nodes.elbowL], [nodes.elbowL, nodes.wristL],
+        [derived.hipR, nodes.kneeR], [nodes.kneeR, nodes.ankleR],
+        [derived.hipL, nodes.kneeL], [nodes.kneeL, nodes.ankleL],
+      ];
+      let html = bones.map(([a, b]) =>
+        `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="#4dffb8" stroke-width="2" opacity="0.85"/>`
+      ).join('');
+      for (const n of Object.values(nodes)) {
+        html += `<circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="4" fill="#ff5e7e" stroke="#fff" stroke-width="1"/>`;
+      }
+      debugEl.innerHTML = html;
+    }
+  }
+
+  // --- 水彩PNGパーツ差し替え機能 ---
+  function setPartImages(imageMap = {}) {
+    Object.assign(PART_IMAGES, imageMap);
+    for (const [partName, url] of Object.entries(PART_IMAGES)) {
+      const group = partEls[partName];
+      if (!group) continue;
+      const fallback = group.querySelector('.svg-fallback');
+      const imgSlot = group.querySelector('.img-slot');
+      const slot = PART_SLOTS[partName];
+      if (url && imgSlot && slot) {
+        imgSlot.setAttribute('href', url);
+        imgSlot.setAttribute('x', slot.x);
+        imgSlot.setAttribute('y', slot.y);
+        imgSlot.setAttribute('width', slot.width);
+        imgSlot.setAttribute('height', slot.height);
+        imgSlot.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        imgSlot.style.display = '';
+        if (fallback) fallback.style.display = 'none';
+      } else {
+        if (imgSlot) imgSlot.style.display = 'none';
+        if (fallback) fallback.style.display = '';
+      }
+    }
+  }
+
+  // --- プリセット演技システム（ミューズが関数でもキーフレーム配列でも登録可能） ---
+  const presets = {
+    // 待機：ゆっくり呼吸するように揺れる
+    idle: (t) => ({
+      barX: Math.sin(t * 0.9) * 0.08,
+      barY: Math.sin(t * 1.6) * 0.06,
+      barTilt: Math.sin(t * 0.8) * 0.1,
+      barPitch: 0,
+      headTilt: Math.sin(t * 0.7) * 0.12,
+      rightHandPull: 0.18 + Math.sin(t * 1.3) * 0.06,
+      leftHandPull: 0.25 + Math.cos(t * 1.1) * 0.05,
+      rightKneePull: 0,
+      leftKneePull: 0,
+      eyeLookX: Math.sin(t * 0.5) * 0.2,
+      eyeLookY: 0,
+      expression: 'smile',
+    }),
+
+    // 案内：右手を差し出し、本を見せるストーリーテラー動作
+    guide: (t) => ({
+      barX: -0.06 + Math.sin(t * 1.1) * 0.05,
+      barY: -0.08 + Math.sin(t * 2.0) * 0.04,
+      barTilt: -0.18 + Math.sin(t * 1.4) * 0.08,
+      barPitch: 0.08,
+      headTilt: 0.22 + Math.sin(t * 1.2) * 0.08,
+      rightHandPull: 0.68 + Math.sin(t * 2.4) * 0.12,
+      leftHandPull: 0.52 + Math.cos(t * 1.8) * 0.08,
+      rightKneePull: 0.12,
+      leftKneePull: 0,
+      eyeLookX: -0.15,
+      eyeLookY: 0,
+      expression: 'smile',
+    }),
+
+    // お辞儀：キーフレーム配列形式の見本（ミューズがこの形式で量産しやすい！）
+    bow: {
+      loop: true,
+      duration: 3.2,
+      keyframes: [
+        { t: 0.0, barY: 0.0,  barPitch: 0.0,  barTilt: 0.0,  headTilt: 0.0,  rightHandPull: 0.2, leftHandPull: 0.25, rightKneePull: 0.0,  leftKneePull: 0.0,  expression: 'smile' },
+        { t: 1.0, barY: 0.22, barPitch: 0.85, barTilt: 0.06, headTilt: 0.1,  rightHandPull: 0.45,leftHandPull: 0.4,  rightKneePull: 0.2,  leftKneePull: 0.05, expression: 'smile' },
+        { t: 1.9, barY: 0.22, barPitch: 0.85, barTilt: 0.06, headTilt: 0.1,  rightHandPull: 0.45,leftHandPull: 0.4,  rightKneePull: 0.2,  leftKneePull: 0.05, expression: 'wink'  },
+        { t: 2.8, barY: -0.05,barPitch: -0.08,barTilt: 0.0,  headTilt: -0.08,rightHandPull: 0.25,leftHandPull: 0.25, rightKneePull: 0.0,  leftKneePull: 0.0,  expression: 'smile' },
+        { t: 3.2, barY: 0.0,  barPitch: 0.0,  barTilt: 0.0,  headTilt: 0.0,  rightHandPull: 0.2, leftHandPull: 0.25, rightKneePull: 0.0,  leftKneePull: 0.0,  expression: 'smile' },
+      ]
+    },
+
+    // 手を振る：右手の糸をリズミカルに引く＋軽いステップ
+    wave: (t) => ({
+      barX: Math.sin(t * 2.2) * 0.12,
+      barY: -0.12 + Math.abs(Math.sin(t * 2.2)) * -0.08,
+      barTilt: Math.sin(t * 2.2) * 0.22,
+      barPitch: -0.05,
+      headTilt: -0.2 + Math.sin(t * 2.2) * 0.15,
+      rightHandPull: 0.72 + Math.sin(t * 7.5) * 0.26,
+      leftHandPull: 0.3,
+      rightKneePull: Math.max(0, Math.sin(t * 2.2)) * 0.35,
+      leftKneePull: Math.max(0, -Math.sin(t * 2.2)) * 0.35,
+      eyeLookX: 0,
+      eyeLookY: -0.1,
+      expression: 'wink',
+    }),
+
+    // 窓を見る：右側の窓（花火・雨・夕景）へ興味津々で見上げる
+    watchWindow: (t) => ({
+      barX: 0.22 + Math.sin(t * 0.8) * 0.04,
+      barY: -0.1,
+      barTilt: 0.24,
+      barPitch: -0.12,
+      headTilt: 0.34 + Math.sin(t * 1.4) * 0.06,
+      rightHandPull: 0.32,
+      leftHandPull: 0.62 + Math.sin(t * 2.5) * 0.08,
+      rightKneePull: 0,
+      leftKneePull: 0.18,
+      eyeLookX: 0.9,
+      eyeLookY: -0.55,
+      expression: 'curious',
+    }),
+
+    // うとうと：夜に糸が少し緩んでコクリと揺れる
+    sleepy: (t) => ({
+      barX: Math.sin(t * 0.5) * 0.05,
+      barY: 0.25 + Math.sin(t * 0.8) * 0.06,
+      barTilt: Math.sin(t * 0.6) * 0.16,
+      barPitch: 0.28 + Math.max(0, Math.sin(t * 1.2)) * 0.22,
+      headTilt: 0.25 + Math.sin(t * 0.7) * 0.15,
+      rightHandPull: 0.03,
+      leftHandPull: 0.12,
+      rightKneePull: 0,
+      leftKneePull: 0,
+      eyeLookX: 0,
+      eyeLookY: 0.5,
+      windKeySpeed: 0.06,
+      expression: 'sleepy',
+    }),
+  };
+
+  function evaluateKeyframePreset(def, t) {
+    const kfs = def.keyframes;
+    if (!kfs || !kfs.length) return {};
+    const dur = def.duration || kfs[kfs.length - 1].t || 1;
+    const time = def.loop === false ? Math.min(t, dur) : (t % dur);
+    let a = kfs[0], b = kfs[kfs.length - 1];
+    for (let i = 0; i < kfs.length - 1; i++) {
+      if (time >= kfs[i].t && time <= kfs[i + 1].t) {
+        a = kfs[i]; b = kfs[i + 1]; break;
+      }
+    }
+    const span = Math.max(0.0001, b.t - a.t);
+    const u = (time - a.t) / span;
+    const ease = u * u * (3 - 2 * u); // smoothstep
+    const out = {};
+    for (const k of Object.keys(a)) {
+      if (k === 't') continue;
+      if (typeof a[k] === 'number' && typeof b[k] === 'number') {
+        out[k] = lerp(a[k], b[k], ease);
+      } else {
+        out[k] = u < 0.5 ? a[k] : b[k];
+      }
+    }
+    return out;
+  }
+
+  let activePreset = 'idle';
+  let presetElapsed = 0;
+
+  function setControl(partial = {}) {
+    const ranges = {
+      barX: [-1, 1], barY: [-1, 1], barTilt: [-1, 1], barPitch: [-1, 1],
+      headTilt: [-1, 1], rightHandPull: [0, 1], leftHandPull: [0, 1],
+      rightKneePull: [0, 1], leftKneePull: [0, 1],
+      eyeLookX: [-1, 1], eyeLookY: [-1, 1], windKeySpeed: [0, 2],
+    };
+    for (const [k, v] of Object.entries(partial)) {
+      if (k === 'expression' && typeof v === 'string') {
+        controlTarget.expression = v;
+      } else if (ranges[k]) {
+        controlTarget[k] = clamp(Number(v), ranges[k][0], ranges[k][1]);
+      }
+    }
+  }
+
+  function playPreset(name) {
+    if (name === 'manual' || !name) {
+      activePreset = null;
+      return;
+    }
+    if (presets[name]) {
+      activePreset = name;
+      presetElapsed = 0;
+    }
+  }
+
+  function registerPreset(name, fnOrDef) {
+    presets[name] = fnOrDef;
+  }
+
+  function setExpression(expr) {
+    controlTarget.expression = expr;
+    ctrl.expression = expr;
+  }
+
+  function setDebug(enabled) {
+    debugMode = Boolean(enabled);
+    debugEl.style.display = debugMode ? '' : 'none';
+  }
+
+  // --- 図書室背景（LibraryEnv）のイベント自動連動 ---
+  document.addEventListener('library:envchange', (e) => {
+    const { period, weather } = e.detail || {};
+    if (weather === 'rain' || weather === 'snow') {
+      playPreset('watchWindow');
+    } else if (period === 'night') {
+      playPreset('sleepy');
+    } else {
+      playPreset('idle');
+    }
+  });
+  document.addEventListener('library:fireworks', () => {
+    playPreset('watchWindow');
+    setExpression('surprised');
+  });
+
+  // --- タッチ＆マウス直接操作（操り木ドラッグ／人形つつき） ---
+  function getSvgPoint(ev) {
+    const pt = svg.createSVGPoint();
+    pt.x = ev.clientX;
+    pt.y = ev.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+
+  svg.addEventListener('pointerdown', (ev) => {
+    const p = getSvgPoint(ev);
+    svg.setPointerCapture(ev.pointerId);
+
+    // 操り木付近なら操り木ドラッグ
+    if (Math.hypot(p.x - barAnchors.center.x, p.y - barAnchors.center.y) < 92 && p.y < 145) {
+      activePreset = null;
+      dragState = { type: 'bar', startP: p, startBarX: controlTarget.barX, startBarY: controlTarget.barY };
+      updatePresetButtonUI('manual');
+      return;
+    }
+
+    // 人形パーツのどれかに近ければ物理ノードを直接引っ張る
+    let closest = null, bestDist = 48;
+    for (const key of ['wristR', 'wristL', 'headTop', 'kneeR', 'kneeL', 'pelvis']) {
+      const d = Math.hypot(p.x - nodes[key].x, p.y - nodes[key].y);
+      if (d < bestDist) { bestDist = d; closest = nodes[key]; }
+    }
+    if (closest) {
+      dragState = { type: 'node', node: closest };
+      setExpression('surprised');
+    }
+  });
+
+  svg.addEventListener('pointermove', (ev) => {
+    if (!dragState) return;
+    const p = getSvgPoint(ev);
+    if (dragState.type === 'bar') {
+      const dx = (p.x - dragState.startP.x) / CONFIG.barRangeX;
+      const dy = (p.y - dragState.startP.y) / CONFIG.barRangeY;
+      setControl({
+        barX: dragState.startBarX + dx,
+        barY: dragState.startBarY + dy,
+        barTilt: clamp(dx * 0.9, -1, 1),
+      });
+      syncSlidersFromTarget();
+    } else if (dragState.type === 'node') {
+      dragState.node.x = clamp(p.x, 30, 330);
+      dragState.node.y = clamp(p.y, 130, 480);
+      dragState.node.ox = dragState.node.x;
+      dragState.node.oy = dragState.node.y;
+    }
+  });
+
+  function endDrag() {
+    if (dragState && dragState.type === 'node') {
+      setExpression('smile');
+    }
+    dragState = null;
+  }
+  svg.addEventListener('pointerup', endDrag);
+  svg.addEventListener('pointercancel', endDrag);
+
+  // --- メインループ ---
+  let lastTime = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.033, Math.max(0.001, (now - lastTime) / 1000));
+    lastTime = now;
+
+    if (activePreset && presets[activePreset]) {
+      presetElapsed += reducedMotion ? dt * 0.25 : dt;
+      const def = presets[activePreset];
+      const out = typeof def === 'function' ? def(presetElapsed) : evaluateKeyframePreset(def, presetElapsed);
+      setControl(out);
+    }
+
+    // ターゲット値へなめらかに追従（dt非依存）
+    const follow = 1 - Math.exp(-9 * dt);
+    for (const k of Object.keys(ctrl)) {
+      if (k === 'expression') {
+        ctrl.expression = controlTarget.expression;
+      } else {
+        ctrl[k] = lerp(ctrl[k], controlTarget[k], follow);
+      }
+    }
+
+    stepPhysics(dt);
+    render(dt);
+    requestAnimationFrame(tick);
+  }
+
+  // --- テストパネルUI連動 ---
+  const panel = document.getElementById('controlPanel');
+  const toggleLabel = document.getElementById('panelToggleLabel');
+  document.getElementById('panelToggle').addEventListener('click', () => {
+    panel.classList.toggle('collapsed');
+    toggleLabel.textContent = panel.classList.contains('collapsed') ? '▲ 開く' : '▼ 閉じる';
+  });
+
+  function updatePresetButtonUI(name) {
+    document.querySelectorAll('#presetBtns button').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.preset === name);
+    });
+  }
+  document.querySelectorAll('#presetBtns button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const name = btn.dataset.preset;
+      playPreset(name);
+      updatePresetButtonUI(name);
+    });
+  });
+
+  document.querySelectorAll('#exprBtns button[data-expr]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setExpression(btn.dataset.expr);
+      document.querySelectorAll('#exprBtns button[data-expr]').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  const debugBtn = document.getElementById('debugToggleBtn');
+  debugBtn.addEventListener('click', () => {
+    setDebug(!debugMode);
+    debugBtn.textContent = debugMode ? '骨格表示 ON' : '骨格表示 OFF';
+    debugBtn.classList.toggle('active', debugMode);
+  });
+
+  const sliderKeys = ['barX', 'barY', 'barTilt', 'barPitch', 'rightHandPull', 'leftHandPull', 'rightKneePull', 'leftKneePull', 'headTilt', 'eyeLookX'];
+  function syncSlidersFromTarget() {
+    for (const k of sliderKeys) {
+      const inp = document.getElementById(`ctrl-${k}`);
+      const lbl = document.getElementById(`val-${k}`);
+      if (inp) inp.value = controlTarget[k];
+      if (lbl) lbl.textContent = Number(controlTarget[k]).toFixed(2);
+    }
+  }
+  for (const k of sliderKeys) {
+    const inp = document.getElementById(`ctrl-${k}`);
+    if (!inp) continue;
+    inp.addEventListener('input', () => {
+      activePreset = null;
+      updatePresetButtonUI('manual');
+      setControl({ [k]: Number(inp.value) });
+      syncSlidersFromTarget();
+    });
+  }
+
+  // 初期化（PART_IMAGESに指定があれば即適用）
+  setPartImages(PART_IMAGES);
+  syncSlidersFromTarget();
+  requestAnimationFrame(tick);
+
+  // ミューズ向け公開API
+  return {
+    setControl,
+    playPreset,
+    registerPreset,
+    setExpression,
+    setPartImages,
+    setDebug,
+    getState: () => ({ ...ctrl, activePreset }),
+    getPartNames: () => Object.keys(PART_IMAGES),
+    PART_SLOTS,
+  };
+})();
+</script>
+
+<script src="lives.js?v=1"></script>
+<script src="stories.js?v=7"></script>
+<script src="news.js?v=1"></script>
+<script>
+(function(){
+  "use strict";
+  // 彼女は窓辺に座る（モデルのマークアップは .zk-doll 内）
+  // 水彩の顔：頭の絵は顔なし水彩を使い、目と口はSVGのまま演技させる。
+  // SVGの目・口を水彩の顔の決まった位置（wc9で確定した目の高さ・口の低さ）へ重ねる。
+  (function(){
+    try {
+      var head = document.getElementById('part-head');
+      var eyes = document.getElementById('eyesGroup');
+      var ceR = document.getElementById('closedEyeR');
+      var ceL = document.getElementById('closedEyeL');
+      var mouth = document.getElementById('mouthPath');
+      if(!head || !eyes || !ceR || !ceL || !mouth) return;
+      var NS = 'http://www.w3.org/2000/svg';
+      var g = document.createElementNS(NS, 'g');
+      g.setAttribute('id', 'wcFace');
+      g.setAttribute('transform', 'translate(2.1, 14.1)');
+      var gm = document.createElementNS(NS, 'g');
+      gm.setAttribute('transform', 'translate(0.1, 3.2)');
+      head.appendChild(g);
+      g.appendChild(eyes); g.appendChild(ceR); g.appendChild(ceL);
+      gm.appendChild(mouth); g.appendChild(gm);
+    } catch(e) {}
+  })();
+
+  // 窓辺に座るプリセット
+  var sitTimer = null;
+  function sit(){
+    if(!window.MarionetteModel) return;
+    try {
+      MarionetteModel.registerPreset('windowSit', { duration: 2600, loop: true, keyframes: [
+        { t: 0.0, barY: 0.42, barX: 0.0, rightKneePull: 0.9, leftKneePull: 0.9, rightHandPull: 0.15, leftHandPull: 0.15, headTilt: 0.04 },
+        { t: 0.5, barY: 0.45, barX: 0.03, rightKneePull: 0.92, leftKneePull: 0.88, rightHandPull: 0.18, leftHandPull: 0.12, headTilt: -0.03 },
+        { t: 1.0, barY: 0.42, barX: 0.0, rightKneePull: 0.9, leftKneePull: 0.9, rightHandPull: 0.15, leftHandPull: 0.15, headTilt: 0.04 }
+      ]});
+      MarionetteModel.registerPreset('balletPlie', { duration: 3400, loop: true, keyframes: [
+        { t: 0.0, rightHandPull: 0.55, leftHandPull: 0.18, rightKneePull: 0.12, leftKneePull: 0.12, headTilt: 0.05, barTilt: 0.04, eyeLookX: 0.25, eyeLookY: 0.1 },
+        { t: 0.5, rightHandPull: 0.55, leftHandPull: 0.18, rightKneePull: 0.52, leftKneePull: 0.52, headTilt: 0.05, barTilt: 0.04, eyeLookX: 0.25, eyeLookY: 0.28 },
+        { t: 1.0, rightHandPull: 0.55, leftHandPull: 0.18, rightKneePull: 0.12, leftKneePull: 0.12, headTilt: 0.05, barTilt: 0.04, eyeLookX: 0.25, eyeLookY: 0.1 }
+      ]});
+      MarionetteModel.registerPreset('balletBalance', { duration: 3000, loop: true, keyframes: [
+        { t: 0.0, rightHandPull: 0.3, leftHandPull: 0.3, rightKneePull: 0.78, leftKneePull: 0.06, headTilt: 0.1, barTilt: -0.05, eyeLookX: 0.0, eyeLookY: 0.0 },
+        { t: 0.5, rightHandPull: 0.3, leftHandPull: 0.3, rightKneePull: 0.78, leftKneePull: 0.06, headTilt: 0.1, barTilt: 0.06, eyeLookX: 0.0, eyeLookY: 0.0 },
+        { t: 1.0, rightHandPull: 0.3, leftHandPull: 0.3, rightKneePull: 0.78, leftKneePull: 0.06, headTilt: 0.1, barTilt: -0.05, eyeLookX: 0.0, eyeLookY: 0.0 }
+      ]});
+      // 本まわりの動き（チャッピー提案・2026-12-01『月明かりの台所』用に実装）
+      MarionetteModel.registerPreset('think', { duration: 2800, loop: true, keyframes: [
+        { t: 0.0, headTilt: 0.0, eyeLookX: 0.0, eyeLookY: 0.05 },
+        { t: 0.3, headTilt: 0.16, eyeLookX: 0.18, eyeLookY: 0.32 },
+        { t: 0.65, headTilt: 0.12, eyeLookX: 0.22, eyeLookY: 0.28 },
+        { t: 1.0, headTilt: 0.0, eyeLookX: 0.0, eyeLookY: 0.05 }
+      ]});
+      MarionetteModel.registerPreset('bookHold', { duration: 2400, loop: true, keyframes: [
+        { t: 0.0, rightHandPull: 0.38, leftHandPull: 0.38, headTilt: 0.0, eyeLookY: 0.1 },
+        { t: 0.35, rightHandPull: 0.55, leftHandPull: 0.55, headTilt: 0.04, eyeLookY: 0.18 },
+        { t: 0.75, rightHandPull: 0.55, leftHandPull: 0.55, headTilt: 0.04, eyeLookY: 0.18 },
+        { t: 1.0, rightHandPull: 0.38, leftHandPull: 0.38, headTilt: 0.0, eyeLookY: 0.1 }
+      ]});
+      MarionetteModel.registerPreset('bookTake', { duration: 1800, loop: false, keyframes: [
+        { t: 0.0, rightHandPull: 0.15, leftHandPull: 0.15, eyeLookY: 0.0 },
+        { t: 0.35, rightHandPull: 0.75, leftHandPull: 0.6, eyeLookY: -0.2, headTilt: -0.04 },
+        { t: 0.65, rightHandPull: 0.55, leftHandPull: 0.55, eyeLookY: 0.1 },
+        { t: 1.0, rightHandPull: 0.5, leftHandPull: 0.5, eyeLookY: 0.15, headTilt: 0.02 }
+      ]});
+      MarionetteModel.registerPreset('bookOpen', { duration: 2000, loop: false, keyframes: [
+        { t: 0.0, rightHandPull: 0.5, leftHandPull: 0.5, eyeLookY: 0.1 },
+        { t: 0.4, rightHandPull: 0.34, leftHandPull: 0.34, eyeLookY: 0.25, headTilt: 0.05 },
+        { t: 0.8, rightHandPull: 0.36, leftHandPull: 0.32, eyeLookY: 0.28, headTilt: 0.05 },
+        { t: 1.0, rightHandPull: 0.36, leftHandPull: 0.32, eyeLookY: 0.28, headTilt: 0.05 }
+      ]});
+      MarionetteModel.registerPreset('pageTurn', { duration: 1400, loop: false, keyframes: [
+        { t: 0.0, rightHandPull: 0.4, leftHandPull: 0.35, eyeLookX: 0.0, eyeLookY: 0.25 },
+        { t: 0.35, rightHandPull: 0.72, leftHandPull: 0.35, eyeLookX: 0.2, eyeLookY: 0.2 },
+        { t: 0.65, rightHandPull: 0.45, leftHandPull: 0.35, eyeLookX: 0.05, eyeLookY: 0.25 },
+        { t: 1.0, rightHandPull: 0.4, leftHandPull: 0.35, eyeLookX: 0.0, eyeLookY: 0.25 }
+      ]});
+      MarionetteModel.registerPreset('bookClose', { duration: 1600, loop: false, keyframes: [
+        { t: 0.0, rightHandPull: 0.36, leftHandPull: 0.32, eyeLookY: 0.25 },
+        { t: 0.4, rightHandPull: 0.5, leftHandPull: 0.5, eyeLookY: 0.15 },
+        { t: 0.75, rightHandPull: 0.42, leftHandPull: 0.42, eyeLookY: 0.1 },
+        { t: 1.0, rightHandPull: 0.2, leftHandPull: 0.2, eyeLookY: 0.05 }
+      ]});
+      MarionetteModel.registerPreset('writeNote', { duration: 2600, loop: true, keyframes: [
+        { t: 0.0, rightHandPull: 0.45, leftHandPull: 0.3, headTilt: 0.08, eyeLookY: 0.35 },
+        { t: 0.25, rightHandPull: 0.58, leftHandPull: 0.3, headTilt: 0.08, eyeLookY: 0.35 },
+        { t: 0.5, rightHandPull: 0.45, leftHandPull: 0.3, headTilt: 0.08, eyeLookY: 0.35 },
+        { t: 0.75, rightHandPull: 0.58, leftHandPull: 0.3, headTilt: 0.08, eyeLookY: 0.35 },
+        { t: 1.0, rightHandPull: 0.45, leftHandPull: 0.3, headTilt: 0.08, eyeLookY: 0.35 }
+      ]});
+      MarionetteModel.registerPreset('teaSip', { duration: 2400, loop: false, keyframes: [
+        { t: 0.0, rightHandPull: 0.15, leftHandPull: 0.15, headTilt: 0.0 },
+        { t: 0.35, rightHandPull: 0.85, leftHandPull: 0.15, headTilt: -0.05, eyeLookY: 0.05 },
+        { t: 0.6, rightHandPull: 0.85, leftHandPull: 0.15, headTilt: -0.05, eyeLookY: 0.05 },
+        { t: 1.0, rightHandPull: 0.15, leftHandPull: 0.15, headTilt: 0.0 }
+      ]});
+      MarionetteModel.playPreset('windowSit');
+    } catch(e) {}
+  }
+  function act(name, backMs){
+    if(!window.MarionetteModel) return;
+    MarionetteModel.playPreset(name);
+    clearTimeout(sitTimer);
+    sitTimer = setTimeout(sit, backMs || 6000);
+  }
+  setTimeout(sit, 400);
+  // 場所プリセット（座標はミューズが実機で確認したもの。使用書の表と同じ）
+  var PLACES = {
+    '窓辺':     { left: 66, top: 34, pose: 'sit' },
+    '窓辺に座る': { left: 66, top: 34, pose: 'sit' },
+    '窓辺（座る）': { left: 66, top: 34, pose: 'sit' },
+    '窓辺に立つ': { left: 68, top: 38, pose: 'idle' },
+    '窓辺（立つ）': { left: 68, top: 38, pose: 'idle' },
+    '棚の前':   { left: 40, top: 37, pose: 'guide' },
+    'ディスコグラフィーの棚の前': { left: 40, top: 37, pose: 'guide' },
+    'プロフィールの棚の前': { left: 40, top: 37, pose: 'guide' },
+    'ライブ履歴の棚の前': { left: 40, top: 37, pose: 'guide' },
+    '机のそば': { left: 10, top: 39, pose: 'idle' },
+    '鏡の前':   { left: 47, top: 37, pose: 'idle' },
+    '部屋の中央': { left: 28, top: 37, pose: 'idle' },
+    '中央':     { left: 28, top: 37, pose: 'idle' },
+    '部屋の隅': { left: 2,  top: 39, pose: 'idle' },
+    '隅':       { left: 2,  top: 39, pose: 'idle' }
+  };
+  var dollBox = document.getElementById('zkDoll');
+  function goPlace(name){
+    var p = PLACES[name];
+    if(!p) return false;
+    window.__zkPlaceName = name;
+    dollBox.style.left = p.left + '%';
+    dollBox.style.top = p.top + '%';
+    if(window.__zkCamFollow) window.__zkCamFollow(p.left + 4.5);
+    var sh = document.getElementById('zkShadow');
+    if(sh) sh.style.opacity = (name.indexOf('棚の前') >= 0) ? '1' : '0';
+    if(p.pose === 'sit'){ clearTimeout(sitTimer); sitTimer = setTimeout(sit, 1450); }
+    else if(p.pose && window.MarionetteModel){ clearTimeout(sitTimer); MarionetteModel.playPreset(p.pose); }
+    return true;
+  }
+  var zkSh = document.getElementById('zkShadow');
+  if(zkSh && dollBox) dollBox.appendChild(zkSh);
+  window.goPlace = goPlace;
+
+  // 本プリセット（ひな形方式）：台本の頭に「本：タイトル（ジャンル）」と書かれた本を、
+  // ジャンルごとの棚へ自動で並べる。座標はひな形が決めるので、本が増えても登録作業はいらない。
+  var BOOK_GENRES = {
+    '自伝': { top: 9,  left: 2.5, dx: 1.05, dollTop: 39 },
+    '音楽': { top: 26, left: 2.5, dx: 1.05, dollTop: 39 },
+    '記録': { top: 43, left: 2.5, dx: 1.05, dollTop: 39 }
+  };
+  var BOOK_COLORS = ['#a5671b', '#2b6fe2', '#7a4a8c', '#3d9970', '#b0483e', '#c2571b', '#4a6fa5'];
+  window.ZK_BOOKS = {};
+  (function buildBooks(){
+    var counts = {}, order = [];
+    (window.ZK_STORIES || []).forEach(function(st){
+      var re = /^本：(.+?)（(.+?)）\s*$/gm, m;
+      while((m = re.exec(st.text))){
+        var title = m[1].trim(), genre = m[2].trim();
+        if(!window.ZK_BOOKS[title]){ window.ZK_BOOKS[title] = { genre: genre }; order.push(title); }
+      }
+    });
+    order.forEach(function(title){
+      var b = window.ZK_BOOKS[title];
+      var zone = BOOK_GENRES[b.genre] || BOOK_GENRES['記録'];
+      var idx = counts[b.genre] || 0; counts[b.genre] = idx + 1;
+      var row = Math.floor(idx / 5), col = idx % 5;
+      b.left = zone.left + col * zone.dx;
+      b.top = zone.top + row * 8.5;
+      b.dollLeft = Math.max(0.5, b.left - 1.2);
+      b.dollTop = Math.min(zone.dollTop + row * 4, 42);
+      b.color = BOOK_COLORS[idx % BOOK_COLORS.length];
+      var el = document.createElement('div');
+      el.className = 'zk-book';
+      el.style.left = b.left + '%';
+      el.style.top = b.top + '%';
+      el.style.background = b.color;
+      var s = document.createElement('span');
+      s.textContent = title;
+      el.appendChild(s);
+      document.getElementById('zkRoom').appendChild(el);
+    });
+  })();
+  function goBook(title){
+    var b = window.ZK_BOOKS[title];
+    if(!b) return false;
+    dollBox.style.left = b.dollLeft + '%';
+    dollBox.style.top = b.dollTop + '%';
+    if(window.__zkCamFollow) window.__zkCamFollow(b.left + 1);
+    var sh = document.getElementById('zkShadow');
+    if(sh) sh.style.opacity = '1';
+    clearTimeout(sitTimer);
+    sitTimer = setTimeout(function(){
+      if(!window.MarionetteModel) return;
+      try {
+        MarionetteModel.registerPreset('point', { duration: 2000, loop: false, keyframes: [
+          { t: 0.0, rightHandPull: 0.1, headTilt: 0.0, eyeLookX: 0.0 },
+          { t: 0.25, rightHandPull: 0.92, headTilt: -0.12, eyeLookX: 0.5 },
+          { t: 0.8, rightHandPull: 0.92, headTilt: -0.12, eyeLookX: 0.5 },
+          { t: 1.0, rightHandPull: 0.15, headTilt: 0.0, eyeLookX: 0.0 }
+        ]});
+        MarionetteModel.playPreset('point');
+      } catch(e) {}
+    }, 1450);
+    return true;
+  }
+  window.goBook = goBook;
+
+  // ===== パノラマカメラ（帯を見回す）＋電車 =====
+  var worldEl = document.querySelector('.zk-world');
+  var sceneL = document.getElementById('zkScene'), wxL = document.getElementById('zkWxWrap'), tintL = document.getElementById('zkTint'), roomL = document.getElementById('zkRoom');
+  var STRIP_RATIO = 1024 / 254;
+  var camP = 0.74, camTarget = null, camVel = 0;
+  function stripW(){ return worldEl.clientHeight * STRIP_RATIO; }
+  function applyCam(){
+    var W = worldEl.clientWidth, SW = stripW(), range = Math.max(0, SW - W);
+    var rx = -camP * range;
+    roomL.style.transform = 'translateX(' + rx + 'px)';
+    wxL.style.transform = 'translateX(' + rx + 'px)';
+    tintL.style.transform = 'translateX(' + rx + 'px)';
+    var sRange = Math.max(0, SW * 1.15 - W);
+    sceneL.style.transform = 'translateX(' + (-(0.03 + 0.94 * camP) * sRange) + 'px)';
+  }
+  function layoutStrip(){
+    var SW = stripW();
+    sceneL.style.width = (SW * 1.15) + 'px';
+    wxL.style.width = SW + 'px'; tintL.style.width = SW + 'px'; roomL.style.width = SW + 'px';
+    applyCam();
+  }
+  function camFollow(xPct, instant){
+    var W = worldEl.clientWidth, SW = stripW(), range = Math.max(0, SW - W);
+    if(range <= 0) return;
+    var target = (xPct / 100 * SW - W * 0.5) / range;
+    target = Math.max(0, Math.min(1, target));
+    if(instant){ camP = target; camTarget = null; applyCam(); }
+    else camTarget = target;
+  }
+  window.__zkCamFollow = camFollow;
+  var dragState = null;
+  (function camLoop(){
+    requestAnimationFrame(camLoop);
+    if(dragState) return;
+    if(camTarget !== null){
+      var d = camTarget - camP;
+      if(Math.abs(d) < 0.0015){ camP = camTarget; camTarget = null; } else camP += d * 0.055;
+      applyCam();
+    } else if(Math.abs(camVel) > 0.00002){
+      camP = Math.max(0, Math.min(1, camP + camVel));
+      camVel *= 0.94; applyCam();
+    }
+  })();
+  var stripEl = document.getElementById('zkStrip');
+  stripEl.addEventListener('pointerdown', function(e){
+    dragState = { x: e.clientX, p: camP, moved: false, lastX: e.clientX, lastT: Date.now(), v: 0 };
+    camTarget = null; camVel = 0;
+  });
+  window.addEventListener('pointermove', function(e){
+    if(!dragState) return;
+    var dx = e.clientX - dragState.x;
+    if(Math.abs(dx) > 9) dragState.moved = true;
+    if(dragState.moved){
+      var range = Math.max(1, stripW() - worldEl.clientWidth);
+      camP = Math.max(0, Math.min(1, dragState.p - dx / range));
+      var now = Date.now(), dt = Math.max(1, now - dragState.lastT);
+      dragState.v = -(e.clientX - dragState.lastX) / range / dt * 16;
+      dragState.lastX = e.clientX; dragState.lastT = now;
+      applyCam();
+    }
+  });
+  window.addEventListener('pointerup', function(){
+    if(!dragState) return;
+    if(dragState.moved){ camVel = dragState.v * 0.9; try { suppressClickUntil = Date.now() + 350; } catch(e) {} }
+    dragState = null;
+  });
+  window.addEventListener('resize', layoutStrip);
+  layoutStrip();
+  camFollow(70.5, true);
+  // 電車：窓の外の線路を、ときどき横切る
+  var trainEl = document.getElementById('zkTrain');
+  var trainFlip = false;
+  function runTrain(){
+    if(!trainEl) return;
+    trainFlip = !trainFlip;
+    trainEl.style.transition = 'none';
+    trainEl.style.transform = trainFlip ? 'scaleX(-1)' : '';
+    trainEl.style.left = trainFlip ? '104%' : '-25%';
+    trainEl.style.opacity = '1';
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      trainEl.style.transition = 'left 11s linear';
+      trainEl.style.left = trainFlip ? '-25%' : '104%';
+    }); });
+    setTimeout(function(){ trainEl.style.opacity = '0'; }, 11500);
+    setTimeout(runTrain, 45000 + Math.random() * 40000);
+  }
+  setTimeout(runTrain, 6000);
+
+  // 説明表示は一定時間で消える。再表示は長押し（600ms）だけ。普通のタップでは出ない
+  // 表示中は、適当なところのタップで即座に消える（そのタップ本来の動作はさせない）
+  var lastUI = Date.now();
+  function showUI(){ document.body.classList.remove('zk-ui-off'); lastUI = Date.now(); }
+  setInterval(function(){ if(Date.now() - lastUI > 7000) document.body.classList.add('zk-ui-off'); }, 1000);
+  var lpTimer = null, lpX = 0, lpY = 0, suppressClickUntil = 0;
+  document.addEventListener('pointerdown', function(e){
+    if(!document.body.classList.contains('zk-ui-off')){
+      var t = e.target;
+      var storyUI = t.closest && t.closest('.zk-choices, .zk-card, #zkQuiet');
+      var panelCtl = t.closest && t.closest('.zk-panel button, .zk-panel a, .backnav a');
+      if(storyUI || panelCtl){
+        lastUI = Date.now();
+      } else {
+        var inCard = false;
+        var els = document.querySelectorAll('.zk-title, .zk-panel');
+        for(var i = 0; i < els.length; i++){
+          var r = els[i].getBoundingClientRect();
+          if(e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom){ inCard = true; break; }
+        }
+        if(inCard){
+          // カードの上：消さない。下に重なった棚ホットスポットも押させない
+          suppressClickUntil = Date.now() + 900;
+          clearTimeout(lpTimer);
+          return;
+        }
+        document.body.classList.add('zk-ui-off');
+        suppressClickUntil = Date.now() + 900;
+        clearTimeout(lpTimer);
+        return;
+      }
+    }
+    lpX = e.clientX; lpY = e.clientY;
+    clearTimeout(lpTimer);
+    lpTimer = setTimeout(function(){ showUI(); suppressClickUntil = Date.now() + 900; }, 600);
+  }, true);
+  function lpCancel(){ clearTimeout(lpTimer); }
+  document.addEventListener('pointerup', lpCancel, true);
+  document.addEventListener('pointercancel', lpCancel, true);
+  document.addEventListener('pointermove', function(e){
+    if(Math.abs(e.clientX - lpX) > 12 || Math.abs(e.clientY - lpY) > 12) lpCancel();
+  }, true);
+  document.addEventListener('click', function(e){
+    if(Date.now() < suppressClickUntil){ e.stopPropagation(); e.preventDefault(); suppressClickUntil = 0; }
+  }, true);
+  document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  // 棚そのものをタップして選ぶ
+  document.getElementById('hotDisco').addEventListener('click', function(){ location.href = 'disco.html'; });
+  document.getElementById('hotProf').addEventListener('click', function(){
+    showUI();
+    var m = document.getElementById('zkMembers');
+    if(m) m.classList.add('open');
+    var b = document.getElementById('zkProfBtn');
+    if(b) b.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+  document.getElementById('hotLives').addEventListener('click', function(){
+    var t = document.getElementById('zkToast');
+    t.textContent = 'ライブ履歴の棚は準備中です';
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 2600);
+  });
+  // 確認用： ?place=棚の前 のようにURLで場所を指定して開ける
+  (function(){
+    var m = /[?&]place=([^&]+)/.exec(location.search);
+    if(m){ try { goPlace(decodeURIComponent(m[1])); } catch(e) {} }
+  })();
+  (function(){
+    var m = /[?&]book=([^&]+)/.exec(location.search);
+    if(m){ setTimeout(function(){ try { goBook(decodeURIComponent(m[1])); } catch(e) {} }, 600); }
+  })();
+
+  // 世界の流れ：時間は実時刻で流れ、天気は季節とランダムで勝手に変わる（来客は操作しない）
+  var wx = document.getElementById('zkWx'), view = document.getElementById('zkView'), tint = document.getElementById('zkTint');
+  var mode = '', timer = null, curHour = 17, curPeriod = 'evening';
+  function periodOf(h){ return h>=5&&h<8?'dawn':h>=8&&h<16?'day':h>=16&&h<19?'evening':'night'; }
+  function clearWx(){ wx.querySelectorAll('.zk-drop,.zk-flake').forEach(function(e){e.remove();}); if(timer){clearInterval(timer); timer=null;} }
+  function stars(on){ wx.querySelectorAll('.zk-star').forEach(function(s){s.remove();});
+    if(on){ for(var i=0;i<26;i++){ var s=document.createElement('div'); s.className='zk-star'; var z=(1+Math.random()*2); s.style.width=z+'px'; s.style.height=z+'px'; s.style.left=(Math.random()*100)+'%'; s.style.top=(Math.random()*55)+'%'; wx.appendChild(s);} } }
+  function applyHour(h){
+    curHour = h; curPeriod = periodOf(h);
+    if(curPeriod==='dawn'||curPeriod==='day'){ view.src='img/pano-scene-day.jpg'; view.style.filter = curPeriod==='day' ? 'brightness(1.18)' : 'brightness(1.08)'; tint.style.background='rgba(255,220,160,0.08)'; }
+    else if(curPeriod==='evening'){ view.src='img/pano-scene-sunset.jpg'; view.style.filter='brightness(1.0)'; tint.style.background='rgba(255,150,60,0.08)'; }
+    else { view.src='img/pano-scene-sunset.jpg'; view.style.filter='brightness(0.4) saturate(0.8) hue-rotate(12deg)'; tint.style.background='rgba(20,30,80,0.20)'; }
+    stars(curPeriod==='night');
+    document.dispatchEvent(new CustomEvent('library:envchange',{detail:{period:curPeriod, weather:mode||'clear', hour:curHour}}));
+  }
+  function setWx(w){
+    mode = w; clearWx();
+    if(w==='rain'){ for(var i=0;i<60;i++){ var d=document.createElement('div'); d.className='zk-drop'; d.style.left=(Math.random()*100)+'%'; d.style.top=(Math.random()*100)+'%'; wx.appendChild(d); }
+      timer=setInterval(function(){ wx.querySelectorAll('.zk-drop').forEach(function(d){ var t=parseFloat(d.style.top)+4; if(t>102)t=-4; d.style.top=t+'%'; }); },50); }
+    if(w==='snow'){ for(var i=0;i<44;i++){ var f=document.createElement('div'); f.className='zk-flake'; f.textContent='●'; f.style.fontSize=(3+Math.random()*4)+'px'; f.style.left=(Math.random()*100)+'%'; f.style.top=(Math.random()*100)+'%'; wx.appendChild(f); }
+      timer=setInterval(function(){ wx.querySelectorAll('.zk-flake').forEach(function(d){ var t=parseFloat(d.style.top)+0.7; if(t>102)t=-3; d.style.top=t+'%'; }); },60); }
+    document.dispatchEvent(new CustomEvent('library:envchange',{detail:{period:curPeriod, weather:mode||'clear', hour:curHour}}));
+  }
+  // 花火（簡易）
+  var cv = document.getElementById('zkFw'), cx = cv.getContext('2d'), parts = [], raf = null;
+  function burst(){ var x=cv.width*(0.25+Math.random()*0.5), y=cv.height*(0.15+Math.random()*0.25), cols=['#ffd76a','#ff9d7a','#9fd8ff','#ffffff']; var c=cols[Math.floor(Math.random()*cols.length)];
+    for(var i=0;i<42;i++){ var a=Math.random()*Math.PI*2, s=1+Math.random()*2.6; parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:c}); } }
+  function tick(){ cx.clearRect(0,0,cv.width,cv.height); parts=parts.filter(function(p){return p.l>0;});
+    parts.forEach(function(p){ p.x+=p.vx; p.y+=p.vy; p.vy+=0.02; p.l-=0.012; cx.globalAlpha=Math.max(p.l,0); cx.fillStyle=p.c; cx.beginPath(); cx.arc(p.x,p.y,2,0,7); cx.fill(); });
+    cx.globalAlpha=1; if(parts.length){ raf=requestAnimationFrame(tick); } else { cx.clearRect(0,0,cv.width,cv.height); raf=null; } }
+  function fireworks(){
+    cv.width = cv.clientWidth; cv.height = cv.clientHeight;
+    document.dispatchEvent(new CustomEvent('library:fireworks',{detail:{}}));
+    var n=0; var iv=setInterval(function(){ burst(); if(!raf) tick(); if(++n>=5) clearInterval(iv); }, 650);
+  }
+  // 天気の抽選（季節で重み付け）
+  function rollWeather(){
+    var m = new Date().getMonth() + 1;
+    var winter = (m===12||m===1||m===2), summer = (m===7||m===8);
+    var r = Math.random();
+    var w = 'clear';
+    if(winter){ w = r<0.22 ? 'snow' : (r<0.30 ? 'rain' : 'clear'); }
+    else { w = r<0.16 ? 'rain' : 'clear'; }
+    setWx(w);
+    var h = new Date().getHours();
+    if(summer && h>=19 && h<21 && Math.random()<0.10){ setTimeout(fireworks, 4000); }
+  }
+  applyHour(new Date().getHours());
+  rollWeather();
+  setInterval(function(){ applyHour(new Date().getHours()); }, 60000);
+  setInterval(function(){ if(!window.__zkWxDirected) rollWeather(); }, 240000);
+
+  // 吹き出しと来訪の挨拶（初めての人と常連さんで言葉が変わる。台詞は仮置き）
+  var bubble = document.getElementById('zkBubble'), bTimer = null;
+  function say(text, holdMs){
+    bubble.textContent = text;
+    bubble.classList.add('show');
+    clearTimeout(bTimer);
+    bTimer = setTimeout(function(){ bubble.classList.remove('show'); }, holdMs || 5200);
+  }
+  (function greet(){
+    var visits = 0;
+    try {
+      visits = parseInt(localStorage.getItem('zukanVisits') || '0', 10) || 0;
+      localStorage.setItem('zukanVisits', String(visits + 1));
+      localStorage.setItem('zukanLastVisit', String(Date.now()));
+    } catch (e) {}
+    setTimeout(function(){
+      if(visits === 0){ act('wave', 6500); say('あら、見ない顔ね。いらっしゃい、図書室へようこそ'); }
+      else { act('guide', 6500); say('あら、また来てくれたのね。ごゆっくりしていってね'); }
+    }, 1500);
+  })();
+
+  // タップで反応（ひとしきり動いたら、窓辺の座り姿に戻る）
+  document.getElementById('zkDoll').addEventListener('click', function(){
+    if(window.__zkTapHook && window.__zkTapHook()) return;
+    var acts = ['wave','guide','bow'];
+    act(acts[Math.floor(Math.random()*acts.length)], 5500);
+  });
+
+  // 静かにする
+  var quiet = false;
+  document.getElementById('zkQuiet').addEventListener('click', function(){
+    quiet = !quiet;
+    if(quiet && ZK.token) ZK.token.cancelled = true;
+    document.getElementById('zkDoll').style.display = quiet ? 'none' : '';
+    bubble.style.display = quiet ? 'none' : '';
+    this.textContent = quiet ? '起こす' : '静かにする';
+  });
+
+  // 棚
+  document.getElementById('zkProfBtn').addEventListener('click', function(){
+    document.getElementById('zkMembers').classList.toggle('open');
+  });
+
+  // ===== 台本プレイヤー（使用書のテキスト形式を読んで演じる） =====
+  var ZK_DEBUG = /[?&]debug=1/.test(location.search);
+  function zlog(msg){
+    if(!ZK_DEBUG) return;
+    var el = document.getElementById('zkDebug');
+    if(el){ el.style.display = 'block'; el.textContent += msg + '\n'; }
+  }
+  window.addEventListener('error', function(e){ zlog('ERROR: ' + e.message); });
+  zlog('player init. stories=' + (window.ZK_STORIES ? window.ZK_STORIES.length : 'NONE') + ' lives=' + (window.ZK_LIVES ? 'ok' : 'NONE'));
+  var ZK = { playing: false, lastEnd: 0, lastAct: Date.now(), token: null, tapPlayed: false, nextGap: 18000 + Math.random() * 12000, startedAt: Date.now(), flowPlayed: {} };
+  // 半日の流れ（ベースレイヤー）：その時間帯に彼女が過ごしている場所。イベントが終わるとここへ戻る
+  function basePlace(hr){
+    if(hr === 7) return '部屋の中央';
+    if(hr === 8) return '棚の前';
+    if(hr === 9) return '部屋の中央';
+    if(hr === 10) return '鏡の前';
+    if(hr === 11) return '机のそば';
+    if(hr === 12) return '棚の前';
+    if(hr === 14) return '部屋の中央';
+    if(hr === 15) return '机のそば';
+    if(hr === 17) return '棚の前';
+    if(hr === 20) return '窓辺';
+    return '窓辺';
+  }
+  // 『月明かりの台所』の一日の章立て（時間帯→台本id）。半日の流れの上に重なる、その日の本の物語
+  var KITCHEN_BANDS = [[8, 'kitchen-morning', '朝の章'], [10, 'kitchen-break', '午前の章'], [12, 'kitchen-noon', '昼の章'], [15, 'kitchen-afternoon', '午後の章'], [17, 'kitchen-evening', '夕方の章'], [20, 'kitchen-night', '夜の章']];
+  function kitchenSeen(){
+    try {
+      var o = JSON.parse(localStorage.getItem('zkKitchenSeen') || 'null');
+      var today = new Date();
+      var key = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
+      if(o && o.date === key && Array.isArray(o.ids)) return o.ids;
+    } catch(e) {}
+    return [];
+  }
+  function markKitchenSeen(id){
+    try {
+      var today = new Date();
+      var key = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
+      var ids = kitchenSeen();
+      if(ids.indexOf(id) < 0) ids.push(id);
+      localStorage.setItem('zkKitchenSeen', JSON.stringify({ date: key, ids: ids }));
+    } catch(e) {}
+  }
+  function playAndWait(story){
+    return new Promise(function(resolve){
+      if(!playStory(story)) return resolve();
+      var iv = setInterval(function(){ if(!ZK.playing){ clearInterval(iv); resolve(); } }, 800);
+    });
+  }
+  // 第四の壁の幕間：途中の時間帯から来た人に、今日の本の物語の「ここまで」を一気に流すか聞く
+  async function runInterlude(missedIds, nextName){
+    ZK.interlude = true;
+    var dark = document.getElementById('zkDark');
+    dark.classList.add('show');
+    await zsleep(1000, { cancelled: false });
+    if(quiet){ dark.classList.remove('show'); ZK.interlude = false; return; }
+    var line = 'あ、来てくれたんだ。……ちょっとだけ、本筋の外のお話ね。今日の図書室では、朝から一冊の本を読み進めていて、今は' + nextName + 'のあたり。ここまでのお話、知りたい？';
+    say(line, 6500);
+    var target = await doChoice({ options: [
+      { label: 'ここまでの話を知りたい', target: 'know' },
+      { label: 'このまま続けて', target: 'go' }
+    ], timeout: { sec: 30, target: 'go' } }, { cancelled: false });
+    dark.classList.remove('show');
+    if(target === 'know'){
+      for(var i = 0; i < missedIds.length; i++){
+        if(quiet) break;
+        var s = (window.ZK_STORIES || []).find(function(x){ return x.id === missedIds[i]; });
+        if(s) await playAndWait(s);
+      }
+    }
+    ZK.interlude = false;
+  }
+  document.addEventListener('pointerdown', function(){ ZK.lastAct = Date.now(); }, true);
+  function zsleep(ms, token){ return new Promise(function(res){ var t0 = Date.now(); (function chk(){ if(token && token.cancelled) return res(); if(Date.now()-t0 >= ms) return res(); setTimeout(chk, 100); })(); }); }
+  function mdOf(d){ return ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2); }
+  function findCandidates(){
+    if(!window.ZK_LIVES) return [];
+    var now = new Date();
+    var pool = [];
+    for(var off = 0; off <= 3; off++){
+      var ds = off === 0 ? [0] : [off, -off];
+      for(var i = 0; i < ds.length; i++){
+        var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ds[i]);
+        var rows = ZK_LIVES[mdOf(d)];
+        if(rows && rows.length){
+          rows.forEach(function(r){ pool.push({ y: r.y, m: d.getMonth()+1, d: d.getDate(), t: r.t, v: r.v }); });
+        }
+      }
+    }
+    return pool;
+  }
+  function entryText(e){ return e ? (e.y + '年' + e.m + '月' + e.d + '日、' + e.t + '（' + e.v + '）') : ''; }
+  function parseStory(text){
+    var lines = text.split('\n'), header = {}, blocks = [], cur = null, step = null, inHead = true;
+    function newBlock(label){ cur = { label: label, steps: [] }; blocks.push(cur); step = null; }
+    function newStep(){ if(!cur) newBlock(null); step = {}; cur.steps.push(step); }
+    function seg(s, st){
+      if(!s) return;
+      if(s.indexOf('選択肢：') === 0){
+        st.choice = { options: [], timeout: null };
+        s.slice(4).split('／').forEach(function(o){ var p = o.split('→'); if(p.length === 2) st.choice.options.push({ label: p[0].trim(), target: p[1].trim() }); });
+        return;
+      }
+      var m;
+      if((m = s.match(/^動き：(.+)$/))) st.preset = m[1].trim();
+      else if((m = s.match(/^表情：(.+)$/))) st.expr = m[1].trim();
+      else if((m = s.match(/^台詞「(.*)」$/))) st.say = m[1];
+      else if((m = s.match(/^台詞：(.+)$/))) st.say = m[1];
+      else if((m = s.match(/^移動：(.+)$/))) st.move = m[1].trim();
+      else if((m = s.match(/^待ち：(\d+)/))) st.wait = parseInt(m[1], 10);
+      else if((m = s.match(/^見せる：(.+)$/))) st.gaze = m[1].trim();
+      else if((m = s.match(/^天気：(.+)$/))) st.wx = m[1].trim();
+      else if(s === '（サイコロ）') st.dice = true;
+    }
+    lines.forEach(function(raw){
+      var t = raw.trim(); if(!t) return;
+      var lm = t.match(/^（(.+)）$/);
+      if(lm && lm[1] !== 'おわり' && lm[1] !== '合流' && lm[1] !== 'サイコロ' && !/応答がなければ/.test(lm[1])){ inHead = false; newBlock(lm[1]); return; }
+      if(lm && lm[1] === 'おわり'){ if(!cur) newBlock(null); cur.steps.push({ end: true }); step = null; return; }
+      if(lm && lm[1] === '合流'){ if(!cur) newBlock(null); cur.steps.push({ rejoin: true }); step = null; return; }
+      var tm = t.match(/^（(\d+)秒応答がなければ→(.+)）$/);
+      if(tm && step && step.choice){ step.choice.timeout = { sec: parseInt(tm[1], 10), target: tm[2].trim() }; return; }
+      var sm = t.match(/^(\d+)[.．]\s*(.*)$/);
+      if(sm){ inHead = false; newStep(); sm[2].split('／').forEach(function(s2){ seg(s2.trim(), step); }); return; }
+      if(inHead){ var hm = t.match(/^([^：]+)：(.+)$/); if(hm){ header[hm[1].trim()] = hm[2].trim(); return; } }
+      if(step) seg(t, step);
+    });
+    return { header: header, blocks: blocks, hasRejoin: blocks.some(function(b){ return b.steps.some(function(s){ return s.rejoin; }); }) };
+  }
+  var PIPS = { 1: [[50,50]], 2: [[28,28],[72,72]], 3: [[26,26],[50,50],[74,74]], 4: [[28,28],[72,28],[28,72],[72,72]], 5: [[26,26],[74,26],[50,50],[26,74],[74,74]], 6: [[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]] };
+  function drawDie(face){
+    var die = document.getElementById('zkDie');
+    die.innerHTML = '';
+    PIPS[face].forEach(function(p){ var s = document.createElement('div'); s.className = 'zk-pip'; s.style.left = p[0] + '%'; s.style.top = p[1] + '%'; die.appendChild(s); });
+  }
+  // 彼女の視点の先にあるものを、吹き出しっぽいレイヤーで出す（表紙・挿絵など）
+  var GAZES = {
+    '表紙': { img: 'img/kitchen-cover.jpg', cap: '『月明かりの台所』の表紙' },
+    'スープ': { img: 'img/kitchen-cover.jpg', cap: '本の中のページ ― 星をすくうスープ' }
+  };
+  var gazeTimer = null;
+  function showGaze(name){
+    var g = GAZES[name]; if(!g) return;
+    var box = document.getElementById('zkGaze');
+    document.getElementById('zkGazeImg').src = g.img;
+    document.getElementById('zkGazeCap').textContent = g.cap;
+    box.classList.add('show');
+    clearTimeout(gazeTimer);
+    gazeTimer = setTimeout(function(){ box.classList.remove('show'); }, 7000);
+  }
+  document.getElementById('zkGaze').addEventListener('click', function(){
+    this.classList.remove('show'); clearTimeout(gazeTimer);
+  });
+  function doDice(token, cands){
+    return new Promise(function(resolve){
+      var die = document.getElementById('zkDie');
+      var roll = 1 + Math.floor(Math.random() * 6);
+      die.classList.add('show', 'rolling');
+      var iv = setInterval(function(){ drawDie(1 + Math.floor(Math.random() * 6)); }, 120);
+      setTimeout(function(){
+        clearInterval(iv); die.classList.remove('rolling'); drawDie(roll);
+        setTimeout(function(){
+          die.classList.remove('show');
+          // サイコロは「今日」ではなく、ライブ履歴ぜんぶ（全日付）からランダムに1日を引く
+          var e = null;
+          var all = [];
+          if(window.ZK_LIVES){
+            Object.keys(ZK_LIVES).forEach(function(k){
+              var md = k.split('-');
+              (ZK_LIVES[k] || []).forEach(function(r){ all.push({ y: r.y, m: parseInt(md[0], 10), d: parseInt(md[1], 10), t: r.t, v: r.v }); });
+            });
+          }
+          if(all.length){
+            var pickable = all;
+            if(all.length > 1 && window.__zkLastDice){
+              var rest = all.filter(function(x){ return !(x.y === window.__zkLastDice.y && x.t === window.__zkLastDice.t); });
+              if(rest.length) pickable = rest;
+            }
+            e = pickable[Math.floor(Math.random() * pickable.length)];
+            window.__zkLastDice = e;
+          }
+          if(e){
+            document.getElementById('zkCardDate').textContent = e.y + '年' + e.m + '月' + e.d + '日';
+            document.getElementById('zkCardTitle').textContent = e.t;
+            document.getElementById('zkCardVenue').textContent = e.v;
+            var card = document.getElementById('zkCard');
+            card.classList.add('show');
+            var done = false;
+            function close(){ if(done) return; done = true; card.classList.remove('show'); card.removeEventListener('click', close); resolve(e); }
+            card.addEventListener('click', close);
+            setTimeout(close, 8000);
+          } else resolve(null);
+        }, 1100);
+      }, 950);
+    });
+  }
+  function doChoice(choice, token){
+    return new Promise(function(resolve){
+      var box = document.getElementById('zkChoices');
+      box.innerHTML = '';
+      var done = false;
+      function fin(target){ if(done) return; done = true; box.classList.remove('show'); box.innerHTML = ''; resolve(target); }
+      choice.options.forEach(function(o){
+        var b = document.createElement('button'); b.textContent = o.label;
+        b.addEventListener('click', function(){ fin(o.target); });
+        box.appendChild(b);
+      });
+      box.classList.add('show');
+      if(choice.timeout) setTimeout(function(){ fin(choice.timeout.target); }, choice.timeout.sec * 1000);
+      (function watch(){ if(done) return; if(token && token.cancelled) return fin(null); setTimeout(watch, 150); })();
+    });
+  }
+  function fillSlots(s, ctx){
+    var e = ctx.slotEntry || (ctx.cands.length ? ctx.cands[0] : null);
+    return s.split('{今日は何があった日}').join(entryText(e)).split('{今日のライブ}').join(entryText(e)).split('{時事ネタ}').join(window.ZK_NEWS || '');
+  }
+  async function runStory(story, token){
+    var parsed = parseStory(story.text);
+    zlog('parsed blocks=' + parsed.blocks.length + ' steps=' + (parsed.blocks[0] ? parsed.blocks[0].steps.length : 0) + ' cands=' + findCandidates().length);
+    var ctx = { cands: findCandidates(), slotEntry: null };
+    if(parsed.header['場面']) goPlace(parsed.header['場面'].replace(/（.+）$/, ''));
+    var bi = 0;
+    var stack = [];
+    var resumeSi = null;
+    while(bi < parsed.blocks.length){
+      var block = parsed.blocks[bi]; var jumped = false;
+      var si = (resumeSi !== null ? resumeSi : 0); resumeSi = null;
+      while(si < block.steps.length){
+        if(token.cancelled) return;
+        var st = block.steps[si];
+        if(st.end) return;
+        if(st.rejoin){
+          // （合流）：分岐ブロックから、選択肢のあったブロックの続きへ戻る（（合流）を使う台本でのみ有効）
+          if(stack.length){ var retR = stack.pop(); bi = retR.bi; resumeSi = retR.si + 1; jumped = true; break; }
+          return;
+        }
+        if(st.move){
+          var bm = st.move.match(/^本「(.+)」$/);
+          if(bm) goBook(bm[1]); else goPlace(st.move);
+          await zsleep(1400, token);
+        }
+        if(st.dice || st.preset === 'dice'){ ctx.slotEntry = await doDice(token, ctx.cands); }
+        else if(st.preset && window.MarionetteModel){
+          var KNOWN = ['idle','guide','bow','wave','watchWindow','sleepy','windowSit','point','balletPlie','balletBalance','think','bookHold','bookTake','bookOpen','pageTurn','bookClose','writeNote','teaSip'];
+          if(KNOWN.indexOf(st.preset) >= 0){ try { MarionetteModel.playPreset(st.preset); } catch(e) {} }
+          else {
+            // 部品に無い動きは、止まる・目を動かす・小さく揺れるで代用する（台本は自由に書いてよい）
+            try {
+              MarionetteModel.playPreset('idle');
+              MarionetteModel.setControl({ eyeLookX: (Math.random()*1.6 - 0.8), eyeLookY: (Math.random()*0.8 - 0.4) });
+              setTimeout(function(){ try { MarionetteModel.setControl({ eyeLookX: 0, eyeLookY: 0 }); } catch(e) {} }, 1800);
+            } catch(e) {}
+          }
+        }
+        if(st.expr && window.MarionetteModel){ try { MarionetteModel.setExpression(st.expr); } catch(e) {} }
+        if(st.gaze) showGaze(st.gaze);
+        if(st.wx && token.wxDirected) applyStoryWx(st.wx);
+        if(st.say){
+          var txt = fillSlots(st.say, ctx);
+          say(txt, Math.min(2400 + txt.length * 110, 8000));
+          await zsleep(st.wait ? st.wait * 1000 : Math.min(2000 + txt.length * 110, 7500), token);
+        } else if(st.wait){ await zsleep(st.wait * 1000, token); }
+        if(st.choice){
+          var target = await doChoice(st.choice, token);
+          if(token.cancelled) return;
+          var nb = parsed.blocks.findIndex(function(b){ return b.label === target; });
+          if(nb >= 0){ if(parsed.hasRejoin) stack.push({ bi: bi, si: si }); bi = nb; jumped = true; break; }
+        }
+        si++;
+      }
+      if(!jumped){
+        // 分岐ブロックを読み終えたら、合流待ちの戻り先があればそこへ戻る
+        if(parsed.hasRejoin && stack.length){ var retE = stack.pop(); bi = retE.bi; resumeSi = retE.si + 1; }
+        else bi++;
+      }
+    }
+  }
+  function eligible(story, trigger){
+    var parsed = parseStory(story.text);
+    if(parsed.header['きっかけ'] !== trigger) return false;
+    // 練習時間（10時台）の行動矛盾ガード（内部ルール）：棚の前や机のそばで別のことをする話と、本を指さしに行く話は流さない。窓辺での会話やニュースのような話は流してよい
+    if(new Date().getHours() === 10){
+      var sc10 = parsed.header['場面'] || '';
+      if(sc10.indexOf('棚の前') >= 0 || sc10.indexOf('机のそば') >= 0) return false;
+      if(story.text.indexOf('移動：本') >= 0) return false;
+    }
+    if(story.text.indexOf('{今日は何があった日}') >= 0 && story.text.indexOf('（サイコロ）') < 0 && findCandidates().length === 0) return false;
+    if(story.text.indexOf('{時事ネタ}') >= 0 && !(window.ZK_NEWS && String(window.ZK_NEWS).trim())) return false;
+    var th = parsed.header['時間'];
+    if(th){
+      var hh = new Date().getHours();
+      if(th.indexOf('早朝') >= 0 && !(hh >= 5 && hh < 8)) return false;
+      if(th.indexOf('夕方') >= 0 && !(hh >= 16 && hh < 19)) return false;
+      if(th.indexOf('夜') >= 0 && !(hh >= 19 || hh < 5)) return false;
+      if(th.indexOf('昼') >= 0 && !(hh >= 8 && hh < 16)) return false;
+    }
+    var tw = parsed.header['天候'];
+    if(tw){
+      if(tw.indexOf('雨') >= 0 && mode !== 'rain') return false;
+      if(tw.indexOf('雪') >= 0 && mode !== 'snow') return false;
+      if(tw.indexOf('晴') >= 0 && mode !== '' && mode !== 'clear') return false;
+    }
+    var cd = parsed.header['条件'];
+    if(cd && cd.indexOf('月曜日') >= 0 && new Date().getDay() !== 1) return false;
+    if(cd && cd.indexOf('10時台') >= 0 && new Date().getHours() !== 10) return false;
+    if(cd){
+      var dm = cd.match(/(\d{1,2})月(\d{1,2})日/);
+      if(dm){
+        var today = new Date();
+        if(today.getMonth() + 1 !== parseInt(dm[1], 10) || today.getDate() !== parseInt(dm[2], 10)) return false;
+      }
+    }
+    return true;
+  }
+  // 天気の演出：台本が指定した天気へ切り替える（星空は晴れ＋星）
+  function applyStoryWx(w){
+    if(w.indexOf('星空') >= 0){ setWx('clear'); stars(true); }
+    else if(w.indexOf('雪') >= 0){ setWx('snow'); }
+    else if(w.indexOf('雨') >= 0){ setWx('rain'); }
+    else if(w.indexOf('晴') >= 0){ setWx('clear'); stars(curPeriod === 'night'); }
+  }
+  function playStory(story){
+    zlog('playStory: ' + story.id + ' playing=' + ZK.playing + ' quiet=' + quiet);
+    if(ZK.playing || quiet) return false;
+    ZK.playing = true;
+    document.body.classList.toggle('zk-ballet', story.id.indexOf('ballet-') === 0);
+    if((parseStory(story.text).header['天候'] || '').indexOf('花火') >= 0){
+      setTimeout(function(){ try { fireworks(); } catch(e) {} }, 700);
+    }
+    var wxDir = /^天気の演出：/m.test(story.text);
+    var savedWx = mode;
+    if(wxDir) window.__zkWxDirected = true;
+    var token = { cancelled: false, wxDirected: wxDir }; ZK.token = token;
+    runStory(story, token).then(function(){
+      if(wxDir){ window.__zkWxDirected = false; try { setWx(savedWx); stars(curPeriod === 'night'); } catch(e) {} }
+      if(story.id.indexOf('kitchen-') === 0) markKitchenSeen(story.id);
+      ZK.playing = false; ZK.lastEnd = Date.now(); ZK.lastAct = Date.now();
+      ZK.nextGap = 18000 + Math.random() * 12000;
+      document.body.classList.remove('zk-ballet');
+      if(!quiet) goPlace(basePlace(new Date().getHours()));
+    });
+    return true;
+  }
+  window.__zkTapHook = function(){
+    if(ZK.playing || quiet) return ZK.playing;
+    if(ZK.tapPlayed) return false;
+    var list = (window.ZK_STORIES || []).filter(function(x){ return eligible(x, '彼女をタップした時'); });
+    if(list.length){ ZK.tapPlayed = true; return playStory(list[Math.floor(Math.random() * list.length)]); }
+    return false;
+  };
+  setInterval(function(){
+    if(ZK.playing || quiet) return;
+    if(ZK.interlude) return;
+    // 月曜21時の小さな放送：21時台に1回だけ自動再生（アイドル見回りより先に判定）
+    var nowM = new Date();
+    if(nowM.getDay() === 1 && nowM.getHours() === 21){
+      var keyM = nowM.getFullYear() + '-' + (nowM.getMonth() + 1) + '-' + nowM.getDate();
+      if(ZK.mondayPlayed !== keyM){
+        var sm = (window.ZK_STORIES || []).find(function(x){
+          var ph = parseStory(x.text).header;
+          return ph['きっかけ'] && ph['きっかけ'].indexOf('毎週月曜21時') >= 0;
+        });
+        if(sm){ ZK.mondayPlayed = keyM; playStory(sm); return; }
+      }
+    }
+    // 毎朝8時5分『AM0805の交差点』の時間：タイトルに「8時5分」を含む台本から1本、その日の8時5分に1回だけ
+    if(nowM.getHours() === 8 && nowM.getMinutes() >= 5 && nowM.getMinutes() <= 7){
+      var keyA = nowM.getFullYear() + '-' + (nowM.getMonth() + 1) + '-' + nowM.getDate();
+      if(ZK.am805Played !== keyA){
+        var poolA = (window.ZK_STORIES || []).filter(function(x){
+          var ph = parseStory(x.text).header;
+          return ph['タイトル'] && ph['タイトル'].indexOf('8時5分') >= 0;
+        });
+        if(poolA.length){ ZK.am805Played = keyA; playStory(poolA[Math.floor(Math.random() * poolA.length)]); return; }
+      }
+    }
+    // 第四の壁の幕間（『月明かりの台所』）：途中の時間帯から来た人に1日1回だけ、ここまでの章を一気に流すか聞く
+    if(Date.now() - ZK.startedAt > 25000 && !/[?&]story=/.test(location.search)){
+      var hrI = nowM.getHours();
+      var seenI = kitchenSeen();
+      var missedI = [];
+      KITCHEN_BANDS.forEach(function(b){ if(b[0] < hrI && seenI.indexOf(b[1]) < 0) missedI.push(b[1]); });
+      var offeredI = null;
+      try { offeredI = localStorage.getItem('zkKitchenOffered'); } catch(e) {}
+      var keyI = nowM.getFullYear() + '-' + (nowM.getMonth() + 1) + '-' + nowM.getDate();
+      if(missedI.length && offeredI !== keyI){
+        try { localStorage.setItem('zkKitchenOffered', keyI); } catch(e) {}
+        var nextName = '夜の章';
+        for(var ni = 0; ni < KITCHEN_BANDS.length; ni++){ if(KITCHEN_BANDS[ni][0] >= hrI){ nextName = KITCHEN_BANDS[ni][2]; break; } }
+        runInterlude(missedI, nextName);
+        return;
+      }
+    }
+    // 一日の流れ（時間帯ごとの場面）：各時間帯に1回だけ。『月明かりの台所』の章がある時間帯はそちらが優先
+    var FLOW_HOURS = { 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1, 14: 1, 15: 1, 17: 1, 19: 1, 20: 1 };
+    if(FLOW_HOURS[nowM.getHours()] && Date.now() - ZK.startedAt > 20000){
+      var hrF = nowM.getHours();
+      var keyF = nowM.getFullYear() + '-' + (nowM.getMonth() + 1) + '-' + nowM.getDate() + '-' + hrF;
+      // 幕間の案内が控えている間は、その時間帯の章を先に流さない（案内→追いつき→今の章、の順）
+      var pendF = false;
+      if(!/[?&]story=/.test(location.search) && Date.now() - ZK.startedAt < 120000){
+        var seenF = kitchenSeen();
+        KITCHEN_BANDS.forEach(function(b){ if(b[0] < hrF && seenF.indexOf(b[1]) < 0) pendF = true; });
+        if(pendF){
+          var offF = null; try { offF = localStorage.getItem('zkKitchenOffered'); } catch(e) {}
+          if(offF === nowM.getFullYear() + '-' + (nowM.getMonth() + 1) + '-' + nowM.getDate()) pendF = false;
+        }
+      }
+      if(!ZK.flowPlayed[keyF] && !pendF){
+        var flowId = null;
+        var kb = null;
+        KITCHEN_BANDS.forEach(function(b){ if(b[0] === hrF) kb = b[1]; });
+        if(kb) flowId = kb;
+        else if(hrF === 9) flowId = 'flow-0900';
+        else if(hrF === 11) flowId = 'flow-1100';
+        else if(hrF === 12) flowId = 'flow-1200';
+        else if(hrF === 10){
+          // 練習枠（10時）：1つの練習を約1ヶ月かけて上達させ、上達したら次の練習へ移る設計。
+          // 第1期バレエ＝2026年12月1日から約1ヶ月。段階は3日ごとに1段ずつ進む。
+          // 1ヶ月を過ぎたら、次の練習が決まるまでバレエの応用編を日課として続ける。
+          var startB = new Date(2026, 11, 1); startB.setHours(0, 0, 0, 0);
+          var todayB = new Date(nowM.getFullYear(), nowM.getMonth(), nowM.getDate());
+          var diffB = Math.round((todayB - startB) / 86400000);
+          if(diffB < 0) flowId = null;
+          else if(diffB < 18) flowId = 'ballet-s' + (Math.floor(diffB / 3) + 1);
+          else flowId = (diffB % 2 === 0) ? 'ballet-rotate-a' : 'ballet-rotate-b';
+        }
+        // チャッピー作『24時間連作』：台所の章が無い時間帯（7時・14時・19時）に各話を置く。
+        // 10時台は、その日の台所「午前の章」を既に聞いた来訪者にだけ、連作の練習話を出す（台所が優先）。
+        if(hrF === 7) flowId = 'series-morning';
+        else if(hrF === 14) flowId = 'series-afternoon';
+        else if(hrF === 19) flowId = 'series-night';
+        else if(hrF === 10 && flowId === 'kitchen-break' && kitchenSeen().indexOf('kitchen-break') >= 0) flowId = 'series-practice';
+        var sf = flowId && (window.ZK_STORIES || []).find(function(x){ return x.id === flowId; });
+        if(sf){
+          ZK.flowPlayed[keyF] = true;
+          if(flowId.indexOf('ballet-') === 0 && window.__zkPlaceName !== '鏡の前'){
+            // 橋渡し：直前の過ごし方から練習へ切り替わる一言を挟んでから始める
+            say('10時、練習の時間だね。本を置いて、鏡の前へ行こう', 2400);
+            goPlace('鏡の前');
+            setTimeout(function(){ if(!playStory(sf)) delete ZK.flowPlayed[keyF]; }, 2600);
+          } else if(!playStory(sf)){ delete ZK.flowPlayed[keyF]; }
+          return;
+        }
+      }
+    }
+    // 流れの場面と幕間が控えている間は、アイドルの話を先に流さない（先に流れ・幕間を出す）
+    var ageP = Date.now() - ZK.startedAt;
+    if(FLOW_HOURS[nowM.getHours()] && ageP < 45000){
+      var keyP = nowM.getFullYear() + '-' + (nowM.getMonth() + 1) + '-' + nowM.getDate() + '-' + nowM.getHours();
+      if(!ZK.flowPlayed[keyP]) return;
+    }
+    if(ageP < 90000 && !/[?&]story=/.test(location.search)){
+      var seenP = kitchenSeen();
+      var pendP = false;
+      KITCHEN_BANDS.forEach(function(b){ if(b[0] < nowM.getHours() && seenP.indexOf(b[1]) < 0) pendP = true; });
+      var offP = null; try { offP = localStorage.getItem('zkKitchenOffered'); } catch(e) {}
+      var keyP2 = nowM.getFullYear() + '-' + (nowM.getMonth() + 1) + '-' + nowM.getDate();
+      if(pendP && offP !== keyP2) return;
+    }
+    if(Date.now() - ZK.lastAct < ZK.nextGap) return;
+    if(Date.now() - ZK.lastEnd < ZK.nextGap) return;
+    var list = (window.ZK_STORIES || []).filter(function(x){ return eligible(x, 'しばらく何もない時'); });
+    if(list.length) playStory(list[Math.floor(Math.random() * list.length)]);
+  }, 5000);
+  (function(){
+    var m = /[?&]story=([^&]+)/.exec(location.search);
+    if(m){ var id = decodeURIComponent(m[1]); setTimeout(function(){
+      var s = (window.ZK_STORIES || []).find(function(x){ return x.id === id; });
+      zlog('story param found: ' + id + ' story=' + (s ? 'yes' : 'no'));
+      if(s) playStory(s);
+    }, 2600); }
+  })();
+  // 幕間の確認用URL（?makuma=1）：1日1回の制限を受けずに、第四の壁の幕間をいつでも呼び出せる作者用の裏口
+  (function(){
+    if(!/[?&]makuma=1/.test(location.search)) return;
+    setTimeout(function(){
+      if(ZK.playing || quiet || ZK.interlude) return;
+      var hr = new Date().getHours();
+      var seen = kitchenSeen();
+      var missed = [];
+      KITCHEN_BANDS.forEach(function(b){ if(b[0] < hr && seen.indexOf(b[1]) < 0) missed.push(b[1]); });
+      if(!missed.length) missed = ['kitchen-morning'];
+      var nextName = '夜の章';
+      for(var ni = 0; ni < KITCHEN_BANDS.length; ni++){ if(KITCHEN_BANDS[ni][0] >= hr){ nextName = KITCHEN_BANDS[ni][2]; break; } }
+      runInterlude(missed, nextName);
+    }, 4500);
+  })();
+
+  setTimeout(function(){
+    if(ZK.playing || quiet || ZK.arrivalPlayed) return;
+    if(ZK.interlude) return;
+    // 一日の流れの時間帯は、まず流れの場面を先に出す（入室の話はその後に回す）
+    var hrA = new Date().getHours();
+    if({ 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1, 14: 1, 15: 1, 17: 1, 19: 1, 20: 1 }[hrA]){
+      var keyFA = new Date().getFullYear() + '-' + (new Date().getMonth() + 1) + '-' + new Date().getDate() + '-' + hrA;
+      if(!ZK.flowPlayed[keyFA]) return;
+    }
+    var list = (window.ZK_STORIES || []).filter(function(x){ return eligible(x, '入ってきた時'); });
+    if(list.length){ ZK.arrivalPlayed = true; playStory(list[Math.floor(Math.random() * list.length)]); }
+  }, 9000);
+
+  var toast = document.getElementById('zkToast'), tTimer = null;
+  document.getElementById('zkHistBtn').addEventListener('click', function(){
+    toast.textContent = 'ライブ履歴の棚は準備中です';
+    toast.classList.add('show');
+    clearTimeout(tTimer);
+    tTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2600);
+  });
+})();
+</script>
+
+<script>
+// TEST ONLY (zukan-pano): weather-direction story
+window.ZK_STORIES.push({ id: 'test-wx', text: 'タイトル：天気テスト\n天気の演出：あり\nきっかけ：日付・時刻の仕掛け\n\n1. 動き：idle／天気：雪／台詞「雪にしてみるね」\n2. 動き：idle／待ち：6／台詞「ほら、雪だよ」\n3. 動き：idle／天気：星空／台詞「星空にもできるよ」\n4. 動き：idle／待ち：5／台詞「おしまい」\n（おわり）' });
+</script>
+</body>
+</html>
