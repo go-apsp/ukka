@@ -35,9 +35,9 @@
   .zk-doll #marionetteSvg{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 6px 10px rgba(20,10,30,.35))}
   .zk-book{position:fixed;z-index:6;width:27px;height:11vh;border-radius:3px 5px 5px 3px;box-shadow:2px 3px 6px rgba(20,10,30,.45), inset 3px 0 0 rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;pointer-events:none;transform:rotate(-2deg)}
   .zk-book span{writing-mode:vertical-rl;color:#fff;font-size:10px;font-weight:700;letter-spacing:.12em;text-shadow:0 1px 2px rgba(0,0,0,.5);white-space:nowrap}
-  .zk-bubble{position:fixed;z-index:7;right:4vw;top:15vh;max-width:74vw;background:#fffdf7;color:#4a3826;border:2px solid #4a3826;border-radius:14px;padding:8px 13px;font-size:13.5px;font-weight:700;line-height:1.55;opacity:0;transform:translateY(6px);transition:.35s;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+  .zk-bubble{position:fixed;z-index:7;left:8px;top:12vh;max-width:74vw;background:#fffdf7;color:#4a3826;border:2px solid #4a3826;border-radius:14px;padding:8px 13px;font-size:13.5px;font-weight:700;line-height:1.55;opacity:0;transform:translateY(6px);transition:.35s;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
   .zk-bubble.show{opacity:1;transform:translateY(0)}
-  .zk-bubble::after{content:"";position:absolute;right:34px;bottom:-9px;border:5px solid transparent;border-top:7px solid #4a3826}
+  .zk-bubble::after{content:"";position:absolute;left:var(--tailx,70px);bottom:-9px;border:5px solid transparent;border-top:7px solid #4a3826}
   /* 前面の案内レイヤー */
   .zk-front{position:relative;z-index:8}
   .zk-front{pointer-events:none}
@@ -1879,9 +1879,24 @@ window.MarionetteModel = (() => {
   function say(text, holdMs){
     bubble.textContent = text;
     bubble.classList.add('show');
+    placeBubble();
     clearTimeout(bTimer);
     bTimer = setTimeout(function(){ bubble.classList.remove('show'); }, holdMs || 5200);
   }
+  // 吹き出しは彼女について行く（頭の上に追随。彼女が画面の外でも、声が届くよう端に残る）
+  function placeBubble(){
+    if(!bubble.classList.contains('show')) return;
+    var r = dollBox.getBoundingClientRect();
+    var bw = bubble.offsetWidth, bh = bubble.offsetHeight;
+    if(!bw) return;
+    var cx = r.left + r.width * 0.5;
+    var left = Math.max(8, Math.min(window.innerWidth - bw - 8, cx - bw / 2));
+    var top = Math.max(8, r.top - bh - 16);
+    bubble.style.left = left + 'px';
+    bubble.style.top = top + 'px';
+    bubble.style.setProperty('--tailx', Math.max(16, Math.min(bw - 16, cx - left)) + 'px');
+  }
+  setInterval(placeBubble, 120);
   (function greet(){
     var visits = 0;
     try {
