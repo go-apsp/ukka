@@ -540,12 +540,12 @@
  * 実行時に MarionetteModel.setPartImages({ head: '...' }) でも差し替え可能です。
  */
 const PART_IMAGES = {
-  controlBar: 'img/wc9-part-controlBar.png',
+  controlBar: 'img/wc11-part-controlBar.png',
   head:       'img/wc10-part-head.png',
   twinTailR:  'img/wc9-part-twinTailR.png',
   twinTailL:  'img/wc9-part-twinTailL.png',
   windKey:    'img/wc9-part-windKey.png',
-  torso:      'img/wc9-part-torso.png',
+  torso:      'img/wc11-part-torso.png',
   upperArmR:  'img/wc9-part-upperArmR.png',
   forearmR:   'img/wc9-part-forearmR.png',
   upperArmL:  'img/wc9-part-upperArmL.png',
@@ -562,7 +562,7 @@ const PART_IMAGES = {
  * 水彩PNGの描き起こしサイズに合わせてここだけ微調整すれば位置がぴったり合います。
  */
 const PART_SLOTS = {
-  controlBar: { x: -95, y: -32, width: 190, height: 64 },
+  controlBar: { x: -138, y: -46, width: 276, height: 93 },
   head:       { x: -64, y: -68, width: 128, height: 112 },
   twinTailR:  { x: -74, y: -38, width: 88,  height: 134 },
   twinTailL:  { x: -14, y: -38, width: 88,  height: 134 },
@@ -713,19 +713,19 @@ window.MarionetteModel = (() => {
     };
 
     barAnchors.center = { x: cx, y: cy };
-    barAnchors.head = project(ctrl.headTilt * 14, 0);
-    barAnchors.shoulderR = project(-36, -6);
-    barAnchors.shoulderL = project(36, -6);
-    barAnchors.handR = project(-78, 12);
-    barAnchors.handL = project(78, 12);
-    barAnchors.kneeR = project(-28, 36);
-    barAnchors.kneeL = project(28, 36);
+    barAnchors.head = project(ctrl.headTilt * 20, 0);
+    barAnchors.shoulderR = project(-52, -9);
+    barAnchors.shoulderL = project(52, -9);
+    barAnchors.handR = project(-113, 17);
+    barAnchors.handL = project(113, 17);
+    barAnchors.kneeR = project(-41, 52);
+    barAnchors.kneeL = project(41, 52);
 
     // 十字操り木の見た目用4端点
-    barAnchors.tipA1 = project(-86, 12);
-    barAnchors.tipA2 = project(86, 12);
-    barAnchors.tipB1 = project(0, -48);
-    barAnchors.tipB2 = project(0, 48);
+    barAnchors.tipA1 = project(-125, 17);
+    barAnchors.tipA2 = project(125, 17);
+    barAnchors.tipB1 = project(0, -70);
+    barAnchors.tipB2 = project(0, 70);
   }
 
   // --- 距離制約（剛体ボーン） ---
@@ -1048,7 +1048,7 @@ window.MarionetteModel = (() => {
     setBoneTransform(partEls.forearmL, nodes.elbowL.x, nodes.elbowL.y, angleDown(nodes.elbowL, nodes.wristL));
 
     // 本（左手首に追従）
-    const bookAngle = angleDown(nodes.elbowL, nodes.wristL) * 0.35 + 0.12;
+    const bookAngle = angleDown(nodes.elbowL, nodes.wristL) * 0.15 - 0.02;
     setBoneTransform(partEls.book, nodes.wristL.x + 8, nodes.wristL.y - 4, bookAngle);
 
     // 脚
