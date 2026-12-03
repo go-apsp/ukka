@@ -81,6 +81,11 @@
   .zk-gaze::after{content:'';position:absolute;left:64%;bottom:-11px;width:18px;height:18px;background:#fffdf7;border-right:2.5px solid #3a2b1c;border-bottom:2.5px solid #3a2b1c;transform:rotate(45deg) skew(8deg,8deg)}
   .zk-gaze img{width:100%;border-radius:10px;display:block}
   .zk-gaze .zk-gaze-cap{font-size:12px;font-weight:700;color:#5a4632;text-align:center;margin-top:7px}
+  .zk-gaze.view{width:min(94vw,600px);top:8%;background:transparent;border:none;box-shadow:none;padding:0;border-radius:0}
+  .zk-gaze.view::after{display:none}
+  .zk-gaze.view.show{transform:translateX(-50%) scale(1)}
+  .zk-gaze.view img{border-radius:8px;-webkit-mask-image:radial-gradient(ellipse 74% 74% at 50% 50%,#000 60%,transparent 98%);mask-image:radial-gradient(ellipse 74% 74% at 50% 50%,#000 60%,transparent 98%)}
+  .zk-gaze.view .zk-gaze-cap{color:#fff;font-size:13px;text-shadow:0 1px 6px rgba(0,0,0,.7),0 0 3px rgba(0,0,0,.85)}
   .zk-gaze .zk-gaze-close{font-size:10px;color:#9a8a76;text-align:center;margin-top:2px}
   .zk-choices{position:fixed;z-index:9;right:4vw;top:calc(15vh + 74px);display:none;gap:8px}
   .zk-choices.show{display:flex}
@@ -1490,7 +1495,7 @@ window.MarionetteModel = (() => {
 </script>
 
 <script src="lives.js?v=1"></script>
-<script src="stories.js?v=11"></script>
+<script src="stories.js?v=12"></script>
 <script src="news.js?v=1"></script>
 <script>
 (function(){
@@ -2187,7 +2192,23 @@ window.MarionetteModel = (() => {
     'スープ': { img: 'img/kitchen-cover.jpg', cap: '本の中のページ ― 星をすくうスープ' },
     'yummyカード': { img: 'img/yummy-card.jpg', cap: 'ディスコグラフィーの『yummy!!』' },
     '地図と半券': { img: 'img/gaze-atlas.jpg', cap: '地図の本と、挟まっていた半券' },
-    '窓の絵': { img: 'img/gaze-drawing.jpg', cap: '電車の窓のむこうの子の絵' }
+    '窓の絵': { img: 'img/gaze-drawing.jpg', cap: '電車の窓のむこうの子の絵' },
+    '朝8時5分の交差点': { img: 'img/gaze-805-crossing.jpg', cap: '朝8時5分の交差点', view: 1 },
+    '青いキーホルダーと地図': { img: 'img/gaze-keyholder.jpg', cap: '青いキーホルダーと地図' },
+    '裏面の星座地図': { img: 'img/gaze-starmap.jpg', cap: '裏面の星座地図' },
+    '朝日のベンチと青空': { img: 'img/gaze-bench.jpg', cap: '朝日のベンチと青空' },
+    'ドット模様の黄色いリボンと切手': { img: 'img/gaze-ribbon.jpg', cap: 'ドット模様の黄色いリボンと切手' },
+    '黄色い封筒とドットのリボン': { img: 'img/gaze-envelope.jpg', cap: '黄色い封筒とドットのリボン' },
+    '古びた切手とピックとカード': { img: 'img/gaze-pick.jpg', cap: '古びた切手とピックとカード' },
+    'ドット模様のオルゴール箱': { img: 'img/gaze-musicbox.jpg', cap: 'ドット模様のオルゴール箱' },
+    '夕暮れから一番星の交差点': { img: 'img/gaze-dusk-crossing.jpg', cap: '夕暮れから一番星の交差点', view: 1 },
+    'トレイのギターピックとレンズ拭き': { img: 'img/gaze-tray.jpg', cap: 'トレイのギターピックとレンズ拭き' },
+    '白い背表紙の本と鍵': { img: 'img/gaze-whitebook.jpg', cap: '白い背表紙の本と鍵' },
+    '映写機の最初の影絵': { img: 'img/gaze-shadowfilm.jpg', cap: '映写機の最初の影絵' },
+    '二本のギターと冬の灯りの影絵': { img: 'img/gaze-guitars.jpg', cap: '二本のギターと冬の灯りの影絵' },
+    '赤いトランクの製本屋さん': { img: 'img/gaze-trunk.jpg', cap: '赤いトランクの製本屋さん' },
+    '雪上がりの星空と交差点': { img: 'img/gaze-starsky-crossing.jpg', cap: '雪上がりの星空と交差点', view: 1 },
+    '白紙のページと白い押し花': { img: 'img/gaze-flower.jpg', cap: '白紙のページと白い押し花' }
   };
   var gazeTimer = null;
   function showGaze(name){
@@ -2195,6 +2216,7 @@ window.MarionetteModel = (() => {
     var box = document.getElementById('zkGaze');
     document.getElementById('zkGazeImg').src = g.img;
     document.getElementById('zkGazeCap').textContent = g.cap;
+    box.classList.toggle('view', !!g.view);
     box.classList.add('show');
     clearTimeout(gazeTimer);
     gazeTimer = setTimeout(function(){ box.classList.remove('show'); }, 7000);
