@@ -1495,7 +1495,7 @@ window.MarionetteModel = (() => {
 </script>
 
 <script src="lives.js?v=1"></script>
-<script src="stories.js?v=13"></script>
+<script src="stories.js?v=14"></script>
 <script src="news.js?v=1"></script>
 <script>
 (function(){
@@ -2225,7 +2225,15 @@ window.MarionetteModel = (() => {
     '真実のラベルと開く木箱': { img: 'img/gaze-true-label.jpg', cap: '真実のラベルと開く木箱' },
     '木箱の中身と古い楽譜': { img: 'img/gaze-box-contents.jpg', cap: '木箱の中身と古い楽譜' },
     '行き先が空欄の古い切符': { img: 'img/gaze-blank-ticket.jpg', cap: '行き先が空欄の古い切符' },
-    '星空の交差点と赤いトランクの車': { img: 'img/gaze-starcar-crossing.jpg', cap: '星空の交差点と赤いトランクの車', view: 1 }
+    '星空の交差点と赤いトランクの車': { img: 'img/gaze-starcar-crossing.jpg', cap: '星空の交差点と赤いトランクの車', view: 1 },
+    'きしみ地図（白紙）': { img: 'img/gaze-creak-map-blank.jpg', cap: 'きしみ地図（白紙）' },
+    '辞典の「軋む」': { img: 'img/gaze-dict-kishimu.jpg', cap: '辞典の「軋む」のページ' },
+    'ノートの12月21日': { img: 'img/gaze-note-1221.jpg', cap: 'ノートの12月21日' },
+    'きしみ地図（点）': { img: 'img/gaze-creak-map-dots.jpg', cap: 'きしみ地図（点）' },
+    '糸で結んだ地図': { img: 'img/gaze-thread-map.jpg', cap: '糸で結んだ地図' },
+    '名もない星座': { img: 'img/gaze-nameless-stars.jpg', cap: '名もない星座の星図' },
+    '床の星図（映写）': { img: 'img/gaze-floor-stars.jpg', cap: '床に映った星図' },
+    '完成した星図': { img: 'img/gaze-star-map-complete.jpg', cap: '完成した星図' }
   };
   var gazeTimer = null;
   function showGaze(name){
@@ -2402,10 +2410,18 @@ window.MarionetteModel = (() => {
     if(cd && cd.indexOf('月曜日') >= 0 && new Date().getDay() !== 1) return false;
     if(cd && cd.indexOf('10時台') >= 0 && new Date().getHours() !== 10) return false;
     if(cd){
-      var dm = cd.match(/(\d{1,2})月(\d{1,2})日/);
-      if(dm){
-        var today = new Date();
-        if(today.getMonth() + 1 !== parseInt(dm[1], 10) || today.getDate() !== parseInt(dm[2], 10)) return false;
+      var rm = cd.match(/(\d{1,2})月(\d{1,2})日〜(\d{1,2})月(\d{1,2})日/);
+      if(rm){
+        var t3 = new Date(); var cur3 = (t3.getMonth() + 1) * 100 + t3.getDate();
+        var from3 = parseInt(rm[1], 10) * 100 + parseInt(rm[2], 10);
+        var to3 = parseInt(rm[3], 10) * 100 + parseInt(rm[4], 10);
+        if(cur3 < from3 || cur3 > to3) return false;
+      } else {
+        var dm = cd.match(/(\d{1,2})月(\d{1,2})日/);
+        if(dm){
+          var today = new Date();
+          if(today.getMonth() + 1 !== parseInt(dm[1], 10) || today.getDate() !== parseInt(dm[2], 10)) return false;
+        }
       }
     }
     return true;
