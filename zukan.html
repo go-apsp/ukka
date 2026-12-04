@@ -1495,7 +1495,7 @@ window.MarionetteModel = (() => {
 </script>
 
 <script src="lives.js?v=1"></script>
-<script src="stories.js?v=12"></script>
+<script src="stories.js?v=13"></script>
 <script src="news.js?v=1"></script>
 <script>
 (function(){
@@ -2009,6 +2009,12 @@ window.MarionetteModel = (() => {
     var cx = r.left + r.width * 0.5;
     var left = Math.max(8, Math.min(window.innerWidth - bw - 8, cx - bw / 2));
     var top = Math.max(8, r.top - bh - 16);
+    var gzBox = document.getElementById('zkGaze');
+    if(gzBox && gzBox.classList.contains('show')){
+      var gr = gzBox.getBoundingClientRect();
+      if(gr.height > 0 && top < gr.bottom + 10) top = gr.bottom + 10;
+      if(top + bh > window.innerHeight - 8) top = Math.max(8, window.innerHeight - bh - 8);
+    }
     bubble.style.left = left + 'px';
     bubble.style.top = top + 'px';
     bubble.style.setProperty('--tailx', Math.max(16, Math.min(bw - 16, cx - left)) + 'px');
@@ -2208,7 +2214,18 @@ window.MarionetteModel = (() => {
     '二本のギターと冬の灯りの影絵': { img: 'img/gaze-guitars.jpg', cap: '二本のギターと冬の灯りの影絵' },
     '赤いトランクの製本屋さん': { img: 'img/gaze-trunk.jpg', cap: '赤いトランクの製本屋さん' },
     '雪上がりの星空と交差点': { img: 'img/gaze-starsky-crossing.jpg', cap: '雪上がりの星空と交差点', view: 1 },
-    '白紙のページと白い押し花': { img: 'img/gaze-flower.jpg', cap: '白紙のページと白い押し花' }
+    '白紙のページと白い押し花': { img: 'img/gaze-flower.jpg', cap: '白紙のページと白い押し花' },
+    '銀色の糸巻き': { img: 'img/gaze-thread-spool.jpg', cap: '銀色の糸巻き' },
+    '右手の桜の刻印': { img: 'img/gaze-sakura-mark.jpg', cap: '右手の桜の刻印' },
+    '劇場の片隅と七色の糸': { img: 'img/gaze-theatre-threads.jpg', cap: '劇場の片隅と七色の糸' },
+    '古いチケット半券とCD-R': { img: 'img/gaze-ticket-cdr.jpg', cap: '古いチケット半券とCD-R' },
+    '黒電話とパズルのスクラップ': { img: 'img/gaze-scrapbook.jpg', cap: '黒電話とパズルのスクラップ' },
+    '古びた木箱と滲んだラベル': { img: 'img/gaze-woodbox.jpg', cap: '古びた木箱と滲んだラベル' },
+    '冬の予定帳とフライヤー': { img: 'img/gaze-schedule.jpg', cap: '冬の予定帳とフライヤー' },
+    '真実のラベルと開く木箱': { img: 'img/gaze-true-label.jpg', cap: '真実のラベルと開く木箱' },
+    '木箱の中身と古い楽譜': { img: 'img/gaze-box-contents.jpg', cap: '木箱の中身と古い楽譜' },
+    '行き先が空欄の古い切符': { img: 'img/gaze-blank-ticket.jpg', cap: '行き先が空欄の古い切符' },
+    '星空の交差点と赤いトランクの車': { img: 'img/gaze-starcar-crossing.jpg', cap: '星空の交差点と赤いトランクの車', view: 1 }
   };
   var gazeTimer = null;
   function showGaze(name){
@@ -2335,8 +2352,11 @@ window.MarionetteModel = (() => {
         }
         if(st.say){
           var txt = fillSlots(st.say, ctx);
-          say(txt, Math.min(2400 + txt.length * 110, 8000));
-          await zsleep(st.wait ? st.wait * 1000 : Math.min(2000 + txt.length * 110, 7500), token);
+          var holdMs = 2400 + txt.length * 110;
+          if(txt.length >= 30) holdMs = Math.max(holdMs, 5000);
+          holdMs = Math.min(holdMs, 12000);
+          say(txt, holdMs);
+          await zsleep(st.wait ? Math.max(st.wait * 1000, holdMs - 600) : holdMs - 500, token);
         } else if(st.wait){ await zsleep(st.wait * 1000, token); }
         if(st.choice){
           var target = await doChoice(st.choice, token);
