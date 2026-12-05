@@ -1501,8 +1501,8 @@ window.MarionetteModel = (() => {
 </script>
 
 <script src="lives.js?v=1"></script>
-<script src="stories.js?v=15"></script>
-<script src="news.js?v=1"></script>
+<script src="stories.js?v=16"></script>
+<script src="news.js?v=2"></script>
 <script>
 (function(){
   "use strict";
@@ -1952,6 +1952,8 @@ window.MarionetteModel = (() => {
   function clearWx(){ wx.querySelectorAll('.zk-drop,.zk-flake').forEach(function(e){e.remove();}); if(timer){clearInterval(timer); timer=null;} }
   function stars(on){ wx.querySelectorAll('.zk-star').forEach(function(s){s.remove();});
     if(on){ for(var i=0;i<26;i++){ var s=document.createElement('div'); s.className='zk-star'; var z=(1+Math.random()*2); s.style.width=z+'px'; s.style.height=z+'px'; s.style.left=(Math.random()*100)+'%'; s.style.top=(Math.random()*55)+'%'; wx.appendChild(s);} } }
+  // 空窓の置き時計で時間がずれている間は、実時刻ではなくずれた先の時間を世界の時刻とする
+  function effHour(){ return (window.__zkShiftHour != null) ? window.__zkShiftHour : new Date().getHours(); }
   function applyHour(h){
     curHour = h; curPeriod = periodOf(h);
     if(curPeriod==='dawn'||curPeriod==='day'){ view.src='img/pano-scene-day.jpg'; view.style.filter = curPeriod==='day' ? 'brightness(1.18)' : 'brightness(1.08)'; tint.style.background='rgba(255,220,160,0.08)'; }
@@ -1992,9 +1994,9 @@ window.MarionetteModel = (() => {
     var h = new Date().getHours();
     if(summer && h>=19 && h<21 && Math.random()<0.10){ setTimeout(fireworks, 4000); }
   }
-  applyHour(new Date().getHours());
+  applyHour(effHour());
   rollWeather();
-  setInterval(function(){ applyHour(new Date().getHours()); }, 60000);
+  setInterval(function(){ applyHour(effHour()); }, 60000);
   setInterval(function(){ if(!window.__zkWxDirected) rollWeather(); }, 240000);
 
   // 吹き出しと来訪の挨拶（初めての人と常連さんで言葉が変わる。台詞は仮置き）
@@ -2070,7 +2072,8 @@ window.MarionetteModel = (() => {
   }
   window.addEventListener('error', function(e){ zlog('ERROR: ' + e.message); });
   zlog('player init. stories=' + (window.ZK_STORIES ? window.ZK_STORIES.length : 'NONE') + ' lives=' + (window.ZK_LIVES ? 'ok' : 'NONE'));
-  var ZK = { playing: false, lastEnd: 0, lastAct: Date.now(), token: null, tapPlayed: false, nextGap: 18000 + Math.random() * 12000, startedAt: Date.now(), flowPlayed: {} };
+  var ZK = { playing: false, lastEnd: 0, lastAct: Date.now(), token: null, tapPlayed: false, nextGap: 18000 + Math.random() * 12000, startedAt: Date.now(), flowPlayed: {}, clockUsed: false, shiftBand: null, shiftPhase: null };
+  try { ZK.clockUsed = sessionStorage.getItem('zkClockUsed') === '1'; } catch(e) {}
   // 半日の流れ（ベースレイヤー）：その時間帯に彼女が過ごしている場所。イベントが終わるとここへ戻る
   function basePlace(hr){
     if(hr === 7) return '部屋の中央';
@@ -2174,6 +2177,7 @@ window.MarionetteModel = (() => {
       else if((m = s.match(/^待ち：(\d+)/))) st.wait = parseInt(m[1], 10);
       else if((m = s.match(/^見せる：(.+)$/))) st.gaze = m[1].trim();
       else if((m = s.match(/^天気：(.+)$/))) st.wx = m[1].trim();
+      else if((m = s.match(/^時間帯：(.+)$/))) st.band = m[1].trim();
       else if((m = s.match(/^カメラ：(.+)$/))) st.cam = m[1].trim();
       else if(s === '（サイコロ）') st.dice = true;
     }
@@ -2248,7 +2252,9 @@ window.MarionetteModel = (() => {
     '望遠鏡の向こう・雪の街角と赤いトランクの人': { img: 'img/gaze-scope-snowcorner.jpg', cap: '望遠鏡の向こう ― 雪の街角と赤いトランクの人', view: 2 },
     '真鍮のレンズの刻印': { img: 'img/gaze-lens-engraving.jpg', cap: '真鍮のレンズの刻印' },
     '雪上がりの星空と遠くの電車の光': { img: 'img/gaze-starnight-train.jpg', cap: '雪上がりの星空と遠くの電車の光', view: 1 },
-    'レンズキャップ内側の春の座標': { img: 'img/gaze-lens-cap.jpg', cap: 'レンズキャップの内側の春の座標' }
+    'レンズキャップ内側の春の座標': { img: 'img/gaze-lens-cap.jpg', cap: 'レンズキャップの内側の春の座標' },
+    '空窓のゼンマイ置き時計': { img: 'img/gaze-skywindow-clock.jpg', cap: '空窓（そらまど）のゼンマイ置き時計' },
+    '昼から夕焼けへ移ろう窓辺': { img: 'img/gaze-day-to-dusk.jpg', cap: '昼から夕焼けへ移ろう窓辺', view: 1 }
   };
   var gazeTimer = null;
   function showGaze(name){
@@ -2326,7 +2332,7 @@ window.MarionetteModel = (() => {
   }
   function fillSlots(s, ctx){
     var e = ctx.slotEntry || (ctx.cands.length ? ctx.cands[0] : null);
-    return s.split('{今日は何があった日}').join(entryText(e)).split('{今日のライブ}').join(entryText(e)).split('{時事ネタ}').join(window.ZK_NEWS || '');
+    return s.split('{今日は何があった日}').join(entryText(e)).split('{今日のライブ}').join(entryText(e)).split('{時事ネタ}').join(window.__zkNewsForStory || window.ZK_NEWS || '');
   }
   async function runStory(story, token){
     var parsed = parseStory(story.text);
@@ -2369,6 +2375,7 @@ window.MarionetteModel = (() => {
         if(st.expr && window.MarionetteModel){ try { MarionetteModel.setExpression(st.expr); } catch(e) {} }
         if(st.gaze) showGaze(st.gaze);
         if(st.wx && token.wxDirected) applyStoryWx(st.wx);
+        if(st.band && token.bandDirected) applyBand(st.band);
         if(st.cam && window.__zkCamTo){
           var cz = st.cam.split('→').pop().trim();
           var ZP = { '左': 0.15, '正面': 0.45, '右': 0.75 };
@@ -2410,7 +2417,7 @@ window.MarionetteModel = (() => {
     if(story.text.indexOf('{時事ネタ}') >= 0 && !(window.ZK_NEWS && String(window.ZK_NEWS).trim())) return false;
     var th = parsed.header['時間'];
     if(th){
-      var hh = new Date().getHours();
+      var hh = effHour();
       if(th.indexOf('早朝') >= 0 && !(hh >= 5 && hh < 8)) return false;
       if(th.indexOf('夕方') >= 0 && !(hh >= 16 && hh < 19)) return false;
       if(th.indexOf('夜') >= 0 && !(hh >= 19 || hh < 5)) return false;
@@ -2449,6 +2456,71 @@ window.MarionetteModel = (() => {
     else if(w.indexOf('雨') >= 0){ setWx('rain'); }
     else if(w.indexOf('晴') >= 0){ setWx('clear'); stars(curPeriod === 'night'); }
   }
+  // 空窓のゼンマイ置き時計：図書室の中だけ、別の時間帯の光を連れてくる仕掛け
+  var BAND_INFO = { morning: { hour: 6, name: '朝', scene: '窓の外が、明るい朝の色に染まっていく' }, day: { hour: 12, name: '昼', scene: '窓の外が、明るい昼の光に満ちていく' }, evening: { hour: 17, name: '夕方', scene: '窓の外が、茜色の夕焼けに染まっていく' }, night: { hour: 21, name: '夜', scene: '窓の外が、静かな夜の色に沈んでいく' } };
+  function bandOfHour(h){ if(h >= 5 && h < 8) return 'morning'; if(h >= 8 && h < 16) return 'day'; if(h >= 16 && h < 19) return 'evening'; return 'night'; }
+  function applyBand(b){
+    if(b === 'もどす' || b === '今'){ window.__zkShiftHour = null; applyHour(new Date().getHours()); return; }
+    var map = { '朝': 'morning', '早朝': 'morning', '昼': 'day', '夕方': 'evening', '夜': 'night' };
+    var key = map[b]; if(!key) return;
+    window.__zkShiftHour = BAND_INFO[key].hour;
+    applyHour(BAND_INFO[key].hour);
+  }
+  function pickShiftTarget(){
+    var cur = bandOfHour(new Date().getHours());
+    var weights = {};
+    ['morning', 'day', 'evening', 'night'].forEach(function(b){
+      if(b === cur) return;
+      var longs = 0;
+      (window.ZK_STORIES || []).forEach(function(x){
+        var th = (parseStory(x.text).header['時間'] || '');
+        var inBand = (b === 'morning' && th.indexOf('早朝') >= 0) || (b === 'day' && th.indexOf('昼') >= 0) || (b === 'evening' && th.indexOf('夕方') >= 0) || (b === 'night' && th.indexOf('夜') >= 0);
+        var steps = (x.text.match(/^\d+\.\s/gm) || []).length;
+        if(inBand && steps >= 120) longs++;
+      });
+      weights[b] = 1 + longs * 2;
+    });
+    var total = 0, k;
+    for(k in weights) total += weights[k];
+    var r = Math.random() * total;
+    for(k in weights){ r -= weights[k]; if(r <= 0) return k; }
+    return 'evening';
+  }
+  function clockBridgeStory(band){
+    var bi = BAND_INFO[band];
+    var text = 'タイトル：空窓の置き時計（橋渡し）\n種類：彼女あり前提\n時間の演出：あり\nきっかけ：仕掛け\n\n'
+      + '1. 動き：turnRight／表情：curious／カメラ：右\n台詞「……あれ？ いま、窓辺のほうで小さな音がしたような……」\n'
+      + '2. 動き：leanIn／表情：thinking／カメラ：右\n台詞「あ、置き時計だ。針が止まっちゃってる。ゼンマイが緩んじゃったみたい」\n'
+      + '3. 動き：bookHold／表情：normal／カメラ：右\n台詞「少しだけ巻いてみるね。よいしょ……ジジッ、カチッ」\n'
+      + '4. 動き：watchWindow／表情：surprised／カメラ：右／時間帯：' + bi.name + '\n待ち：4秒\n台詞「わあ……見て。' + bi.scene + '……」\n'
+      + '5. 動き：turnFront／表情：warm／カメラ：右→正面\n台詞「この時計ね、たまに図書室の中だけ、別の時間の光を連れてきてくれるの」\n'
+      + '6. 動き：guide／表情：sparkle／カメラ：正面\n台詞「せっかく' + bi.name + 'の光が遊びに来てくれたから、' + bi.name + 'のお話をひとつ、聞いていかない？」\n'
+      + '（おわり）\n';
+    return { id: 'clock-bridge', text: text };
+  }
+  function clockReturnStory(){
+    var text = 'タイトル：空窓の置き時計（帰り道）\n種類：彼女あり前提\n時間の演出：あり\nきっかけ：仕掛け\n\n'
+      + '1. 動き：turnRight／表情：surprised／カメラ：右\n待ち：2秒\n台詞「……コトッ。あ、聞こえた？ 時計のゼンマイが、いまほどけた音」\n'
+      + '2. 動き：watchWindow／表情：warm／カメラ：右／時間帯：もどす\n待ち：3秒\n台詞「ほら、光がゆっくり、いつもの時間に戻っていくね」\n'
+      + '3. 動き：turnFront／表情：wistful／カメラ：右→正面\n台詞「ふふ、不思議だったね。ほんの少しだけ、別の時間へ寄り道してきたみたいな気分」\n'
+      + '4. 動き：idle／表情：warm／カメラ：正面\n台詞「またいつか、時計が気まぐれを起こしたら、その時間のお話を一緒に聞こうね」\n'
+      + '（おわり）\n';
+    return { id: 'clock-return', text: text };
+  }
+  // 期間指定のある話には、その時期の時事ネタを差し込む（タイムログから引く）
+  function newsForStory(story){
+    var cd = parseStory(story.text).header['条件'] || '';
+    var rm = cd.match(/(\d+)月(\d+)日〜(\d+)月(\d+)日/);
+    if(!rm) return null;
+    var log = window.ZK_NEWS_LOG || [];
+    if(!log.length) return null;
+    var now = new Date();
+    function iso(m, d){ return now.getFullYear() + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2); }
+    var from = iso(+rm[1], +rm[2]), to = iso(+rm[3], +rm[4]);
+    var hits = log.filter(function(e){ return e.from <= to && (e.to === null || e.to >= from); });
+    if(!hits.length) return null;
+    return hits[Math.floor(Math.random() * hits.length)].text;
+  }
   function playStory(story){
     zlog('playStory: ' + story.id + ' playing=' + ZK.playing + ' quiet=' + quiet);
     if(ZK.playing || quiet) return false;
@@ -2460,14 +2532,36 @@ window.MarionetteModel = (() => {
     var wxDir = /^天気の演出：/m.test(story.text);
     var savedWx = mode;
     if(wxDir) window.__zkWxDirected = true;
-    var token = { cancelled: false, wxDirected: wxDir }; ZK.token = token;
+    var bandDir = /^時間の演出：/m.test(story.text);
+    var token = { cancelled: false, wxDirected: wxDir, bandDirected: bandDir }; ZK.token = token;
+    window.__zkNewsForStory = newsForStory(story);
     runStory(story, token).then(function(){
       if(wxDir){ window.__zkWxDirected = false; try { setWx(savedWx); stars(curPeriod === 'night'); } catch(e) {} }
+      window.__zkNewsForStory = null;
       if(story.id.indexOf('kitchen-') === 0) markKitchenSeen(story.id);
       ZK.playing = false; ZK.lastEnd = Date.now(); ZK.lastAct = Date.now();
       ZK.nextGap = 18000 + Math.random() * 12000;
       document.body.classList.remove('zk-ballet');
       if(!quiet) goPlace(basePlace(new Date().getHours()));
+      // 空窓の置き時計の流れ：橋渡し → ずれた時間帯の話 → 帰り道
+      if(ZK.shiftPhase === 'bridge'){
+        ZK.shiftPhase = 'story';
+        var pool = (window.ZK_STORIES || []).filter(function(x){ return x.id !== 'skywindow-clock' && (eligible(x, '入ってきた時') || eligible(x, 'しばらく何もない時')); });
+        var longs = pool.filter(function(x){ return (x.text.match(/^\d+\.\s/gm) || []).length >= 120; });
+        var pick = null;
+        if(longs.length && Math.random() < 0.6) pick = longs[Math.floor(Math.random() * longs.length)];
+        else if(pool.length) pick = pool[Math.floor(Math.random() * pool.length)];
+        if(pick && playStory(pick)) return;
+        ZK.shiftPhase = 'return';
+        if(playStory(clockReturnStory())) return;
+        ZK.shiftPhase = null; ZK.shiftBand = null;
+      } else if(ZK.shiftPhase === 'story'){
+        ZK.shiftPhase = 'return';
+        if(playStory(clockReturnStory())) return;
+        ZK.shiftPhase = null; ZK.shiftBand = null; window.__zkShiftHour = null; applyHour(effHour());
+      } else if(ZK.shiftPhase === 'return'){
+        ZK.shiftPhase = null; ZK.shiftBand = null;
+      }
     });
     return true;
   }
@@ -2590,6 +2684,19 @@ window.MarionetteModel = (() => {
     }
     if(Date.now() - ZK.lastAct < ZK.nextGap) return;
     if(Date.now() - ZK.lastEnd < ZK.nextGap) return;
+    // 空窓の置き時計：滞在が続いた来客に、来訪ごとに1回だけ、別の時間帯への寄り道が起きる
+    if(!ZK.clockUsed && !ZK.shiftBand && ZK.arrivalPlayed && ZK.lastEnd > 0 && Date.now() - ZK.startedAt > 90000 && !/[?&]story=/.test(location.search)){
+      var hrC = nowM.getHours();
+      var clockBlocked = (hrC === 10) || (hrC === 8 && nowM.getMinutes() >= 5 && nowM.getMinutes() <= 7) || (nowM.getDay() === 1 && hrC === 21);
+      if(!clockBlocked){
+        var cBand = pickShiftTarget();
+        ZK.clockUsed = true;
+        try { sessionStorage.setItem('zkClockUsed', '1'); } catch(e) {}
+        ZK.shiftBand = cBand; ZK.shiftPhase = 'bridge';
+        if(playStory(clockBridgeStory(cBand))) return;
+        ZK.shiftPhase = null; ZK.shiftBand = null;
+      }
+    }
     var list = (window.ZK_STORIES || []).filter(function(x){ return eligible(x, 'しばらく何もない時'); });
     if(list.length) playStory(list[Math.floor(Math.random() * list.length)]);
   }, 5000);
@@ -2615,6 +2722,17 @@ window.MarionetteModel = (() => {
       for(var ni = 0; ni < KITCHEN_BANDS.length; ni++){ if(KITCHEN_BANDS[ni][0] >= hr){ nextName = KITCHEN_BANDS[ni][2]; break; } }
       runInterlude(missed, nextName);
     }, 4500);
+  })();
+
+  // 時計の仕掛けの確認用URL（?clock=1）：作者用に、条件を待たず置き時計の寄り道を呼び出す裏口
+  (function(){
+    if(!/[?&]clock=1/.test(location.search)) return;
+    setTimeout(function(){
+      if(ZK.playing || quiet || ZK.shiftBand) return;
+      var band = pickShiftTarget();
+      ZK.clockUsed = true; ZK.shiftBand = band; ZK.shiftPhase = 'bridge';
+      if(!playStory(clockBridgeStory(band))){ ZK.shiftPhase = null; ZK.shiftBand = null; }
+    }, 5000);
   })();
 
   setTimeout(function(){
