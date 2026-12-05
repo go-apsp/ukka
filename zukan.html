@@ -2072,7 +2072,7 @@ window.MarionetteModel = (() => {
   }
   window.addEventListener('error', function(e){ zlog('ERROR: ' + e.message); });
   zlog('player init. stories=' + (window.ZK_STORIES ? window.ZK_STORIES.length : 'NONE') + ' lives=' + (window.ZK_LIVES ? 'ok' : 'NONE'));
-  var ZK = { playing: false, lastEnd: 0, lastAct: Date.now(), token: null, tapPlayed: false, nextGap: 18000 + Math.random() * 12000, startedAt: Date.now(), flowPlayed: {}, clockUsed: false, shiftBand: null, shiftPhase: null };
+  var ZK = { playing: false, lastEnd: 0, lastAct: Date.now(), token: null, tapPlayed: false, nextGap: 18000 + Math.random() * 12000, startedAt: Date.now(), flowPlayed: {}, clockUsed: false, shiftBand: null, shiftPhase: null, recentIds: [] };
   try { ZK.clockUsed = sessionStorage.getItem('zkClockUsed') === '1'; } catch(e) {}
   // 半日の流れ（ベースレイヤー）：その時間帯に彼女が過ごしている場所。イベントが終わるとここへ戻る
   function basePlace(hr){
@@ -2521,10 +2521,21 @@ window.MarionetteModel = (() => {
     if(!hits.length) return null;
     return hits[Math.floor(Math.random() * hits.length)].text;
   }
+  // 次の話の選び方（2026-12-05 祐治の指定）：ランダムに選ぶが、直近に流れた話（最大3本）は避ける
+  function pickDifferent(list){
+    if(!list || !list.length) return null;
+    var fresh = list.filter(function(x){ return ZK.recentIds.indexOf(x.id) < 0; });
+    if(fresh.length) return fresh[Math.floor(Math.random() * fresh.length)];
+    var lastId = ZK.recentIds[ZK.recentIds.length - 1];
+    var notLast = list.filter(function(x){ return x.id !== lastId; });
+    var srcList = notLast.length ? notLast : list;
+    return srcList[Math.floor(Math.random() * srcList.length)];
+  }
   function playStory(story){
     zlog('playStory: ' + story.id + ' playing=' + ZK.playing + ' quiet=' + quiet);
     if(ZK.playing || quiet) return false;
     ZK.playing = true;
+    ZK.recentIds.push(story.id); if(ZK.recentIds.length > 3) ZK.recentIds.shift();
     document.body.classList.toggle('zk-ballet', story.id.indexOf('ballet-') === 0);
     if((parseStory(story.text).header['天候'] || '').indexOf('花火') >= 0){
       setTimeout(function(){ try { fireworks(); } catch(e) {} }, 700);
@@ -2548,9 +2559,12 @@ window.MarionetteModel = (() => {
         ZK.shiftPhase = 'story';
         var pool = (window.ZK_STORIES || []).filter(function(x){ return x.id !== 'skywindow-clock' && (eligible(x, '入ってきた時') || eligible(x, 'しばらく何もない時')); });
         var longs = pool.filter(function(x){ return (x.text.match(/^\d+\.\s/gm) || []).length >= 120; });
+        var poolF = pool.filter(function(x){ return ZK.recentIds.indexOf(x.id) < 0; });
+        var longsF = longs.filter(function(x){ return ZK.recentIds.indexOf(x.id) < 0; });
+        var usePool = poolF.length ? poolF : pool, useLongs = longsF.length ? longsF : longs;
         var pick = null;
-        if(longs.length && Math.random() < 0.6) pick = longs[Math.floor(Math.random() * longs.length)];
-        else if(pool.length) pick = pool[Math.floor(Math.random() * pool.length)];
+        if(useLongs.length && Math.random() < 0.6) pick = useLongs[Math.floor(Math.random() * useLongs.length)];
+        else if(usePool.length) pick = usePool[Math.floor(Math.random() * usePool.length)];
         if(pick && playStory(pick)) return;
         ZK.shiftPhase = 'return';
         if(playStory(clockReturnStory())) return;
@@ -2569,7 +2583,7 @@ window.MarionetteModel = (() => {
     if(ZK.playing || quiet) return ZK.playing;
     if(ZK.tapPlayed) return false;
     var list = (window.ZK_STORIES || []).filter(function(x){ return eligible(x, '彼女をタップした時'); });
-    if(list.length){ ZK.tapPlayed = true; return playStory(list[Math.floor(Math.random() * list.length)]); }
+    if(list.length){ ZK.tapPlayed = true; return playStory(pickDifferent(list)); }
     return false;
   };
   setInterval(function(){
@@ -2595,7 +2609,7 @@ window.MarionetteModel = (() => {
           var ph = parseStory(x.text).header;
           return ph['タイトル'] && ph['タイトル'].indexOf('8時5分') >= 0;
         });
-        if(poolA.length){ ZK.am805Played = keyA; playStory(poolA[Math.floor(Math.random() * poolA.length)]); return; }
+        if(poolA.length){ ZK.am805Played = keyA; playStory(pickDifferent(poolA)); return; }
       }
     }
     // 第四の壁の幕間（『月明かりの台所』）：途中の時間帯から来た人に1日1回だけ、ここまでの章を一気に流すか聞く
@@ -2698,7 +2712,7 @@ window.MarionetteModel = (() => {
       }
     }
     var list = (window.ZK_STORIES || []).filter(function(x){ return eligible(x, 'しばらく何もない時'); });
-    if(list.length) playStory(list[Math.floor(Math.random() * list.length)]);
+    if(list.length) playStory(pickDifferent(list));
   }, 5000);
   (function(){
     var m = /[?&]story=([^&]+)/.exec(location.search);
@@ -2745,7 +2759,7 @@ window.MarionetteModel = (() => {
       if(!ZK.flowPlayed[keyFA]) return;
     }
     var list = (window.ZK_STORIES || []).filter(function(x){ return eligible(x, '入ってきた時'); });
-    if(list.length){ ZK.arrivalPlayed = true; playStory(list[Math.floor(Math.random() * list.length)]); }
+    if(list.length){ ZK.arrivalPlayed = true; playStory(pickDifferent(list)); }
   }, 9000);
 
   var toast = document.getElementById('zkToast'), tTimer = null;
