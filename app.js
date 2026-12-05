@@ -124,6 +124,7 @@ function loop(){
   $("tm").textContent=fmt(n);$("dur").textContent=fmt(d);
   if(!dragging&&d>0)$("bar").value=Math.round(n/d*1000);
   paint();
+  try{splTick(n)}catch(e){}
   requestAnimationFrame(loop);
 }
 
@@ -279,6 +280,63 @@ function renderChapters(){
   });
 }
 renderChapters();
+
+/* ---------- Spotify リンク重ね表示 ---------- */
+var SPL_DELAY_MS=1500,SPL_LIFE_MS=15000;
+var spl={key:"",acc:0,last:0,done:false,el:null,life:0};
+function splBaseName(title){
+  return String(title||"").replace(/\s*[〜～~]\s*[^〜～~]*ver\.?\s*[〜～~]?\s*$/i,"").replace(/^\s+|\s+$/g,"");
+}
+function splUrl(name){
+  var tbl=null;
+  if(curVid===FC_ID&&typeof SPOTIFY_LINKS_FC!=="undefined")tbl=SPOTIFY_LINKS_FC;
+  else if(curVid===NC7_ID&&typeof SPOTIFY_LINKS_NC7!=="undefined")tbl=SPOTIFY_LINKS_NC7;
+  return (tbl&&Object.prototype.hasOwnProperty.call(tbl,name))?tbl[name]:"";
+}
+function splFind(n){
+  var data=CHAPMAP[curVid];if(!data)return -1;
+  for(var i=data.list.length-1;i>=0;i--){if(data.list[i].t<=n)return i}
+  return -1;
+}
+function splHide(fast){
+  clearTimeout(spl.life);
+  var el=spl.el;if(!el)return;
+  spl.el=null;
+  var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(fast||reduced){el.remove();return}
+  el.classList.remove("on");
+  setTimeout(function(){el.remove()},300);
+}
+function splShow(name,url){
+  var wrap=$("splSlot");if(!wrap)return;
+  splHide(true);
+  var el=document.createElement("div");el.className="spl-card";
+  var a=document.createElement("a");a.className="spl-link";a.href=url;a.target="_blank";a.rel="noopener";
+  var dot=document.createElement("span");dot.className="spl-dot";dot.setAttribute("aria-hidden","true");
+  var tx=document.createElement("span");tx.textContent="♪ Spotifyで聴く『"+name+"』";
+  a.appendChild(dot);a.appendChild(tx);
+  var x=document.createElement("button");x.type="button";x.className="spl-x";x.setAttribute("aria-label","閉じる");x.textContent="×";
+  x.addEventListener("click",function(){splHide(true)});
+  el.appendChild(a);el.appendChild(x);wrap.appendChild(el);
+  void el.offsetWidth;
+  el.classList.add("on");
+  spl.el=el;
+  spl.life=setTimeout(function(){splHide(false)},SPL_LIFE_MS);
+}
+function splTick(n){
+  var ts=performance.now(),dt=Math.min(ts-spl.last,100);spl.last=ts;
+  var i=splFind(n),key=curVid+":"+i;
+  if(key!==spl.key){spl.key=key;spl.acc=0;spl.done=false;splHide(true)}
+  if(i<0||spl.done||!playing)return;
+  var ch=CHAPMAP[curVid].list[i];
+  if(!/(^|\s)song(\s|$)/.test(ch.k))return;
+  var name=splBaseName(ch.title),url=splUrl(name);
+  if(!url)return;
+  /* 曲が始まって約1分30秒までは出さない（祐治の指定 2026-12-05） */
+  if(n<ch.t+90){spl.acc=0;return}
+  spl.acc+=dt; /* 再生中の時間だけ数える（一時停止中は進まない） */
+  if(spl.acc>=SPL_DELAY_MS){spl.done=true;splShow(name,url)}
+}
 $("ovtoggle").addEventListener("click",function(){
   var ovl=$("ovl"),inside=ovl.classList.contains("inside");
   ovl.classList.toggle("inside",!inside);ovl.classList.toggle("outside",inside);

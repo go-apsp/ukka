@@ -849,6 +849,8 @@
     <button class="toggle" id="fsbtn">⛶ 全画面</button>
   </div>
 
+  <div id="splSlot"></div>
+
   <div class="chap-wrap" id="chapWrap">
     <h3 class="chap-head" id="chapHead">♪ Final Chapter チャプター</h3>
     <p class="chap-note">カードをタップすると、その場面から再生します（時刻は目安です）。</p>
@@ -879,6 +881,14 @@
 #corner .controls .play{min-height:40px;font-size:15px}
 #corner .controls .skb{min-width:54px;min-height:40px;font-size:13px;padding:6px 8px}
 #corner .seekrow{margin-top:6px}
+#splSlot{position:relative;height:0}
+.spl-card{position:absolute;top:8px;right:0;z-index:12;max-width:min(88%,320px);display:flex;align-items:flex-start;background:rgba(255,255,255,.84);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.14);opacity:0;transform:translateY(6px);transition:opacity .25s ease,transform .25s ease}
+.spl-card.on{opacity:1;transform:translateY(0)}
+.spl-link{flex:1;min-width:0;display:flex;align-items:flex-start;gap:6px;padding:8px 4px 8px 11px;color:#3b3b3b;font-size:12px;line-height:1.45;font-weight:700;text-decoration:none}
+.spl-link:hover{text-decoration:underline}
+.spl-dot{flex:none;width:8px;height:8px;margin-top:.5em;border-radius:50%;background:#1db954}
+.spl-x{flex:none;width:30px;height:30px;margin:2px 2px 0 0;border:0;border-radius:50%;background:transparent;color:#777;font-size:16px;line-height:1;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.spl-card{transition:none;transform:none}}
   </style>
 
   <div id="cards"></div>
@@ -903,7 +913,8 @@
 
 
   <script src="config.js"></script>
-  <script src="app.js?v=7"></script>
+  <script src="kirakira-spotify-table.js"></script>
+  <script src="app.js?v=8"></script>
   <script>
     const stage = document.getElementById("stage");
     const archDoor = document.getElementById("archDoor");
