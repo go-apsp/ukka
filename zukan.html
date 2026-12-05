@@ -86,6 +86,12 @@
   .zk-gaze.view.show{transform:translateX(-50%) scale(1)}
   .zk-gaze.view img{border-radius:8px;-webkit-mask-image:radial-gradient(ellipse 74% 74% at 50% 50%,#000 60%,transparent 98%);mask-image:radial-gradient(ellipse 74% 74% at 50% 50%,#000 60%,transparent 98%)}
   .zk-gaze.view .zk-gaze-cap{color:#fff;font-size:13px;text-shadow:0 1px 6px rgba(0,0,0,.7),0 0 3px rgba(0,0,0,.85)}
+  .zk-gaze.screen{width:min(100vw,1200px);top:50%;background:transparent;border:none;box-shadow:none;padding:0;border-radius:0;transform:translate(-50%,-50%) scale(.94)}
+  .zk-gaze.screen.show{transform:translate(-50%,-50%) scale(1)}
+  .zk-gaze.screen::after{display:none}
+  .zk-gaze.screen img{border-radius:0;-webkit-mask-image:radial-gradient(ellipse 71% 71% at 50% 50%,#000 52%,transparent 96%);mask-image:radial-gradient(ellipse 71% 71% at 50% 50%,#000 52%,transparent 96%)}
+  .zk-gaze.screen .zk-gaze-cap{color:#fff;font-size:14px;text-shadow:0 1px 8px rgba(0,0,0,.8),0 0 4px rgba(0,0,0,.9)}
+  .zk-gaze.screen .zk-gaze-close{color:rgba(255,255,255,.8);text-shadow:0 1px 4px rgba(0,0,0,.8)}
   .zk-gaze .zk-gaze-close{font-size:10px;color:#9a8a76;text-align:center;margin-top:2px}
   .zk-choices{position:fixed;z-index:9;right:4vw;top:calc(15vh + 74px);display:none;gap:8px}
   .zk-choices.show{display:flex}
@@ -1495,7 +1501,7 @@ window.MarionetteModel = (() => {
 </script>
 
 <script src="lives.js?v=1"></script>
-<script src="stories.js?v=14"></script>
+<script src="stories.js?v=15"></script>
 <script src="news.js?v=1"></script>
 <script>
 (function(){
@@ -2233,7 +2239,16 @@ window.MarionetteModel = (() => {
     '糸で結んだ地図': { img: 'img/gaze-thread-map.jpg', cap: '糸で結んだ地図' },
     '名もない星座': { img: 'img/gaze-nameless-stars.jpg', cap: '名もない星座の星図' },
     '床の星図（映写）': { img: 'img/gaze-floor-stars.jpg', cap: '床に映った星図' },
-    '完成した星図': { img: 'img/gaze-star-map-complete.jpg', cap: '完成した星図' }
+    '完成した星図': { img: 'img/gaze-star-map-complete.jpg', cap: '完成した星図' },
+    '夢のスケッチと12月21日のメモ': { img: 'img/gaze-dream-sketch.jpg', cap: '夢のスケッチと12月21日のメモ' },
+    '椅子の横の真鍮の望遠鏡': { img: 'img/gaze-brass-telescope.jpg', cap: '椅子の横の真鍮の望遠鏡' },
+    '望遠鏡の向こう・品川ステラボール前の夕暮れ': { img: 'img/gaze-scope-stella.jpg', cap: '望遠鏡の向こう ― 品川、星のホールの入口', view: 2 },
+    '望遠鏡の向こう・夕暮れの橋と水の音': { img: 'img/gaze-scope-bridge.jpg', cap: '望遠鏡の向こう ― 夕暮れの橋と水の音', view: 2 },
+    '望遠鏡の向こう・冬の街の灯りとライブハウス': { img: 'img/gaze-scope-citylights.jpg', cap: '望遠鏡の向こう ― 冬の街の灯り', view: 2 },
+    '望遠鏡の向こう・雪の街角と赤いトランクの人': { img: 'img/gaze-scope-snowcorner.jpg', cap: '望遠鏡の向こう ― 雪の街角と赤いトランクの人', view: 2 },
+    '真鍮のレンズの刻印': { img: 'img/gaze-lens-engraving.jpg', cap: '真鍮のレンズの刻印' },
+    '雪上がりの星空と遠くの電車の光': { img: 'img/gaze-starnight-train.jpg', cap: '雪上がりの星空と遠くの電車の光', view: 1 },
+    'レンズキャップ内側の春の座標': { img: 'img/gaze-lens-cap.jpg', cap: 'レンズキャップの内側の春の座標' }
   };
   var gazeTimer = null;
   function showGaze(name){
@@ -2241,7 +2256,8 @@ window.MarionetteModel = (() => {
     var box = document.getElementById('zkGaze');
     document.getElementById('zkGazeImg').src = g.img;
     document.getElementById('zkGazeCap').textContent = g.cap;
-    box.classList.toggle('view', !!g.view);
+    box.classList.toggle('view', g.view === 1);
+    box.classList.toggle('screen', g.view === 2);
     box.classList.add('show');
     clearTimeout(gazeTimer);
     gazeTimer = setTimeout(function(){ box.classList.remove('show'); }, 7000);
