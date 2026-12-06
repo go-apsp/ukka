@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>音と残響のSVG空間ベース — AcousticStage</title>
+  <style>
+    :root {
+      --outer-bg: #0b0f17;
+      --panel-bg: rgba(15, 20, 30, 0.88);
+      --panel-border: rgba(226, 232, 240, 0.14);
+      --text-main: #f1f5f9;
+      --text-sub: #94a3b8;
+      --btn-bg: rgba(255, 255, 255, 0.07);
+      --btn-hover: rgba(255, 255, 255, 0.14);
+      --accent: #38bdf8;
+      --accent-warm: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--outer-bg);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+    }
+
+    /* ステージコンテナ */
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #161e2e 0%, #0b0f17 75%);
+    }
+
+    /* 透過モード時のチェッカーボード背景 */
+    #stage-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 100vw;
+      max-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #stage-frame.overlay-preview {
+      background-color: #161b26;
+      background-image:
+        linear-gradient(45deg, #222938 25%, transparent 25%),
+        linear-gradient(-45deg, #222938 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #222938 75%),
+        linear-gradient(-45deg, transparent 75%, #222938 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    }
+
+    #acoustic-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* 左上フローティングピル */
+    #top-pill {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 20, 30, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12px;
+      color: var(--text-main);
+      pointer-events: none;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      transition: background 0.4s, box-shadow 0.4s;
+    }
+
+    #tap-hint {
+      color: var(--text-sub);
+      font-size: 11px;
+      margin-left: 4px;
+      padding-left: 8px;
+      border-left: 1px solid rgba(255, 255, 255, 0.16);
+      transition: opacity 0.8s ease;
+    }
+
+    #tap-hint.faded {
+      opacity: 0;
+      width: 0;
+      margin: 0;
+      padding: 0;
+      border: none;
+      overflow: hidden;
+    }
+
+    /* 物語デモ用・詩的キャプション */
+    #story-caption {
+      position: fixed;
+      left: 50%;
+      bottom: 72px;
+      transform: translateX(-50%);
+      z-index: 22;
+      max-width: min(90vw, 560px);
+      text-align: center;
+      padding: 10px 20px;
+      border-radius: 14px;
+      background: rgba(11, 15, 23, 0.74);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 14px;
+      line-height: 1.6;
+      letter-spacing: 0.04em;
+      color: #f8fafc;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+    }
+
+    #story-caption.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 下部折りたたみドロワー */
+    #drawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: var(--panel-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--panel-border);
+      border-radius: 18px 18px 0 0;
+      box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.45);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 76vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #drawer.collapsed {
+      transform: translateY(calc(100% - 48px));
+    }
+
+    #drawer-handle {
+      height: 48px;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .handle-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .handle-bar {
+      width: 34px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.45);
+    }
+
+    #drawer-toggle-text {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    #drawer-body {
+      overflow-y: auto;
+      padding: 12px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .ctrl-card {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .ctrl-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sub);
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--btn-bg);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .btn:hover { background: var(--btn-hover); }
+    .btn:active { transform: scale(0.96); }
+
+    .btn.active {
+      background: rgba(56, 189, 248, 0.26);
+      border-color: rgba(56, 189, 248, 0.72);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn.demo-btn {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(192, 132, 252, 0.28));
+      border-color: rgba(250, 204, 21, 0.45);
+    }
+    .btn.demo-btn.active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.55), rgba(192, 132, 252, 0.55));
+      border-color: #facc15;
+    }
+
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px 16px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .slider-head span:last-child {
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 5px;
+      cursor: pointer;
+    }
+
+    /* デバッグテレメトリ */
+    #debug-hud {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 20;
+      background: rgba(11, 15, 23, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 11px;
+      line-height: 1.55;
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+      display: none;
+    }
+
+    #debug-hud.show { display: block; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="stage-frame">
+      <!-- 左上ステータス表示 -->
+      <div id="top-pill">
+        <span class="pill-dot" id="pill-dot"></span>
+        <span id="mode-label">無響室（吸音 99.9%）</span>
+        <span id="tap-hint">タップで音を鳴らす</span>
+      </div>
+
+      <!-- デバッグテレメトリ -->
+      <div id="debug-hud"></div>
+
+      <!-- 物語デモキャプション -->
+      <div id="story-caption"></div>
+
+      <!-- ================================================================
+           メインインラインSVG（厳密なZオーダー管理）
+           ================================================================ -->
+      <svg id="acoustic-svg" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- 空間グラデーション（JSで色を滑らかに補間） -->
+          <linearGradient id="bg-sky-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop id="bg-stop-top" offset="0%" stop-color="#0f172a" />
+            <stop id="bg-stop-mid" offset="55%" stop-color="#1e293b" />
+            <stop id="bg-stop-bot" offset="100%" stop-color="#0f172a" />
+          </linearGradient>
+
+          <!-- 図書室ランプの光 -->
+          <radialGradient id="lamp-glow" cx="50%" cy="22%" r="55%">
+            <stop offset="0%" stop-color="#fde68a" stop-opacity="0.48" />
+            <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.16" />
+            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+          </radialGradient>
+
+          <!-- ライブ空間スポットライト -->
+          <linearGradient id="spot-beam" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.28" />
+            <stop offset="65%" stop-color="#93c5fd" stop-opacity="0.08" />
+            <stop offset="100%" stop-color="#93c5fd" stop-opacity="0" />
+          </linearGradient>
+
+          <!-- 窓の外のクリッピング（図書室用） -->
+          <clipPath id="lib-window-clip">
+            <path d="M688,150 A82,82 0 0,1 852,150 L852,395 L688,395 Z" />
+          </clipPath>
+
+          <!-- 部屋の内部クリッピング（音波・反射音用） -->
+          <clipPath id="room-clip">
+            <rect x="0" y="0" width="960" height="540" />
+          </clipPath>
+
+          <!-- 柔らかな発光フィルタ -->
+          <filter id="glow-soft" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+
+          <filter id="glow-strong" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="6.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- 1. 背景レイヤー -->
+        <g id="layer-backdrop">
+          <rect id="bg-rect" x="0" y="0" width="960" height="540" fill="url(#bg-sky-grad)" />
+          <image id="custom-bg-slot" href="" width="960" height="540" preserveAspectRatio="xMidYMid slice" opacity="0" />
+        </g>
+
+        <!-- 2. 建築・空間レイヤー -->
+        <g id="layer-architecture">
+          <!-- (A) 無響室アーキテクチャ -->
+          <g id="arch-anechoic" opacity="1">
+            <!-- 奥の計測グリッドと目盛り -->
+            <g stroke="#334155" stroke-width="0.8" opacity="0.45">
+              <line x1="120" y1="80" x2="840" y2="80" stroke-dasharray="4 6" />
+              <line x1="120" y1="270" x2="840" y2="270" stroke-dasharray="6 6" />
+              <line x1="480" y1="80" x2="480" y2="460" stroke-dasharray="6 6" />
+            </g>
+            <!-- 吊りワイヤーメッシュ床 -->
+            <g id="anechoic-mesh" stroke="#64748b" stroke-width="1" opacity="0.32">
+              <line x1="70" y1="435" x2="890" y2="435" />
+              <line x1="90" y1="448" x2="870" y2="448" />
+              <line x1="115" y1="462" x2="845" y2="462" />
+              <path d="M160,435 L110,485 M260,435 L225,485 M370,435 L350,485 M480,435 L480,485 M590,435 L610,485 M700,435 L735,485 M800,435 L850,485" />
+            </g>
+            <!-- 吸音くさび（JSで生成し、absorption値に応じて伸縮） -->
+            <g id="wedges-top"></g>
+            <g id="wedges-bottom"></g>
+            <g id="wedges-left"></g>
+            <g id="wedges-right"></g>
+            <!-- くさび先端の吸収シマーレイヤー -->
+            <g id="wedge-shimmers"></g>
+          </g>
+
+          <!-- (B) 図書室アーキテクチャ -->
+          <g id="arch-library" opacity="0">
+            <!-- 木目調の壁面パネル -->
+            <rect x="0" y="0" width="960" height="445" fill="#2c1d14" opacity="0.72" />
+            <rect x="0" y="445" width="960" height="95" fill="#23160f" />
+            <line x1="0" y1="445" x2="960" y2="445" stroke="#5c3d28" stroke-width="2" />
+
+            <!-- 左〜奥の本棚（JSで多彩な背表紙を生成） -->
+            <g id="lib-bookshelves">
+              <rect x="28" y="42" width="240" height="403" rx="4" fill="#1c110b" stroke="#4a3120" stroke-width="3" />
+              <rect x="292" y="68" width="210" height="377" rx="4" fill="#1a100a" stroke="#422b1c" stroke-width="2.5" />
+              <g id="lib-books-container"></g>
+            </g>
+
+            <!-- 右側のアーチ窓（外の空と天気が見える） -->
+            <g id="lib-window-frame">
+              <path d="M688,150 A82,82 0 0,1 852,150 L852,395 L688,395 Z" fill="#162138" />
+              <!-- 窓枠の格子 -->
+              <path d="M688,150 A82,82 0 0,1 852,150 L852,395 L688,395 Z" fill="none" stroke="#5a3b27" stroke-width="8" />
+              <line x1="770" y1="68" x2="770" y2="395" stroke="#5a3b27" stroke-width="4" />
+              <line x1="688" y1="190" x2="852" y2="190" stroke="#5a3b27" stroke-width="4" />
+              <line x1="688" y1="292" x2="852" y2="292" stroke="#5a3b27" stroke-width="4" />
+              <!-- 窓台 -->
+              <rect x="676" y="395" width="188" height="12" rx="3" fill="#4f3320" />
+            </g>
+
+            <!-- 吊り下げペンダントランプと暖かい光の広がり -->
+            <g id="lib-lamp">
+              <circle cx="480" cy="145" r="290" fill="url(#lamp-glow)" />
+              <line x1="480" y1="0" x2="480" y2="96" stroke="#1f140d" stroke-width="2.5" />
+              <path d="M454,116 Q480,88 506,116 Z" fill="#b45309" stroke="#78350f" stroke-width="2" />
+              <ellipse cx="480" cy="118" rx="14" ry="5" fill="#fef3c7" filter="url(#glow-soft)" />
+            </g>
+          </g>
+
+          <!-- (C) ライブ空間アーキテクチャ -->
+          <g id="arch-hall" opacity="0">
+            <!-- 天井の音響反射板（カーブバッフル） -->
+            <g fill="none" stroke="#475569" stroke-width="3" opacity="0.55">
+              <path d="M120,42 Q480,10 840,42" />
+              <path d="M160,72 Q480,44 800,72" />
+              <path d="M210,102 Q480,78 750,102" />
+            </g>
+            <!-- スポットライトビーム（JSでゆったりスイング） -->
+            <g id="hall-spotlights" opacity="0.85">
+              <polygon id="spot-l" points="220,0 250,0 440,540 120,540" fill="url(#spot-beam)" />
+              <polygon id="spot-c" points="465,0 495,0 640,540 320,540" fill="url(#spot-beam)" />
+              <polygon id="spot-r" points="710,0 740,0 840,540 520,540" fill="url(#spot-beam)" />
+            </g>
+            <!-- ステージ床のホライズン -->
+            <line x1="0" y1="435" x2="960" y2="435" stroke="#64748b" stroke-width="1.5" opacity="0.45" />
+            <ellipse cx="480" cy="435" rx="340" ry="22" fill="#38bdf8" opacity="0.08" filter="url(#glow-strong)" />
+          </g>
+
+          <!-- (D) 星空の余韻アーキテクチャ -->
+          <g id="arch-starry" opacity="0">
+            <!-- 柔らかな三日月 -->
+            <g transform="translate(790, 96)">
+              <circle cx="0" cy="0" r="28" fill="#fef9c3" opacity="0.16" filter="url(#glow-strong)" />
+              <path d="M8,-20 A22,22 0 1,0 22,12 A17,17 0 1,1 8,-20 Z" fill="#fef08a" filter="url(#glow-soft)" />
+            </g>
+            <!-- 遠くの静かな街並みシルエット -->
+            <path d="M0,540 L0,470 L45,470 L45,452 L88,452 L88,468 L130,468 L152,442 L176,468 L235,468 L235,455 L290,455 L290,472 L360,472 L385,448 L412,472 L520,472 L545,456 L588,456 L588,470 L660,470 L690,440 L724,470 L790,470 L790,450 L855,450 L855,468 L960,468 L960,540 Z" fill="#090d16" opacity="0.88" />
+          </g>
+        </g>
+
+        <!-- 3. 天気レイヤー（雨・星空・流れ星） -->
+        <g id="layer-weather" pointer-events="none">
+          <g id="weather-stars"></g>
+          <g id="weather-rain"></g>
+          <line id="shooting-star" x1="-100" y1="-100" x2="-100" y2="-100" stroke="#fef9c3" stroke-width="2" stroke-linecap="round" opacity="0" filter="url(#glow-soft)" />
+        </g>
+
+        <!-- 4. 音波・反射音レイヤー（キャラクター背面） -->
+        <g id="layer-waves-back" clip-path="url(#room-clip)" pointer-events="none"></g>
+
+        <!-- 5. キャラクター合成用アンカー（将来マリオネットや女子高生＆少年をここへ配置） -->
+        <g id="layer-character-mount">
+          <!-- デバッグ時のみ表示される配置ガイド -->
+          <g id="char-mount-guide" style="display:none" pointer-events="none">
+            <rect x="360" y="150" width="240" height="285" rx="10" fill="rgba(56,189,248,0.06)" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="6 5" />
+            <text x="480" y="172" text-anchor="middle" fill="#7dd3fc" font-size="11" letter-spacing="1">CHARACTER MOUNT ZONE</text>
+            <!-- 控えめな人物シルエット目安 -->
+            <circle cx="480" cy="215" r="20" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 3" opacity="0.6" />
+            <path d="M446,290 Q480,242 514,290 L506,435 L454,435 Z" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 3" opacity="0.6" />
+          </g>
+        </g>
+
+        <!-- 6. リスナー／観客レイヤー（音を受け止めて残響を返す反射ノード） -->
+        <g id="layer-listeners" pointer-events="none"></g>
+
+        <!-- 7. 前景パーティクル＆光の残響レイヤー -->
+        <g id="layer-particles-front" pointer-events="none"></g>
+      </svg>
+    </div>
+
+    <!-- 下部折りたたみコントロールパネル -->
+    <div id="drawer" class="collapsed">
+      <div id="drawer-handle">
+        <div class="handle-left">
+          <div class="handle-bar"></div>
+          <span>AcousticStage コントロール</span>
+        </div>
+        <span id="drawer-toggle-text">コントロールを開く ▲</span>
+      </div>
+
+      <div id="drawer-body">
+        <!-- 空間プリセット -->
+        <div class="ctrl-card">
+          <div class="ctrl-label"><span>空間プリセット</span></div>
+          <div class="btn-row" id="mode-buttons">
+            <button class="btn active" data-mode="anechoic">無響室</button>
+            <button class="btn" data-mode="library">図書室</button>
+            <button class="btn" data-mode="hall">ライブ空間</button>
+            <button class="btn" data-mode="starry">星空の余韻</button>
+          </div>
+        </div>
+
+        <!-- アクション -->
+        <div class="ctrl-card">
+          <div class="ctrl-label"><span>アクション ＆ 演出</span></div>
+          <div class="btn-row">
+            <button class="btn demo-btn" id="btn-demo">物語デモ（無響室→残響）</button>
+            <button class="btn" id="btn-auto">自動発音: OFF</button>
+            <button class="btn" id="btn-audio">音: OFF</button>
+            <button class="btn" id="btn-overlay">透過モード: OFF</button>
+            <button class="btn" id="btn-debug">ガイド表示: OFF</button>
+          </div>
+        </div>
+
+        <!-- 音響スライダー -->
+        <div class="ctrl-card">
+          <div class="ctrl-label"><span>音響パラメータ</span></div>
+          <div class="slider-grid">
+            <div class="slider-item">
+              <div class="slider-head">
+                <span>吸音率（くさび伸縮＆反射）</span>
+                <span id="val-absorption">99.9%</span>
+              </div>
+              <input type="range" id="slider-absorption" min="0" max="0.999" step="0.001" value="0.999" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-head">
+                <span>残響の広がり</span>
+                <span id="val-spread">1.00</span>
+              </div>
+              <input type="range" id="slider-spread" min="0.5" max="1.6" step="0.05" value="1.0" />
+            </div>
+          </div>
+        </div>
+
+        <!-- カラーパレット -->
+        <div class="ctrl-card">
+          <div class="ctrl-label"><span>カラーパレット</span></div>
+          <div class="btn-row" id="palette-buttons">
+            <button class="btn" data-palette="penlight7">ペンライトカラー7色</button>
+            <button class="btn" data-palette="warmAmber">図書室の光</button>
+            <button class="btn active" data-palette="iceMono">無響モノクロ</button>
+            <button class="btn" data-palette="acoustic">アコースティック</button>
+          </div>
+        </div>
+
+        <!-- 天気 -->
+        <div class="ctrl-card">
+          <div class="ctrl-label"><span>天気演出</span></div>
+          <div class="btn-row" id="weather-buttons">
+            <button class="btn active" data-weather="clear">晴れ</button>
+            <button class="btn" data-weather="rain">雨</button>
+            <button class="btn" data-weather="starry">星空</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const W = 960;
+    const H = 540;
+
+    /* ================================================================
+       カラーパレット定義（ペンライトカラー7色を含む）
+       ================================================================ */
+    const PALETTES = {
+      penlight7: [
+        '#3b82f6', // 青
+        '#14b8a6', // ターコイズ
+        '#facc15', // 黄色
+        '#ef4444', // 赤
+        '#c084fc', // ラベンダー
+        '#fb923c', // オレンジ
+        '#f8fafc'  // 白
+      ],
+      warmAmber: ['#fde68a', '#fbbf24', '#f59e0b', '#fed7aa', '#fffbeb'],
+      iceMono:   ['#f8fafc', '#e0f2fe', '#bae6fd', '#94a3b8'],
+      acoustic:  ['#86efac', '#fde68a', '#7dd3fc', '#fef3c7', '#6ee7b7']
+    };
+
+    /* ================================================================
+       空間プリセット定義（registerSpace で拡張可能）
+       ================================================================ */
+    const SPACES = {
+      anechoic: {
+        label: '無響室',
+        absorption: 0.999,
+        palette: 'iceMono',
+        weather: 'clear',
+        listeners: false,
+        bgColors: ['#0f172a', '#1e293b', '#0f172a'],
+        arch: 'anechoic'
+      },
+      library: {
+        label: '図書室',
+        absorption: 0.38,
+        palette: 'warmAmber',
+        weather: 'rain',
+        listeners: false,
+        bgColors: ['#1e140e', '#332218', '#1a110c'],
+        arch: 'library'
+      },
+      hall: {
+        label: 'ライブ空間',
+        absorption: 0.14,
+        palette: 'penlight7',
+        weather: 'clear',
+        listeners: true,
+        bgColors: ['#0b1120', '#172554', '#090d16'],
+        arch: 'hall'
+      },
+      starry: {
+        label: '星空の余韻',
+        absorption: 0.08,
+        palette: 'penlight7',
+        weather: 'starry',
+        listeners: true,
+        bgColors: ['#060918', '#131b3a', '#1e1b4b'],
+        arch: 'starry'
+      }
+    };
+
+    /* ================================================================
+       状態管理
+       ================================================================ */
+    const state = {
+      mode: 'anechoic',
+      absorption: 0.999,
+      targetAbsorption: 0.999,
+      spread: 1.0,
+      paletteName: 'iceMono',
+      paletteColors: [...PALETTES.iceMono],
+      colorIndex: 0,
+      weather: 'clear',
+      listenersEnabled: false,
+      overlayMode: false,
+      autoPulse: false,
+      autoTimer: 0,
+      audioEnabled: false,
+      debug: false,
+      storyPlaying: false,
+      storyTime: 0,
+      firstTapped: false,
+      // 背景色補間用
+      bgCurrent: [
+        [15, 23, 42],
+        [30, 41, 59],
+        [15, 23, 42]
+      ],
+      bgTarget: [
+        [15, 23, 42],
+        [30, 41, 59],
+        [15, 23, 42]
+      ],
+      // 建築レイヤー透明度
+      archOpacity: { anechoic: 1, library: 0, hall: 0, starry: 0 }
+    };
+
+    /* ================================================================
+       ユーティリティ
+       ================================================================ */
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    function hexToRgb(hex) {
+      const n = parseInt(hex.replace('#', ''), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    function rgbToHex([r, g, b]) {
+      const toH = v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0');
+      return `#${toH(r)}${toH(g)}${toH(b)}`;
+    }
+
+    function el(tag, attrs = {}) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        node.setAttribute(k, v);
+      }
+      return node;
+    }
+
+    function nextPaletteColor() {
+      const col = state.paletteColors[state.colorIndex % state.paletteColors.length];
+      state.colorIndex++;
+      return col;
+    }
+
+    /* ================================================================
+       DOM参照
+       ================================================================ */
+    const svg = document.getElementById('acoustic-svg');
+    const stageFrame = document.getElementById('stage-frame');
+    const bgStopTop = document.getElementById('bg-stop-top');
+    const bgStopMid = document.getElementById('bg-stop-mid');
+    const bgStopBot = document.getElementById('bg-stop-bot');
+    const layerBackdrop = document.getElementById('layer-backdrop');
+    const layerArch = document.getElementById('layer-architecture');
+    const layerWaves = document.getElementById('layer-waves-back');
+    const layerListeners = document.getElementById('layer-listeners');
+    const layerParticles = document.getElementById('layer-particles-front');
+    const customBgSlot = document.getElementById('custom-bg-slot');
+    const charMountGuide = document.getElementById('char-mount-guide');
+    const debugHud = document.getElementById('debug-hud');
+    const modeLabel = document.getElementById('mode-label');
+    const pillDot = document.getElementById('pill-dot');
+    const tapHint = document.getElementById('tap-hint');
+    const storyCaption = document.getElementById('story-caption');
+
+    const archEls = {
+      anechoic: document.getElementById('arch-anechoic'),
+      library: document.getElementById('arch-library'),
+      hall: document.getElementById('arch-hall'),
+      starry: document.getElementById('arch-starry')
+    };
+
+    /* ================================================================
+       1. 無響室の吸音くさび生成（3D調の2色ポリゴン・動的伸縮）
+       ================================================================ */
+    const wedgesTopG = document.getElementById('wedges-top');
+    const wedgesBotG = document.getElementById('wedges-bottom');
+    const wedgesLeftG = document.getElementById('wedges-left');
+    const wedgesRightG = document.getElementById('wedges-right');
+    const wedgeShimmersG = document.getElementById('wedge-shimmers');
+
+    function buildAnechoicWedges() {
+      // 上壁・下壁（横方向18本）
+      const countH = 18;
+      const stepH = W / countH;
+      for (let i = 0; i < countH; i++) {
+        const x0 = i * stepH;
+        const xm = x0 + stepH * 0.5;
+        const x1 = x0 + stepH;
+        const depth = 64;
+        // 上壁
+        wedgesTopG.appendChild(el('polygon', {
+          points: `${x0},0 ${xm},${depth} ${x0 + stepH * 0.15},0`,
+          fill: '#334155'
+        }));
+        wedgesTopG.appendChild(el('polygon', {
+          points: `${x0},0 ${xm},${depth} ${x1},0`,
+          fill: '#1e293b',
+          stroke: '#475569',
+          'stroke-width': '0.7'
+        }));
+        wedgesTopG.appendChild(el('polygon', {
+          points: `${xm},${depth} ${x1},0 ${x0 + stepH * 0.52},0`,
+          fill: '#0f172a',
+          opacity: '0.65'
+        }));
+
+        // 下壁
+        wedgesBotG.appendChild(el('polygon', {
+          points: `${x0},${H} ${xm},${H - depth} ${x1},${H}`,
+          fill: '#1e293b',
+          stroke: '#475569',
+          'stroke-width': '0.7'
+        }));
+        wedgesBotG.appendChild(el('polygon', {
+          points: `${xm},${H - depth} ${x1},${H} ${x0 + stepH * 0.52},${H}`,
+          fill: '#0f172a',
+          opacity: '0.65'
+        }));
+      }
+
+      // 左壁・右壁（縦方向10本）
+      const countV = 10;
+      const stepV = H / countV;
+      for (let i = 0; i < countV; i++) {
+        const y0 = i * stepV;
+        const ym = y0 + stepV * 0.5;
+        const y1 = y0 + stepV;
+        const depth = 64;
+
+        // 左壁
+        wedgesLeftG.appendChild(el('polygon', {
+          points: `0,${y0} ${depth},${ym} 0,${y1}`,
+          fill: '#1e293b',
+          stroke: '#475569',
+          'stroke-width': '0.7'
+        }));
+        wedgesLeftG.appendChild(el('polygon', {
+          points: `${depth},${ym} 0,${y1} 0,${ym}`,
+          fill: '#0f172a',
+          opacity: '0.65'
+        }));
+
+        // 右壁
+        wedgesRightG.appendChild(el('polygon', {
+          points: `${W},${y0} ${W - depth},${ym} ${W},${y1}`,
+          fill: '#1e293b',
+          stroke: '#475569',
+          'stroke-width': '0.7'
+        }));
+        wedgesRightG.appendChild(el('polygon', {
+          points: `${W - depth},${ym} ${W},${y1} ${W},${ym}`,
+          fill: '#0f172a',
+          opacity: '0.65'
+        }));
+      }
+    }
+
+    function updateWedgeScale(absorption) {
+      // 吸音率に応じてくさびが壁から突き出す・引っ込む
+      const s = clamp(absorption, 0.02, 1.0);
+      wedgesTopG.setAttribute('transform', `scale(1, ${s.toFixed(3)})`);
+      wedgesBotG.setAttribute('transform', `translate(0, ${H}) scale(1, ${s.toFixed(3)}) translate(0, ${-H})`);
+      wedgesLeftG.setAttribute('transform', `scale(${s.toFixed(3)}, 1)`);
+      wedgesRightG.setAttribute('transform', `translate(${W}, 0) scale(${s.toFixed(3)}, 1) translate(${-W}, 0)`);
+    }
+
+    /* ================================================================
+       2. 図書室の本棚生成
+       ================================================================ */
+    function buildLibraryBooks() {
+      const container = document.getElementById('lib-books-container');
+      const bookColors = ['#5c2c24', '#2e4057', '#3f5238', '#6b4c35', '#4a354f', '#7c4d2b', '#2b3a4a'];
+
+      const fillShelf = (sx, sy, sw, rows, rowH) => {
+        for (let r = 0; r < rows; r++) {
+          const yBase = sy + (r + 1) * rowH;
+          container.appendChild(el('rect', { x: sx, y: yBase, width: sw, height: 6, fill: '#4a3120' }));
+          let bx = sx + 6;
+          while (bx < sx + sw - 18) {
+            const bw = 10 + Math.floor(Math.random() * 11);
+            const bh = rowH - 12 - Math.floor(Math.random() * 14);
+            const isGlow = Math.random() < 0.08;
+            const col = isGlow ? '#f59e0b' : bookColors[Math.floor(Math.random() * bookColors.length)];
+            container.appendChild(el('rect', {
+              x: bx,
+              y: yBase - bh,
+              width: bw,
+              height: bh,
+              rx: 1.5,
+              fill: col,
+              opacity: isGlow ? '0.88' : '0.92',
+              filter: isGlow ? 'url(#glow-soft)' : ''
+            }));
+            bx += bw + 2;
+          }
+        }
+      };
+
+      fillShelf(34, 52, 228, 5, 74);
+      fillShelf(298, 76, 198, 5, 70);
+    }
+
+    /* ================================================================
+       3. リスナー（観客シルエット＋反射ノード）生成
+       ================================================================ */
+    const listeners = [];
+
+    function buildListeners() {
+      const positions = [
+        { x: 115, y: 472, scale: 0.92 },
+        { x: 205, y: 482, scale: 1.0 },
+        { x: 295, y: 474, scale: 0.94 },
+        { x: 390, y: 486, scale: 1.04 },
+        { x: 480, y: 478, scale: 0.98 },
+        { x: 572, y: 486, scale: 1.04 },
+        { x: 665, y: 474, scale: 0.94 },
+        { x: 755, y: 482, scale: 1.0 },
+        { x: 845, y: 472, scale: 0.92 }
+      ];
+
+      positions.forEach((p, idx) => {
+        const g = el('g', { transform: `translate(${p.x}, ${p.y}) scale(${p.scale})` });
+        const halo = el('circle', {
+          cx: 0, cy: -16, r: 24,
+          fill: '#38bdf8',
+          opacity: '0',
+          filter: 'url(#glow-strong)'
+        });
+        const body = el('path', {
+          d: 'M-22,42 C-22,12 -14,2 0,2 C14,2 22,12 22,42 Z',
+          fill: '#0f172a',
+          stroke: '#334155',
+          'stroke-width': '1.2'
+        });
+        const head = el('circle', {
+          cx: 0, cy: -14, r: 12,
+          fill: '#0f172a',
+          stroke: '#334155',
+          'stroke-width': '1.2'
+        });
+        // 胸元の小さなペンライト光点
+        const light = el('circle', {
+          cx: 12, cy: 6, r: 3.2,
+          fill: PALETTES.penlight7[idx % PALETTES.penlight7.length],
+          opacity: '0.65',
+          filter: 'url(#glow-soft)'
+        });
+
+        g.appendChild(halo);
+        g.appendChild(body);
+        g.appendChild(head);
+        g.appendChild(light);
+        layerListeners.appendChild(g);
+
+        listeners.push({
+          x: p.x,
+          y: p.y - 14,
+          halo,
+          light,
+          glow: 0,
+          glowColor: PALETTES.penlight7[idx % PALETTES.penlight7.length],
+          cooldown: 0
+        });
+      });
+    }
+
+    /* ================================================================
+       4. 天気レイヤー（星・雨・流れ星）
+       ================================================================ */
+    const weatherStarsG = document.getElementById('weather-stars');
+    const weatherRainG = document.getElementById('weather-rain');
+    const shootingStarEl = document.getElementById('shooting-star');
+    const stars = [];
+    const raindrops = [];
+    let shootingStar = { active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0 };
+
+    function buildWeather() {
+      for (let i = 0; i < 64; i++) {
+        const x = Math.random() * W;
+        const y = Math.random() * (H * 0.72);
+        const r = 0.8 + Math.random() * 1.8;
+        const c = el('circle', { cx: x, cy: y, r, fill: '#fef9c3', opacity: '0' });
+        weatherStarsG.appendChild(c);
+        stars.push({ el: c, phase: Math.random() * Math.PI * 2, speed: 1.2 + Math.random() * 2.2 });
+      }
+
+      for (let i = 0; i < 55; i++) {
+        const x = Math.random() * (W + 160);
+        const y = Math.random() * H;
+        const len = 14 + Math.random() * 18;
+        const line = el('line', {
+          x1: x, y1: y, x2: x - len * 0.28, y2: y + len,
+          stroke: '#bae6fd',
+          'stroke-width': '1.1',
+          'stroke-linecap': 'round',
+          opacity: '0'
+        });
+        weatherRainG.appendChild(line);
+        raindrops.push({ el: line, x, y, len, speed: 320 + Math.random() * 180 });
+      }
+    }
+
+    function updateWeather(dt, t) {
+      const showStars = state.weather === 'starry' && !state.overlayMode;
+      const showRain = state.weather === 'rain' && !state.overlayMode;
+
+      // 図書室モードのときは窓クリップ内に雨・星を収める
+      const useWindowClip = state.mode === 'library' && state.archOpacity.library > 0.5;
+      weatherRainG.setAttribute('clip-path', useWindowClip ? 'url(#lib-window-clip)' : '');
+      weatherStarsG.setAttribute('clip-path', useWindowClip ? 'url(#lib-window-clip)' : '');
+
+      for (const s of stars) {
+        if (showStars) {
+          const op = 0.25 + (Math.sin(t * s.speed + s.phase) * 0.5 + 0.5) * 0.7;
+          s.el.setAttribute('opacity', op.toFixed(2));
+        } else {
+          s.el.setAttribute('opacity', '0');
+        }
+      }
+
+      for (const r of raindrops) {
+        if (showRain) {
+          r.y += r.speed * dt;
+          r.x -= r.speed * 0.28 * dt;
+          if (r.y > H + 20) {
+            r.y = -20;
+            r.x = Math.random() * (W + 180);
+          }
+          r.el.setAttribute('x1', r.x.toFixed(1));
+          r.el.setAttribute('y1', r.y.toFixed(1));
+          r.el.setAttribute('x2', (r.x - r.len * 0.28).toFixed(1));
+          r.el.setAttribute('y2', (r.y + r.len).toFixed(1));
+          r.el.setAttribute('opacity', '0.38');
+        } else {
+          r.el.setAttribute('opacity', '0');
+        }
+      }
+
+      // 流れ星
+      if (showStars && !shootingStar.active && Math.random() < dt * 0.22) {
+        shootingStar = {
+          active: true,
+          x: 200 + Math.random() * 680,
+          y: 30 + Math.random() * 120,
+          vx: -380,
+          vy: 150,
+          life: 0.75
+        };
+      }
+      if (shootingStar.active) {
+        shootingStar.life -= dt;
+        shootingStar.x += shootingStar.vx * dt;
+        shootingStar.y += shootingStar.vy * dt;
+        const op = clamp(shootingStar.life / 0.75, 0, 1);
+        shootingStarEl.setAttribute('x1', shootingStar.x.toFixed(1));
+        shootingStarEl.setAttribute('y1', shootingStar.y.toFixed(1));
+        shootingStarEl.setAttribute('x2', (shootingStar.x - shootingStar.vx * 0.12).toFixed(1));
+        shootingStarEl.setAttribute('y2', (shootingStar.y - shootingStar.vy * 0.12).toFixed(1));
+        shootingStarEl.setAttribute('opacity', op.toFixed(2));
+        if (shootingStar.life <= 0) {
+          shootingStar.active = false;
+          shootingStarEl.setAttribute('opacity', '0');
+        }
+      } else {
+        shootingStarEl.setAttribute('opacity', '0');
+      }
+    }
+
+    /* ================================================================
+       5. 音波・鏡像反射・リスナー残響・パーティクルエンジン
+       ================================================================ */
+    const waves = [];
+    const particles = [];
+    const shimmers = [];
+    const MAX_WAVES = 48;
+    const MAX_PARTICLES = 60;
+
+    function spawnWedgeShimmer(x, y, color) {
+      if (shimmers.length > 18) return;
+      const c = el('circle', {
+        cx: x, cy: y, r: 8,
+        fill: color,
+        opacity: '0.75',
+        filter: 'url(#glow-soft)'
+      });
+      wedgeShimmersG.appendChild(c);
+      shimmers.push({ el: c, life: 0.35, maxLife: 0.35 });
+    }
+
+    function spawnParticle(x, y, color, vy = -28) {
+      if (particles.length >= MAX_PARTICLES) return;
+      const c = el('circle', {
+        cx: x, cy: y,
+        r: (1.8 + Math.random() * 2.6).toFixed(1),
+        fill: color,
+        opacity: '0.9',
+        filter: 'url(#glow-soft)'
+      });
+      layerParticles.appendChild(c);
+      particles.push({
+        el: c,
+        x, y,
+        vx: (Math.random() - 0.5) * 26,
+        vy: vy - Math.random() * 24,
+        life: 1.2 + Math.random() * 1.1,
+        maxLife: 2.2
+      });
+    }
+
+    /**
+     * 音波の発生
+     * depth: 0 = 直接音, 1以上 = 壁で跳ね返った反射音（残響）
+     */
+    function emitSound({ x = W * 0.5, y = H * 0.48, color = null, strength = 1.0, type = 'direct', depth = 0 } = {}) {
+      if (waves.length >= MAX_WAVES) {
+        const old = waves.shift();
+        old.el.remove();
+        if (old.originEl) old.originEl.remove();
+      }
+
+      const col = color || nextPaletteColor();
+      const speed = (depth === 0 ? 235 : 195) * state.spread;
+      const maxRadius = (depth === 0 ? 640 : 480) * (1.25 - state.absorption * 0.55) * state.spread;
+
+      const circle = el('circle', {
+        cx: x, cy: y, r: 4,
+        fill: 'none',
+        stroke: col,
+        'stroke-width': depth === 0 ? '2.8' : (1.8 / (depth * 0.4 + 1)).toFixed(2),
+        'stroke-dasharray': depth > 0 ? '10 6' : '',
+        opacity: (0.9 * strength).toFixed(2),
+        filter: depth === 0 ? 'url(#glow-soft)' : ''
+      });
+      layerWaves.appendChild(circle);
+
+      let originEl = null;
+      if (depth === 0) {
+        originEl = el('circle', {
+          cx: x, cy: y, r: 5,
+          fill: col,
+          opacity: '0.85',
+          filter: 'url(#glow-soft)'
+        });
+        layerWaves.appendChild(originEl);
+
+        // 発音時にWeb Audio合成（ONのときのみ）
+        if (state.audioEnabled) {
+          playAcousticTone(x, y, state.absorption);
+        }
+      }
+
+      waves.push({
+        el: circle,
+        originEl,
+        x, y,
+        r: 4,
+        speed,
+        maxRadius,
+        color: col,
+        strength,
+        depth,
+        hitTop: false,
+        hitBot: false,
+        hitLeft: false,
+        hitRight: false,
+        hitListeners: new Set()
+      });
+    }
+
+    function updateWaves(dt) {
+      const abs = state.absorption;
+      const wallMargin = 42 * abs; // 吸音くさびの突き出し位置
+      const maxBounces = abs > 0.9 ? 0 : (abs > 0.5 ? 1 : (abs > 0.2 ? 2 : 3));
+
+      for (let i = waves.length - 1; i >= 0; i--) {
+        const w = waves[i];
+        w.r += w.speed * dt;
+
+        // 発音点マーカーのフェード
+        if (w.originEl) {
+          const op = clamp(1 - w.r / 42, 0, 1);
+          w.originEl.setAttribute('opacity', op.toFixed(2));
+          if (op <= 0) {
+            w.originEl.remove();
+            w.originEl = null;
+          }
+        }
+
+        // 壁到達判定（鏡像反射 or 無響室吸収）
+        const checkWall = (flag, distToWall, mirrorX, mirrorY, hitX, hitY) => {
+          if (!w[flag] && w.r >= distToWall) {
+            w[flag] = true;
+            if (abs >= 0.92) {
+              // 無響室：くさび先端が微かに光って即座に消滅
+              spawnWedgeShimmer(hitX, hitY, w.color);
+              w.strength *= 0.25;
+            } else if (w.depth < maxBounces && w.strength > 0.22) {
+              // 反射音（鏡像位置から遅延して広がる残響波）
+              const reflectStrength = w.strength * (1 - abs) * 0.72;
+              emitSound({
+                x: mirrorX,
+                y: mirrorY,
+                color: w.color,
+                strength: reflectStrength,
+                type: 'reflection',
+                depth: w.depth + 1
+              });
+            }
+          }
+        };
+
+        checkWall('hitTop',   w.y - wallMargin,         w.x, 2 * wallMargin - w.y,       w.x, wallMargin);
+        checkWall('hitBot',   H - wallMargin - w.y,     w.x, 2 * (H - wallMargin) - w.y, w.x, H - wallMargin);
+        checkWall('hitLeft',  w.x - wallMargin,         2 * wallMargin - w.x, w.y,       wallMargin, w.y);
+        checkWall('hitRight', W - wallMargin - w.x,     2 * (W - wallMargin) - w.x, w.y, W - wallMargin, w.y);
+
+        // リスナーノードへの到達判定（返ってくる残響）
+        if (state.listenersEnabled && w.depth === 0) {
+          for (let li = 0; li < listeners.length; li++) {
+            if (w.hitListeners.has(li)) continue;
+            const node = listeners[li];
+            const dist = Math.hypot(node.x - w.x, node.y - w.y);
+            if (Math.abs(w.r - dist) < 16 && node.cooldown <= 0) {
+              w.hitListeners.add(li);
+              node.glow = 1.0;
+              node.glowColor = nextPaletteColor();
+              node.cooldown = 0.65;
+              // リスナーから部屋へ返ってくる温かい残響リングと光の粒
+              emitSound({
+                x: node.x,
+                y: node.y,
+                color: node.glowColor,
+                strength: 0.68,
+                type: 'listenerEcho',
+                depth: 1
+              });
+              for (let p = 0; p < 3; p++) {
+                spawnParticle(node.x + (Math.random() - 0.5) * 18, node.y - 6, node.glowColor, -34);
+              }
+            }
+          }
+        }
+
+        // 減衰と描画更新
+        const lifeRatio = 1 - w.r / w.maxRadius;
+        const opacity = clamp(lifeRatio * w.strength, 0, 1);
+        w.el.setAttribute('r', w.r.toFixed(1));
+        w.el.setAttribute('opacity', opacity.toFixed(3));
+
+        if (lifeRatio <= 0.01 || w.strength < 0.04) {
+          w.el.remove();
+          if (w.originEl) w.originEl.remove();
+          waves.splice(i, 1);
+        }
+      }
+
+      // くさびシマー更新
+      for (let i = shimmers.length - 1; i >= 0; i--) {
+        const s = shimmers[i];
+        s.life -= dt;
+        const op = clamp(s.life / s.maxLife, 0, 1);
+        s.el.setAttribute('opacity', op.toFixed(2));
+        s.el.setAttribute('r', (6 + (1 - op) * 12).toFixed(1));
+        if (s.life <= 0) {
+          s.el.remove();
+          shimmers.splice(i, 1);
+        }
+      }
+
+      // リスナー発光更新
+      layerListeners.setAttribute('opacity', state.listenersEnabled ? '1' : '0');
+      for (const node of listeners) {
+        if (node.cooldown > 0) node.cooldown -= dt;
+        if (node.glow > 0) {
+          node.glow = Math.max(0, node.glow - dt * 1.15);
+          node.halo.setAttribute('fill', node.glowColor);
+          node.halo.setAttribute('opacity', (node.glow * 0.55).toFixed(2));
+          node.light.setAttribute('fill', node.glowColor);
+          node.light.setAttribute('r', (3.2 + node.glow * 2.5).toFixed(1));
+        } else {
+          node.halo.setAttribute('opacity', '0');
+          node.light.setAttribute('r', '3.2');
+        }
+      }
+
+      // 前景パーティクル更新
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life -= dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.el.setAttribute('cx', p.x.toFixed(1));
+        p.el.setAttribute('cy', p.y.toFixed(1));
+        p.el.setAttribute('opacity', clamp(p.life / p.maxLife, 0, 1).toFixed(2));
+        if (p.life <= 0) {
+          p.el.remove();
+          particles.splice(i, 1);
+        }
+      }
+    }
+
+    /* ================================================================
+       6. 軽量 Web Audio API 残響シンセ（デフォルトOFF）
+       ================================================================ */
+    let audioCtx = null;
+    const PENTA_HZ = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playAcousticTone(x, y, absorption) {
+      ensureAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const idx = clamp(Math.floor((x / W) * PENTA_HZ.length), 0, PENTA_HZ.length - 1);
+      const freq = PENTA_HZ[idx] * (y < H * 0.4 ? 1.5 : 1.0);
+
+      // 吸音率が高いほど一瞬で消えるドライな音、低いほど温かく響く残響音
+      const decay = absorption > 0.9 ? 0.08 : lerp(2.2, 0.25, absorption);
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = absorption > 0.9 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.11, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + decay);
+
+      osc.connect(gain);
+
+      if (absorption < 0.85) {
+        // 簡易フィードバックディレイで残響を演出
+        const delay = audioCtx.createDelay();
+        const fb = audioCtx.createGain();
+        delay.delayTime.value = 0.22;
+        fb.gain.value = clamp((1 - absorption) * 0.48, 0.05, 0.52);
+
+        gain.connect(delay);
+        delay.connect(fb);
+        fb.connect(delay);
+        delay.connect(audioCtx.destination);
+      }
+
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + decay + 0.1);
+    }
+
+    /* ================================================================
+       7. 物語デモ（約14秒：無響室 → 雨の図書室 → 星空のライブ残響）
+       ================================================================ */
+    const STORY_EVENTS = [
+      { t: 0.0,  fn: () => { AcousticStage.setMode('anechoic'); showCaption('音が吸い込まれる、世界一さびしい部屋'); } },
+      { t: 1.0,  fn: () => AcousticStage.emitSound({ x: 480, y: 270, strength: 1.0 }) },
+      { t: 2.8,  fn: () => AcousticStage.emitSound({ x: 480, y: 270, strength: 0.9 }) },
+      { t: 4.5,  fn: () => { AcousticStage.setMode('library'); AcousticStage.setWeather('rain'); showCaption('誰かに当たって返ってくる、あたたかい反射音'); } },
+      { t: 5.4,  fn: () => AcousticStage.emitSound({ x: 450, y: 260, strength: 1.0 }) },
+      { t: 7.2,  fn: () => AcousticStage.emitSound({ x: 520, y: 250, strength: 1.0 }) },
+      { t: 9.0,  fn: () => { AcousticStage.setMode('starry'); AcousticStage.setPalette('penlight7'); showCaption('受け止める場所があるかぎり、残響は終わらない'); } },
+      { t: 9.6,  fn: () => AcousticStage.emitSound({ x: 480, y: 240, strength: 1.0 }) },
+      { t: 10.8, fn: () => AcousticStage.emitSound({ x: 340, y: 260, strength: 0.95 }) },
+      { t: 12.0, fn: () => AcousticStage.emitSound({ x: 620, y: 260, strength: 0.95 }) },
+      { t: 14.5, fn: () => { AcousticStage.stopStoryDemo(); } }
+    ];
+    let storyTriggered = new Set();
+
+    function showCaption(text) {
+      if (!text) {
+        storyCaption.classList.remove('visible');
+        return;
+      }
+      storyCaption.textContent = text;
+      storyCaption.classList.add('visible');
+    }
+
+    /* ================================================================
+       8. 公開API: window.AcousticStage
+       ================================================================ */
+    const AcousticStage = {
+      setMode(modeName, options = {}) {
+        const sp = SPACES[modeName];
+        if (!sp) return;
+        state.mode = modeName;
+        state.targetAbsorption = options.absorption ?? sp.absorption;
+        state.weather = options.weather ?? sp.weather;
+        state.listenersEnabled = options.listeners ?? sp.listeners;
+        state.bgTarget = sp.bgColors.map(hexToRgb);
+        this.setPalette(options.palette ?? sp.palette);
+        syncUI();
+      },
+
+      registerSpace(name, config) {
+        if (!name || !config) return;
+        SPACES[name] = {
+          label: config.label || name,
+          absorption: config.absorption ?? 0.3,
+          palette: config.palette || 'warmAmber',
+          weather: config.weather || 'clear',
+          listeners: !!config.listeners,
+          bgColors: config.bgColors || ['#0f172a', '#1e293b', '#0f172a'],
+          arch: config.arch || 'hall'
+        };
+      },
+
+      emitSound(opts) {
+        emitSound(opts);
+      },
+
+      setAbsorption(val) {
+        state.targetAbsorption = clamp(Number(val), 0, 0.999);
+        syncUI();
+      },
+
+      setWeather(weather) {
+        if (['clear', 'rain', 'starry'].includes(weather)) {
+          state.weather = weather;
+          syncUI();
+        }
+      },
+
+      setPalette(paletteNameOrArray) {
+        if (Array.isArray(paletteNameOrArray) && paletteNameOrArray.length > 0) {
+          state.paletteName = 'custom';
+          state.paletteColors = [...paletteNameOrArray];
+        } else if (PALETTES[paletteNameOrArray]) {
+          state.paletteName = paletteNameOrArray;
+          state.paletteColors = [...PALETTES[paletteNameOrArray]];
+        }
+        pillDot.style.background = state.paletteColors[0];
+        pillDot.style.boxShadow = `0 0 8px ${state.paletteColors[0]}`;
+        syncUI();
+      },
+
+      setOverlayMode(enabled) {
+        state.overlayMode = !!enabled;
+        stageFrame.classList.toggle('overlay-preview', state.overlayMode);
+        layerBackdrop.style.display = state.overlayMode ? 'none' : '';
+        layerArch.style.display = state.overlayMode ? 'none' : '';
+        syncUI();
+      },
+
+      setBackdropImage(url) {
+        if (url) {
+          customBgSlot.setAttribute('href', url);
+          customBgSlot.setAttribute('opacity', '1');
+        } else {
+          customBgSlot.setAttribute('href', '');
+          customBgSlot.setAttribute('opacity', '0');
+        }
+      },
+
+      playStoryDemo() {
+        state.storyPlaying = true;
+        state.storyTime = 0;
+        storyTriggered.clear();
+        syncUI();
+      },
+
+      stopStoryDemo() {
+        state.storyPlaying = false;
+        showCaption('');
+        syncUI();
+      },
+
+      setDebug(enabled) {
+        state.debug = !!enabled;
+        charMountGuide.style.display = state.debug ? '' : 'none';
+        debugHud.classList.toggle('show', state.debug);
+        syncUI();
+      },
+
+      getState() {
+        return {
+          mode: state.mode,
+          absorption: Number(state.absorption.toFixed(3)),
+          spread: state.spread,
+          palette: state.paletteName,
+          weather: state.weather,
+          listeners: state.listenersEnabled,
+          overlayMode: state.overlayMode,
+          storyPlaying: state.storyPlaying,
+          activeWaves: waves.length
+        };
+      }
+    };
+    window.AcousticStage = AcousticStage;
+
+    /* ================================================================
+       9. ポインタ操作（タップ発音・ドラッグ連続メロディ）
+       ================================================================ */
+    let dragging = false;
+    let dragCooldown = 0;
+
+    function clientToSvg(clientX, clientY) {
+      const rect = svg.getBoundingClientRect();
+      return {
+        x: ((clientX - rect.left) / rect.width) * W,
+        y: ((clientY - rect.top) / rect.height) * H
+      };
+    }
+
+    svg.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      if (!state.firstTapped) {
+        state.firstTapped = true;
+        tapHint.classList.add('faded');
+      }
+      const pt = clientToSvg(e.clientX, e.clientY);
+      emitSound({ x: pt.x, y: pt.y, strength: 1.0 });
+      dragCooldown = 0.14;
+    });
+
+    svg.addEventListener('pointermove', (e) => {
+      if (!dragging || dragCooldown > 0) return;
+      const pt = clientToSvg(e.clientX, e.clientY);
+      emitSound({ x: pt.x, y: pt.y, strength: 0.72 });
+      dragCooldown = 0.14;
+    });
+
+    const stopDrag = () => { dragging = false; };
+    svg.addEventListener('pointerup', stopDrag);
+    svg.addEventListener('pointercancel', stopDrag);
+
+    /* ================================================================
+       10. UIバインド & 同期
+       ================================================================ */
+    const drawer = document.getElementById('drawer');
+    const drawerHandle = document.getElementById('drawer-handle');
+    const drawerToggleText = document.getElementById('drawer-toggle-text');
+    const sliderAbs = document.getElementById('slider-absorption');
+    const valAbs = document.getElementById('val-absorption');
+    const sliderSpread = document.getElementById('slider-spread');
+    const valSpread = document.getElementById('val-spread');
+    const btnDemo = document.getElementById('btn-demo');
+    const btnAuto = document.getElementById('btn-auto');
+    const btnAudio = document.getElementById('btn-audio');
+    const btnOverlay = document.getElementById('btn-overlay');
+    const btnDebug = document.getElementById('btn-debug');
+
+    drawerHandle.addEventListener('click', () => {
+      const collapsed = drawer.classList.toggle('collapsed');
+      drawerToggleText.textContent = collapsed ? 'コントロールを開く ▲' : '閉じる ▼';
+    });
+
+    document.querySelectorAll('[data-mode]').forEach(b => {
+      b.addEventListener('click', () => AcousticStage.setMode(b.dataset.mode));
+    });
+
+    document.querySelectorAll('[data-palette]').forEach(b => {
+      b.addEventListener('click', () => AcousticStage.setPalette(b.dataset.palette));
+    });
+
+    document.querySelectorAll('[data-weather]').forEach(b => {
+      b.addEventListener('click', () => AcousticStage.setWeather(b.dataset.weather));
+    });
+
+    sliderAbs.addEventListener('input', () => {
+      AcousticStage.setAbsorption(parseFloat(sliderAbs.value));
+    });
+
+    sliderSpread.addEventListener('input', () => {
+      state.spread = parseFloat(sliderSpread.value);
+      valSpread.textContent = state.spread.toFixed(2);
+    });
+
+    btnDemo.addEventListener('click', () => {
+      if (state.storyPlaying) AcousticStage.stopStoryDemo();
+      else AcousticStage.playStoryDemo();
+    });
+
+    btnAuto.addEventListener('click', () => {
+      state.autoPulse = !state.autoPulse;
+      syncUI();
+    });
+
+    btnAudio.addEventListener('click', () => {
+      state.audioEnabled = !state.audioEnabled;
+      if (state.audioEnabled) ensureAudio();
+      syncUI();
+    });
+
+    btnOverlay.addEventListener('click', () => {
+      AcousticStage.setOverlayMode(!state.overlayMode);
+    });
+
+    btnDebug.addEventListener('click', () => {
+      AcousticStage.setDebug(!state.debug);
+    });
+
+    function syncUI() {
+      const sp = SPACES[state.mode] || SPACES.anechoic;
+      const pct = (state.targetAbsorption * 100).toFixed(1);
+      modeLabel.textContent = `${sp.label}（吸音 ${pct}%）`;
+
+      sliderAbs.value = state.targetAbsorption;
+      valAbs.textContent = `${pct}%`;
+
+      document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+      document.querySelectorAll('[data-palette]').forEach(b => b.classList.toggle('active', b.dataset.palette === state.paletteName));
+      document.querySelectorAll('[data-weather]').forEach(b => b.classList.toggle('active', b.dataset.weather === state.weather));
+
+      btnDemo.classList.toggle('active', state.storyPlaying);
+      btnDemo.textContent = state.storyPlaying ? 'デモ停止' : '物語デモ（無響室→残響）';
+      btnAuto.classList.toggle('active', state.autoPulse);
+      btnAuto.textContent = `自動発音: ${state.autoPulse ? 'ON' : 'OFF'}`;
+      btnAudio.classList.toggle('active', state.audioEnabled);
+      btnAudio.textContent = `音: ${state.audioEnabled ? 'ON' : 'OFF'}`;
+      btnOverlay.classList.toggle('active', state.overlayMode);
+      btnOverlay.textContent = `透過モード: ${state.overlayMode ? 'ON' : 'OFF'}`;
+      btnDebug.classList.toggle('active', state.debug);
+      btnDebug.textContent = `ガイド表示: ${state.debug ? 'ON' : 'OFF'}`;
+    }
+
+    /* ================================================================
+       11. メイン60fpsアニメーションループ
+       ================================================================ */
+    const spotL = document.getElementById('spot-l');
+    const spotR = document.getElementById('spot-r');
+    let lastTime = performance.now();
+    let globalT = 0;
+
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      globalT += dt;
+      if (dragCooldown > 0) dragCooldown -= dt;
+
+      // 吸音率の滑らかな補間とくさび伸縮
+      state.absorption = lerp(state.absorption, state.targetAbsorption, 1 - Math.exp(-5 * dt));
+      updateWedgeScale(state.absorption);
+
+      // 背景グラデーションの滑らかな補間
+      const bgK = 1 - Math.exp(-3.5 * dt);
+      for (let i = 0; i < 3; i++) {
+        for (let c = 0; c < 3; c++) {
+          state.bgCurrent[i][c] = lerp(state.bgCurrent[i][c], state.bgTarget[i][c], bgK);
+        }
+      }
+      bgStopTop.setAttribute('stop-color', rgbToHex(state.bgCurrent[0]));
+      bgStopMid.setAttribute('stop-color', rgbToHex(state.bgCurrent[1]));
+      bgStopBot.setAttribute('stop-color', rgbToHex(state.bgCurrent[2]));
+
+      // 建築レイヤーのクロスフェード
+      const activeArch = (SPACES[state.mode] || SPACES.anechoic).arch;
+      for (const key of Object.keys(archEls)) {
+        const targetOp = key === activeArch ? 1 : 0;
+        state.archOpacity[key] = lerp(state.archOpacity[key], targetOp, 1 - Math.exp(-4.5 * dt));
+        archEls[key].setAttribute('opacity', state.archOpacity[key].toFixed(3));
+      }
+
+      // ライブ空間スポットライトのゆったりスイング
+      if (state.archOpacity.hall > 0.05) {
+        const sw = Math.sin(globalT * 0.55) * 42;
+        spotL.setAttribute('points', `220,0 250,0 ${(440 + sw).toFixed(1)},540 ${(120 + sw).toFixed(1)},540`);
+        spotR.setAttribute('points', `710,0 740,0 ${(840 - sw).toFixed(1)},540 ${(520 - sw).toFixed(1)},540`);
+      }
+
+      // 物語デモの進行
+      if (state.storyPlaying) {
+        state.storyTime += dt;
+        for (let i = 0; i < STORY_EVENTS.length; i++) {
+          if (!storyTriggered.has(i) && state.storyTime >= STORY_EVENTS[i].t) {
+            storyTriggered.add(i);
+            STORY_EVENTS[i].fn();
+          }
+        }
+      }
+
+      // 自動発音
+      if (state.autoPulse && !state.storyPlaying) {
+        state.autoTimer -= dt;
+        if (state.autoTimer <= 0) {
+          state.autoTimer = 1.65;
+          emitSound({
+            x: W * 0.5 + (Math.random() - 0.5) * 90,
+            y: H * 0.45 + (Math.random() - 0.5) * 50,
+            strength: 0.92
+          });
+        }
+      }
+
+      updateWeather(dt, globalT);
+      updateWaves(dt);
+
+      // デバッグ情報更新
+      if (state.debug) {
+        const rt60 = state.absorption > 0.95 ? '0.02s (無響)' : `${((1 - state.absorption) * 2.8).toFixed(2)}s`;
+        const bounces = state.absorption > 0.9 ? 0 : (state.absorption > 0.5 ? 1 : (state.absorption > 0.2 ? 2 : 3));
+        debugHud.innerHTML =
+          `空間: ${state.mode}<br>` +
+          `吸音率: ${(state.absorption * 100).toFixed(1)}%<br>` +
+          `最大反射回数: ${bounces}回<br>` +
+          `残響時間目安: ${rt60}<br>` +
+          `描画中の波: ${waves.length}`;
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    /* ================================================================
+       初期化
+       ================================================================ */
+    window.addEventListener('load', () => {
+      buildAnechoicWedges();
+      buildLibraryBooks();
+      buildListeners();
+      buildWeather();
+      syncUI();
+      requestAnimationFrame(tick);
+    });
+  })();
+  </script>
+</body>
+</html>
