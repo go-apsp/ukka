@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>世界一さびしい部屋と、まだ終わらない残響 ― 台本024</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#191410; font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif; color:#f5ead9; display:flex; flex-direction:column; align-items:center; min-height:100vh; padding:10px; }
+  h1 { font-size:15px; font-weight:600; margin:4px 0 8px; letter-spacing:.04em; text-align:center; }
+  #stage-wrap { position:relative; width:min(96vw, 900px); aspect-ratio:16/10.2; border-radius:14px; overflow:hidden; box-shadow:0 14px 44px rgba(0,0,0,.55); transition:transform 1.6s ease; background:#241a12; }
+  #bgwrap { position:absolute; inset:0; }
+  #bgwrap img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  #bg-anechoic { opacity:0; transition:opacity 1.4s ease; }
+  #bg-rain { position:absolute; inset:0; background:rgba(70,90,120,.15); transition:opacity 1.2s ease; }
+  #bg-starry { position:absolute; inset:0; opacity:0; transition:opacity 1.8s ease; background:radial-gradient(2px 2px at 20% 30%, #fff 50%, transparent 51%),radial-gradient(1.6px 1.6px at 65% 18%, #fff 50%, transparent 51%),radial-gradient(2.2px 2.2px at 82% 42%, #ffeec2 50%, transparent 51%),radial-gradient(1.5px 1.5px at 42% 12%, #fff 50%, transparent 51%),radial-gradient(1.8px 1.8px at 90% 12%, #fff 50%, transparent 51%),linear-gradient(rgba(16,20,48,.40), rgba(16,20,48,.28)); }
+  .zk-doll { position:absolute; bottom:2%; height:64%; aspect-ratio:360/520; transition:left 2.2s ease; z-index:3; }
+  .zk-doll #marionetteSvg{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 6px 10px rgba(20,10,30,.35))}
+  #film { position:absolute; top:3.5%; left:50%; transform:translateX(-50%); width:64%; max-width:600px; z-index:2; opacity:0; transition:opacity 1.1s ease; pointer-events:none; }
+  #film img { width:100%; display:block; border-radius:8px; box-shadow:0 0 42px 10px rgba(255,240,200,.28), 0 10px 30px rgba(0,0,0,.4); }
+  #film.portrait { width:30%; max-width:250px; }
+  #player { width:min(96vw, 900px); margin-top:10px; background:rgba(30,22,16,.92); border:1px solid rgba(255,230,190,.25); border-radius:12px; padding:12px 14px; }
+  #who { font-size:12px; color:#ffcf87; margin-bottom:4px; }
+  #line { font-size:16.5px; line-height:1.65; min-height:3.2em; }
+  #choices { display:none; flex-direction:column; gap:8px; margin-top:10px; }
+  #choices button { font:inherit; font-size:15.5px; text-align:left; background:#3a2c1e; color:#ffe9c4; border:1px solid rgba(255,210,140,.5); border-radius:10px; padding:11px 13px; cursor:pointer; }
+  #choices button:active { background:#54402a; }
+  #hint { font-size:12px; color:#c9b18a; margin-top:8px; text-align:right; }
+</style>
+</head>
+<body>
+<h1>世界一さびしい部屋と、まだ終わらない残響 ― 台本024（長編100ステップ）</h1>
+<div id="stage-wrap">
+  <div id="bgwrap">
+    <img id="bg-library" src="pano-room.webp" alt="">
+    <img id="bg-anechoic" src="anechoic-room.webp" alt="">
+    <div id="bg-rain"></div><div id="bg-starry"></div>
+  </div>
+  <div id="film"><img id="film-img" src="" alt=""></div>
+  <div class="zk-doll" id="doll" style="left:56%">
+      <svg id="marionetteSvg" viewBox="0 0 360 520" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- ゴシックドレス用チェック柄（SVG仮パーツ用） -->
+      <pattern id="plaidPattern" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(14)">
+        <rect width="12" height="12" fill="#8b2c2c"/>
+        <rect width="12" height="3" y="2" fill="#2c2424" opacity="0.55"/>
+        <rect width="3" height="12" x="2" fill="#2c2424" opacity="0.55"/>
+        <line x1="0" y1="8" x2="12" y2="8" stroke="#e9c89b" stroke-width="0.8" opacity="0.7"/>
+        <line x1="8" y1="0" x2="8" y2="12" stroke="#e9c89b" stroke-width="0.8" opacity="0.7"/>
+      </pattern>
+
+      <linearGradient id="woodGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#b9865c"/>
+        <stop offset="50%" stop-color="#8d5d3b"/>
+        <stop offset="100%" stop-color="#694228"/>
+      </linearGradient>
+
+      <linearGradient id="skinGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#fff4ea"/>
+        <stop offset="100%" stop-color="#f3d6c4"/>
+      </linearGradient>
+
+      <linearGradient id="hairGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#b69072"/>
+        <stop offset="100%" stop-color="#7c5b44"/>
+      </linearGradient>
+
+      <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+        <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#0d0806" flood-opacity="0.35"/>
+      </filter>
+    </defs>
+
+    <!-- 背面レイヤー：操り糸（後ろ側：肩・頭・膝） -->
+    <g id="stringsBack" fill="none" stroke="#e6d9c7" stroke-width="1.05" stroke-opacity="0.72" stroke-linecap="round"></g>
+
+    <!-- 背面パーツ：ツインテール・ゼンマイ鍵・脚 -->
+    <g id="puppetRoot" filter="url(#softShadow)">
+      <!-- ツインテール（向かって左＝キャラ右） -->
+      <g id="part-twinTailR">
+        <g class="svg-fallback">
+          <path d="M 0,0 C -26,-8 -40,22 -30,48 C -24,62 -8,68 -4,52 C 2,36 8,18 0,0 Z" fill="url(#hairGrad)" stroke="#3d291e" stroke-width="2"/>
+          <path d="M -12,16 C -22,26 -22,42 -14,50" fill="none" stroke="#5c3f2e" stroke-width="1.3" stroke-linecap="round"/>
+          <!-- リボン -->
+          <path d="M -4,-2 L -20,-14 L -14,4 Z M -4,-2 L -18,12 L -2,8 Z" fill="url(#plaidPattern)" stroke="#2c1d18" stroke-width="1.5"/>
+          <circle cx="-4" cy="-1" r="4" fill="#9a3232" stroke="#2c1d18" stroke-width="1.4"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+
+      <!-- ツインテール（向かって右＝キャラ左） -->
+      <g id="part-twinTailL">
+        <g class="svg-fallback">
+          <path d="M 0,0 C 26,-8 40,22 30,48 C 24,62 8,68 4,52 C -2,36 -8,18 0,0 Z" fill="url(#hairGrad)" stroke="#3d291e" stroke-width="2"/>
+          <path d="M 12,16 C 22,26 22,42 14,50" fill="none" stroke="#5c3f2e" stroke-width="1.3" stroke-linecap="round"/>
+          <!-- リボン -->
+          <path d="M 4,-2 L 20,-14 L 14,4 Z M 4,-2 L 18,12 L 2,8 Z" fill="url(#plaidPattern)" stroke="#2c1d18" stroke-width="1.5"/>
+          <circle cx="4" cy="-1" r="4" fill="#9a3232" stroke="#2c1d18" stroke-width="1.4"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+
+      <!-- 背中のゼンマイ鍵 -->
+      <g id="part-windKey">
+        <g class="svg-fallback">
+          <rect x="0" y="-3" width="16" height="6" rx="2" fill="#cfa15a" stroke="#3c2a17" stroke-width="1.6"/>
+          <circle cx="21" cy="-7" r="7" fill="none" stroke="#cfa15a" stroke-width="4.2"/>
+          <circle cx="21" cy="-7" r="7" fill="none" stroke="#3c2a17" stroke-width="1.4"/>
+          <circle cx="21" cy="7" r="7" fill="none" stroke="#cfa15a" stroke-width="4.2"/>
+          <circle cx="21" cy="7" r="7" fill="none" stroke="#3c2a17" stroke-width="1.4"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+
+      <!-- 脚（向かって左＝キャラ右脚） -->
+      <g id="part-thighR">
+        <g class="svg-fallback">
+          <rect x="-6.5" y="0" width="13" height="36" rx="6" fill="url(#skinGrad)" stroke="#3b2820" stroke-width="1.7"/>
+          <circle cx="0" cy="36" r="5.5" fill="#ecd0bd" stroke="#3b2820" stroke-width="1.4"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+      <g id="part-shinR">
+        <g class="svg-fallback">
+          <!-- ストライプタイツ＋靴 -->
+          <rect x="-5.5" y="0" width="11" height="36" rx="5" fill="#776b68" stroke="#3b2820" stroke-width="1.7"/>
+          <line x1="-1.5" y1="2" x2="-1.5" y2="34" stroke="#4f4543" stroke-width="2"/>
+          <line x1="2.5" y1="2" x2="2.5" y2="34" stroke="#4f4543" stroke-width="1.6"/>
+          <ellipse cx="-2" cy="39" rx="10" ry="6" fill="#4e382e" stroke="#241813" stroke-width="1.8"/>
+          <path d="M -8,36 Q 0,34 6,36" fill="none" stroke="#241813" stroke-width="1.5"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+
+      <!-- 脚（向かって右＝キャラ左脚） -->
+      <g id="part-thighL">
+        <g class="svg-fallback">
+          <rect x="-6.5" y="0" width="13" height="36" rx="6" fill="url(#skinGrad)" stroke="#3b2820" stroke-width="1.7"/>
+          <circle cx="0" cy="36" r="5.5" fill="#ecd0bd" stroke="#3b2820" stroke-width="1.4"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+      <g id="part-shinL">
+        <g class="svg-fallback">
+          <!-- 白ステッチソックス＋靴 -->
+          <rect x="-5.5" y="0" width="11" height="36" rx="5" fill="#ded7ce" stroke="#3b2820" stroke-width="1.7"/>
+          <line x1="2" y1="4" x2="2" y2="32" stroke="#8b7d70" stroke-width="1.2" stroke-dasharray="3,2"/>
+          <ellipse cx="2" cy="39" rx="10" ry="6" fill="#4e382e" stroke="#241813" stroke-width="1.8"/>
+          <path d="M -6,36 Q 0,34 8,36" fill="none" stroke="#241813" stroke-width="1.5"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+
+      <!-- 上腕・前腕（向かって左＝キャラ右腕・案内する手） -->
+      <g id="part-upperArmR">
+        <g class="svg-fallback">
+          <ellipse cx="0" cy="8" rx="9" ry="10" fill="#433a39" stroke="#241c1b" stroke-width="1.7"/>
+          <rect x="-4.8" y="12" width="9.6" height="24" rx="4.5" fill="url(#skinGrad)" stroke="#3b2820" stroke-width="1.6"/>
+          <circle cx="0" cy="36" r="4.8" fill="#ebd0be" stroke="#3b2820" stroke-width="1.4"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+      <g id="part-forearmR">
+        <g class="svg-fallback">
+          <rect x="-4.4" y="0" width="8.8" height="28" rx="4" fill="url(#skinGrad)" stroke="#3b2820" stroke-width="1.6"/>
+          <circle cx="0" cy="28" r="3.8" fill="#ebd0be" stroke="#3b2820" stroke-width="1.3"/>
+          <!-- 開いた手のひら -->
+          <ellipse cx="0" cy="34" rx="6.5" ry="5.5" fill="url(#skinGrad)" stroke="#3b2820" stroke-width="1.5"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+
+      <!-- 胴体（ゴシックドレス・チェックパッチ・フリル） -->
+      <g id="part-torso">
+        <g class="svg-fallback">
+          <!-- 背面のチェックリボン垂れ -->
+          <polygon points="-28,68 -44,102 -30,96 -18,104 -14,72" fill="url(#plaidPattern)" stroke="#241a18" stroke-width="1.5"/>
+          <polygon points="28,68 44,102 30,96 18,104 14,72" fill="url(#plaidPattern)" stroke="#241a18" stroke-width="1.5"/>
+          <!-- スカート裾レース -->
+          <path d="M -52,78 Q -38,94 0,94 Q 38,94 52,78 L 44,68 L -44,68 Z" fill="#dfd5c9" stroke="#2c211e" stroke-width="1.6"/>
+          <!-- メインスカート -->
+          <path d="M -18,32 C -34,42 -50,62 -52,78 Q 0,88 52,78 C 50,62 34,42 18,32 Z" fill="#463e3c" stroke="#231c1b" stroke-width="2"/>
+          <!-- チェック柄パッチ -->
+          <polygon points="-32,52 -12,48 -14,68 -38,70" fill="url(#plaidPattern)" stroke="#231c1b" stroke-width="1.3"/>
+          <polygon points="8,44 26,48 34,74 12,76" fill="url(#plaidPattern)" stroke="#231c1b" stroke-width="1.3"/>
+          <!-- スカートフリルリボン -->
+          <path d="M -46,72 Q 0,81 46,72" fill="none" stroke="#d8cfc4" stroke-width="3.2" stroke-dasharray="5,3"/>
+          <circle cx="0" cy="76" r="3.5" fill="#9c3434" stroke="#241a18" stroke-width="1.2"/>
+          <!-- 身頃・襟 -->
+          <path d="M -18,4 L 18,4 L 16,36 L -16,36 Z" fill="#3a3231" stroke="#231c1b" stroke-width="1.8"/>
+          <path d="M -14,4 Q 0,24 14,4 Z" fill="#e5ddd2" stroke="#2c211e" stroke-width="1.5"/>
+          <!-- 胸元リボン -->
+          <path d="M 0,10 L -11,4 L -9,16 Z M 0,10 L 11,4 L 9,16 Z" fill="#963131" stroke="#241a18" stroke-width="1.4"/>
+          <circle cx="0" cy="10" r="3.2" fill="#b84242" stroke="#241a18" stroke-width="1.3"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+
+      <!-- 上腕・前腕（向かって右＝キャラ左腕・本を持つ手） -->
+      <g id="part-upperArmL">
+        <g class="svg-fallback">
+          <ellipse cx="0" cy="8" rx="9" ry="10" fill="#433a39" stroke="#241c1b" stroke-width="1.7"/>
+          <rect x="-4.8" y="12" width="9.6" height="24" rx="4.5" fill="url(#skinGrad)" stroke="#3b2820" stroke-width="1.6"/>
+          <circle cx="0" cy="36" r="4.8" fill="#ebd0be" stroke="#3b2820" stroke-width="1.4"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+      <g id="part-forearmL">
+        <g class="svg-fallback">
+          <rect x="-4.4" y="0" width="8.8" height="28" rx="4" fill="url(#skinGrad)" stroke="#3b2820" stroke-width="1.6"/>
+          <circle cx="0" cy="28" r="3.8" fill="#ebd0be" stroke="#3b2820" stroke-width="1.3"/>
+          <ellipse cx="0" cy="33" rx="6" ry="5" fill="url(#skinGrad)" stroke="#3b2820" stroke-width="1.5"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+
+      <!-- 手持ちの小さな図鑑（本） -->
+      <g id="part-book">
+        <g class="svg-fallback">
+          <!-- 表紙 -->
+          <path d="M -20,-8 L 0,-2 L 20,-10 L 16,12 L 0,18 L -18,10 Z" fill="#7c5035" stroke="#2b1b12" stroke-width="1.7"/>
+          <!-- 左ページ -->
+          <path id="bookPageL" d="M -17,-9 L -1,-3 L -2,14 L -16,8 Z" fill="#f7ebd5" stroke="#4a3625" stroke-width="1.2"/>
+          <!-- 右ページ -->
+          <path id="bookPageR" d="M 1,-3 L 18,-11 L 15,9 L 0,14 Z" fill="#efe0c2" stroke="#4a3625" stroke-width="1.2"/>
+          <line x1="-13" y1="-2" x2="-5" y2="1" stroke="#9e8264" stroke-width="1"/>
+          <line x1="-13" y1="3" x2="-5" y2="6" stroke="#9e8264" stroke-width="1"/>
+          <line x1="5" y1="-1" x2="13" y2="-4" stroke="#9e8264" stroke-width="1"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+
+      <!-- 頭部（2頭身のかわいい顔＋前髪＋表情切り替え） -->
+      <g id="part-head">
+        <g class="svg-fallback">
+          <!-- 輪郭・耳 -->
+          <circle cx="-40" cy="4" r="8" fill="url(#skinGrad)" stroke="#3d291e" stroke-width="1.8"/>
+          <circle cx="40" cy="4" r="8" fill="url(#skinGrad)" stroke="#3d291e" stroke-width="1.8"/>
+          <path d="M -40,-8 C -42,-42 -26,-54 0,-54 C 26,-54 42,-42 40,-8 C 39,24 22,36 0,36 C -22,36 -39,24 -40,-8 Z"
+                fill="url(#skinGrad)" stroke="#3d291e" stroke-width="2.2"/>
+
+          <!-- チーク -->
+          <ellipse cx="-24" cy="14" rx="8" ry="4.5" fill="#ef8f86" opacity="0.45"/>
+          <ellipse cx="24" cy="14" rx="8" ry="4.5" fill="#ef8f86" opacity="0.45"/>
+          <!-- 人形らしい頬の小さな点 -->
+          <circle cx="-25" cy="16" r="1.2" fill="#8b4e44" opacity="0.65"/>
+          <circle cx="-21" cy="18" r="1" fill="#8b4e44" opacity="0.55"/>
+          <circle cx="25" cy="16" r="1.2" fill="#8b4e44" opacity="0.65"/>
+          <circle cx="21" cy="18" r="1" fill="#8b4e44" opacity="0.55"/>
+
+          <!-- 目（視線・まばたき・表情連動） -->
+          <g id="eyesGroup">
+            <!-- 左側（キャラ右目） -->
+            <g id="eyeR" transform="translate(-17, 2)">
+              <ellipse cx="0" cy="0" rx="9" ry="10.5" fill="#ffffff" stroke="#2d1f18" stroke-width="1.8"/>
+              <g class="iris">
+                <circle cx="0" cy="1" r="6.5" fill="#5e6770"/>
+                <circle cx="0" cy="2" r="3.6" fill="#23282e"/>
+                <circle cx="-2.4" cy="-2.2" r="2.2" fill="#ffffff"/>
+                <circle cx="2.2" cy="3.2" r="1.1" fill="#ffffff"/>
+              </g>
+              <path class="eyelid" d="M -10,-7 Q 0,-13 10,-6" fill="none" stroke="#2d1f18" stroke-width="2.6" stroke-linecap="round"/>
+            </g>
+            <!-- 右側（キャラ左目） -->
+            <g id="eyeL" transform="translate(17, 2)">
+              <ellipse cx="0" cy="0" rx="9" ry="10.5" fill="#ffffff" stroke="#2d1f18" stroke-width="1.8"/>
+              <g class="iris">
+                <circle cx="0" cy="1" r="6.5" fill="#5e6770"/>
+                <circle cx="0" cy="2" r="3.6" fill="#23282e"/>
+                <circle cx="-2.4" cy="-2.2" r="2.2" fill="#ffffff"/>
+                <circle cx="2.2" cy="3.2" r="1.1" fill="#ffffff"/>
+              </g>
+              <path class="eyelid" d="M -10,-6 Q 0,-13 10,-7" fill="none" stroke="#2d1f18" stroke-width="2.6" stroke-linecap="round"/>
+            </g>
+          </g>
+
+          <!-- 閉じた目（まばたき・ウインク・うとうと用） -->
+          <path id="closedEyeR" d="M -25,3 Q -17,9 -9,3" fill="none" stroke="#2d1f18" stroke-width="2.4" stroke-linecap="round" style="display:none"/>
+          <path id="closedEyeL" d="M 9,3 Q 17,9 25,3" fill="none" stroke="#2d1f18" stroke-width="2.4" stroke-linecap="round" style="display:none"/>
+
+          <!-- 口（表情で形が変わる） -->
+          <path id="mouthPath" d="M -6,19 Q 0,24 6,19" fill="none" stroke="#a64b46" stroke-width="2.2" stroke-linecap="round"/>
+
+          <!-- ふわふわ前髪 -->
+          <path d="M -42,-8 C -44,-44 -26,-58 0,-58 C 26,-58 44,-44 42,-8 C 36,-18 28,-22 22,-10 C 16,-24 8,-24 2,-10 C -4,-24 -14,-24 -22,-10 C -28,-22 -36,-18 -42,-8 Z"
+                fill="url(#hairGrad)" stroke="#3d291e" stroke-width="2.1" stroke-linejoin="round"/>
+        </g>
+        <image class="img-slot" style="display:none"/>
+      </g>
+    </g>
+
+    <!-- 前面レイヤー：操り糸（手前側：両手首） -->
+    <g id="stringsFront" fill="none" stroke="#f0e4d3" stroke-width="1.15" stroke-opacity="0.82" stroke-linecap="round"></g>
+
+    <!-- 十字の操り木（コントローラー） -->
+    <g id="part-controlBar" style="cursor: grab;">
+      <g class="svg-fallback">
+        <polygon id="barArmA" fill="url(#woodGrad)" stroke="#2e1d13" stroke-width="1.8" stroke-linejoin="round"/>
+        <polygon id="barArmB" fill="url(#woodGrad)" stroke="#2e1d13" stroke-width="1.8" stroke-linejoin="round"/>
+        <circle id="barCenterPin" r="5" fill="#6f482c" stroke="#2e1d13" stroke-width="1.5"/>
+      </g>
+      <image class="img-slot" style="display:none"/>
+    </g>
+
+    <!-- デバッグ用：物理骨格・関節・糸テンション可視化レイヤー -->
+    <g id="debugLayer" style="display:none" pointer-events="none"></g>
+  </svg>
+  </div>
+</div>
+<div id="player">
+  <div id="who">マリオネットガール</div>
+  <div id="line"></div>
+  <div id="choices"></div>
+  <div id="hint">タップで進む</div>
+</div>
+<script>
+/**
+ * ============================================================================
+ * 水彩透過PNG パーツ差し替え設定（後からここへURLを入れるだけで差し替え可能）
+ * ============================================================================
+ * 値が null のパーツは内蔵のSVG仮パーツを表示します。
+ * 透過PNGを用意したら、例: head: './parts/head.png' のように指定してください。
+ * 実行時に MarionetteModel.setPartImages({ head: '...' }) でも差し替え可能です。
+ */
+const PART_IMAGES = {
+  controlBar: 'wc11-part-controlBar.png',
+  head:       'wc10-part-head.png',
+  twinTailR:  'wc9-part-twinTailR.png',
+  twinTailL:  'wc9-part-twinTailL.png',
+  windKey:    'wc9-part-windKey.png',
+  torso:      'wc11-part-torso.png',
+  upperArmR:  'wc9-part-upperArmR.png',
+  forearmR:   'wc9-part-forearmR.png',
+  upperArmL:  'wc9-part-upperArmL.png',
+  forearmL:   'wc9-part-forearmL.png',
+  book:       'wc9-part-book.png',
+  thighR:     'wc9-part-thighR.png',
+  shinR:      'wc9-part-shinR.png',
+  thighL:     'wc9-part-thighL.png',
+  shinL:      'wc9-part-shinL.png',
+};
+
+/**
+ * 各PNGパーツの配置枠（関節ピボット (0,0) を基準にした x, y, width, height）
+ * 水彩PNGの描き起こしサイズに合わせてここだけ微調整すれば位置がぴったり合います。
+ */
+const PART_SLOTS = {
+  controlBar: { x: -138, y: -46, width: 276, height: 93 },
+  head:       { x: -64, y: -68, width: 128, height: 112 },
+  twinTailR:  { x: -74, y: -38, width: 88,  height: 134 },
+  twinTailL:  { x: -14, y: -38, width: 88,  height: 134 },
+  windKey:    { x: -4,  y: -20, width: 38,  height: 40 },
+  torso:      { x: -98, y: -6,  width: 196, height: 176 },
+  upperArmR:  { x: -20, y: -16, width: 40,  height: 58 },
+  forearmR:   { x: -16, y: -6,  width: 32,  height: 56 },
+  upperArmL:  { x: -20, y: -16, width: 40,  height: 58 },
+  forearmL:   { x: -16, y: -6,  width: 32,  height: 56 },
+  book:       { x: -28, y: -20, width: 56,  height: 44 },
+  thighR:     { x: -14, y: -4,  width: 28,  height: 46 },
+  shinR:      { x: -16, y: -4,  width: 32,  height: 58 },
+  thighL:     { x: -14, y: -4,  width: 28,  height: 46 },
+  shinL:      { x: -16, y: -4,  width: 32,  height: 58 },
+};
+
+/**
+ * ============================================================================
+ * マリオネット物理エンジン＆ミューズ操作API (window.MarionetteModel)
+ * ============================================================================
+ */
+window.MarionetteModel = (() => {
+  const svg = document.getElementById('marionetteSvg');
+  const stringsBackEl = document.getElementById('stringsBack');
+  const stringsFrontEl = document.getElementById('stringsFront');
+  const debugEl = document.getElementById('debugLayer');
+
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // --- 正規化コントロール値（安全範囲へ自動クランプ） ---
+  const controlTarget = {
+    barX: 0,           // -1..1 (左右移動)
+    barY: 0,           // -1..1 (上下移動: -1が上, +1が下)
+    barTilt: 0,        // -1..1 (操り木の左右傾き)
+    barPitch: 0,       // -1..1 (前後傾き: +1でお辞儀)
+    headTilt: 0,       // -1..1 (首の傾げ)
+    rightHandPull: 0.15, // 0..1 (向かって左：案内する右手)
+    leftHandPull: 0.20,  // 0..1 (向かって右：本を持つ左手)
+    rightKneePull: 0,    // 0..1 (向かって左：右膝)
+    leftKneePull: 0,     // 0..1 (向かって右：左膝)
+    eyeLookX: 0,       // -1..1 (視線 左右)
+    eyeLookY: 0,       // -1..1 (視線 上下)
+    windKeySpeed: 0.35,// 0..2 (背中のゼンマイ回転速度)
+    expression: 'smile', // 'smile' | 'wink' | 'surprised' | 'curious' | 'sleepy'
+  };
+
+  // スムーズ補間後の現在値
+  const ctrl = { ...controlTarget };
+
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Number.isFinite(v) ? v : 0));
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  // --- 物理定数 ---
+  const CONFIG = {
+    barCenterX: 180,
+    barCenterY: 74,
+    barRangeX: 52,
+    barRangeY: 36,
+    gravity: 980,
+    damping: 0.945,
+    iterations: 10,
+    // 骨格長（2頭身プロポーション）
+    shoulderWidth: 46,
+    torsoSideLen: 72,  // 肩〜骨盤
+    headLen: 92,       // 首〜頭頂
+    upperArmLen: 36,
+    forearmLen: 34,
+    thighLen: 36,
+    shinLen: 38,
+    tailLen: 44,
+    // 各糸の基準長と最大引き量
+    strings: {
+      head:      { baseLen: 104, maxPull: 26 },
+      shoulderR: { baseLen: 214, maxPull: 34 },
+      shoulderL: { baseLen: 214, maxPull: 34 },
+      handR:     { baseLen: 248, maxPull: 96 },
+      handL:     { baseLen: 248, maxPull: 92 },
+      kneeR:     { baseLen: 332, maxPull: 62 },
+      kneeL:     { baseLen: 332, maxPull: 62 },
+    }
+  };
+
+  // --- Verlet 質点の作成 ---
+  function makeNode(x, y, mass = 1) {
+    return { x, y, ox: x, oy: y, invMass: mass > 0 ? 1 / mass : 0 };
+  }
+
+  // 全物理ノード（初期静止姿勢）
+  const nodes = {
+    shoulderR: makeNode(157, 290, 1.4), // 向かって左（キャラ右肩）
+    shoulderL: makeNode(203, 290, 1.4), // 向かって右（キャラ左肩）
+    pelvis:    makeNode(180, 358, 2.0),
+    headTop:   makeNode(180, 198, 1.1),
+    elbowR:    makeNode(132, 314, 0.55),
+    wristR:    makeNode(104, 304, 0.45),
+    elbowL:    makeNode(228, 314, 0.55),
+    wristL:    makeNode(254, 306, 0.55),
+    kneeR:     makeNode(164, 396, 0.65),
+    ankleR:    makeNode(162, 434, 0.55),
+    kneeL:     makeNode(196, 396, 0.65),
+    ankleL:    makeNode(198, 434, 0.55),
+    tailTipR:  makeNode(118, 266, 0.25),
+    tailTipL:  makeNode(242, 266, 0.25),
+  };
+
+  // 派生ポイント（剛体変換で毎フレーム更新）
+  const derived = {
+    neck: { x: 180, y: 290 },
+    headCenter: { x: 180, y: 244 },
+    hipR: { x: 164, y: 360 },
+    hipL: { x: 196, y: 360 },
+    tailAnchorR: { x: 142, y: 222 },
+    tailAnchorL: { x: 218, y: 222 },
+    torsoAngle: 0,
+    headAngle: 0,
+  };
+
+  // 操り木アンカー座標（3D→2D投影）
+  const barAnchors = {
+    center: { x: 180, y: 74 },
+    head: { x: 180, y: 74 },
+    shoulderR: { x: 140, y: 74 },
+    shoulderL: { x: 220, y: 74 },
+    handR: { x: 102, y: 78 },
+    handL: { x: 258, y: 78 },
+    kneeR: { x: 152, y: 66 },
+    kneeL: { x: 208, y: 66 },
+    tipA1: { x: 96, y: 78 },
+    tipA2: { x: 264, y: 78 },
+    tipB1: { x: 138, y: 54 },
+    tipB2: { x: 222, y: 94 },
+  };
+
+  function updateControlBar() {
+    const cx = CONFIG.barCenterX + ctrl.barX * CONFIG.barRangeX;
+    const cy = CONFIG.barCenterY + ctrl.barY * CONFIG.barRangeY;
+    const tilt = ctrl.barTilt * 0.42;   // rad
+    const pitch = ctrl.barPitch * 0.55; // rad
+
+    // 3Dローカル点 (lx, lz) を傾き・お辞儀回転して2D画面座標へ投影
+    const project = (lx, lz) => {
+      const cosT = Math.cos(tilt), sinT = Math.sin(tilt);
+      const x1 = lx * cosT;
+      const y1 = lx * sinT;
+      const y2 = y1 + lz * (0.36 + pitch * 0.52);
+      const x2 = x1 + lz * 0.14; // わずかな斜め見下ろしパース
+      return { x: cx + x2, y: cy + y2 };
+    };
+
+    barAnchors.center = { x: cx, y: cy };
+    barAnchors.head = project(ctrl.headTilt * 20, 0);
+    barAnchors.shoulderR = project(-52, -9);
+    barAnchors.shoulderL = project(52, -9);
+    barAnchors.handR = project(-113, 17);
+    barAnchors.handL = project(113, 17);
+    barAnchors.kneeR = project(-41, 52);
+    barAnchors.kneeL = project(41, 52);
+
+    // 十字操り木の見た目用4端点
+    barAnchors.tipA1 = project(-125, 17);
+    barAnchors.tipA2 = project(125, 17);
+    barAnchors.tipB1 = project(0, -70);
+    barAnchors.tipB2 = project(0, 70);
+  }
+
+  // --- 距離制約（剛体ボーン） ---
+  function solveDistance(a, b, targetLen, stiffness = 1.0) {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const dist = Math.hypot(dx, dy) || 0.0001;
+    const diff = ((dist - targetLen) / dist) * stiffness;
+    const totalInv = a.invMass + b.invMass;
+    if (totalInv === 0) return;
+    const wA = a.invMass / totalInv;
+    const wB = b.invMass / totalInv;
+    a.x += dx * diff * wA;
+    a.y += dy * diff * wA;
+    b.x -= dx * diff * wB;
+    b.y -= dy * diff * wB;
+  }
+
+  // --- 片側距離制約（糸：張ったときだけ引く、緩んだときは押さない！） ---
+  function solveString(anchor, node, maxLen, stiffness = 0.92) {
+    const dx = node.x - anchor.x;
+    const dy = node.y - anchor.y;
+    const dist = Math.hypot(dx, dy) || 0.0001;
+    if (dist <= maxLen) return; // 緩んでいるので力は働かない
+    const diff = ((dist - maxLen) / dist) * stiffness;
+    node.x -= dx * diff;
+    node.y -= dy * diff;
+  }
+
+  // --- 固定点から子ノードへの距離制約（派生アンカー用） ---
+  function solveFromFixed(anchor, node, targetLen, stiffness = 1.0) {
+    const dx = node.x - anchor.x;
+    const dy = node.y - anchor.y;
+    const dist = Math.hypot(dx, dy) || 0.0001;
+    const diff = ((dist - targetLen) / dist) * stiffness;
+    node.x -= dx * diff;
+    node.y -= dy * diff;
+  }
+
+  function updateDerived() {
+    const sR = nodes.shoulderR;
+    const sL = nodes.shoulderL;
+    const pel = nodes.pelvis;
+
+    derived.neck.x = (sR.x + sL.x) * 0.5;
+    derived.neck.y = (sR.y + sL.y) * 0.5;
+    derived.torsoAngle = Math.atan2(sL.y - sR.y, sL.x - sR.x);
+
+    const cosT = Math.cos(derived.torsoAngle);
+    const sinT = Math.sin(derived.torsoAngle);
+    derived.hipR.x = pel.x - 15 * cosT;
+    derived.hipR.y = pel.y - 15 * sinT;
+    derived.hipL.x = pel.x + 15 * cosT;
+    derived.hipL.y = pel.y + 15 * sinT;
+
+    derived.headCenter.x = (derived.neck.x + nodes.headTop.x) * 0.5;
+    derived.headCenter.y = (derived.neck.y + nodes.headTop.y) * 0.5;
+    derived.headAngle = Math.atan2(nodes.headTop.x - derived.neck.x, -(nodes.headTop.y - derived.neck.y));
+
+    const cosH = Math.cos(derived.headAngle);
+    const sinH = Math.sin(derived.headAngle);
+    derived.tailAnchorR.x = derived.headCenter.x + (-36 * cosH - (-22) * sinH);
+    derived.tailAnchorR.y = derived.headCenter.y + (-36 * sinH + (-22) * cosH);
+    derived.tailAnchorL.x = derived.headCenter.x + (36 * cosH - (-22) * sinH);
+    derived.tailAnchorL.y = derived.headCenter.y + (36 * sinH + (-22) * cosH);
+  }
+
+  // --- ドラッグ中のノード情報 ---
+  let dragState = null;
+
+  // --- 物理ステップ ---
+  function stepPhysics(dt) {
+    const dt2 = dt * dt;
+    const allNodes = Object.values(nodes);
+
+    // 1. Verlet積分（重力＋減衰）
+    for (const n of allNodes) {
+      if (dragState && dragState.node === n) continue;
+      const vx = (n.x - n.ox) * CONFIG.damping;
+      const vy = (n.y - n.oy) * CONFIG.damping;
+      n.ox = n.x;
+      n.oy = n.y;
+      n.x += vx;
+      n.y += vy + CONFIG.gravity * dt2;
+    }
+
+    // 腕が胴体へめり込みにくいわずかな自然な外向きバイアス
+    nodes.elbowR.x -= 28 * dt2;
+    nodes.elbowL.x += 28 * dt2;
+    nodes.kneeR.x -= 14 * dt2;
+    nodes.kneeL.x += 14 * dt2;
+
+    // 操り木の最新アンカー計算
+    updateControlBar();
+
+    // 各糸の現在長（お辞儀Pitch時は頭の糸を少し緩めて前傾させる）
+    const pitchHeadSlack = Math.max(0, ctrl.barPitch) * 24;
+    const sCfg = CONFIG.strings;
+    const lenHead = sCfg.head.baseLen + pitchHeadSlack;
+    const lenShR = sCfg.shoulderR.baseLen;
+    const lenShL = sCfg.shoulderL.baseLen;
+    const lenHandR = sCfg.handR.baseLen - ctrl.rightHandPull * sCfg.handR.maxPull;
+    const lenHandL = sCfg.handL.baseLen - ctrl.leftHandPull * sCfg.handL.maxPull;
+    const lenKneeR = sCfg.kneeR.baseLen - ctrl.rightKneePull * sCfg.kneeR.maxPull;
+    const lenKneeL = sCfg.kneeL.baseLen - ctrl.leftKneePull * sCfg.kneeL.maxPull;
+
+    // お辞儀時の見かけの胴体長（2.5Dの奥行き圧縮）
+    const apparentTorsoLen = CONFIG.torsoSideLen * (1 - Math.abs(ctrl.barPitch) * 0.14);
+
+    // 2. 制約ソルバー反復
+    for (let it = 0; it < CONFIG.iterations; it++) {
+      // 操り糸（片側張力）
+      solveString(barAnchors.head, nodes.headTop, lenHead, 0.95);
+      solveString(barAnchors.shoulderR, nodes.shoulderR, lenShR, 0.92);
+      solveString(barAnchors.shoulderL, nodes.shoulderL, lenShL, 0.92);
+      solveString(barAnchors.handR, nodes.wristR, lenHandR, 0.9);
+      solveString(barAnchors.handL, nodes.wristL, lenHandL, 0.9);
+      solveString(barAnchors.kneeR, nodes.kneeR, lenKneeR, 0.85);
+      solveString(barAnchors.kneeL, nodes.kneeL, lenKneeL, 0.85);
+
+      // 胴体剛体トライアングル (shoulderR - shoulderL - pelvis)
+      solveDistance(nodes.shoulderR, nodes.shoulderL, CONFIG.shoulderWidth, 1.0);
+      solveDistance(nodes.shoulderR, nodes.pelvis, apparentTorsoLen, 1.0);
+      solveDistance(nodes.shoulderL, nodes.pelvis, apparentTorsoLen, 1.0);
+
+      // 胴体が上下反転しない安全装置（AIが極端な数値を入れても破綻防止）
+      const cross = (nodes.shoulderL.x - nodes.shoulderR.x) * (nodes.pelvis.y - nodes.shoulderR.y)
+                  - (nodes.shoulderL.y - nodes.shoulderR.y) * (nodes.pelvis.x - nodes.shoulderR.x);
+      if (cross < 800) {
+        nodes.pelvis.y += 4;
+      }
+
+      updateDerived();
+
+      // 頭（首〜頭頂）の距離制約＋可動域クランプ（±32°以内）
+      const neckProxy = { x: derived.neck.x, y: derived.neck.y, invMass: 0 };
+      solveFromFixed(neckProxy, nodes.headTop, CONFIG.headLen, 0.98);
+      const targetHeadAngle = derived.torsoAngle + ctrl.headTilt * 0.42;
+      let relAngle = derived.headAngle - derived.torsoAngle;
+      while (relAngle > Math.PI) relAngle -= Math.PI * 2;
+      while (relAngle < -Math.PI) relAngle += Math.PI * 2;
+      const clampedRel = clamp(relAngle, -0.56, 0.56);
+      const desiredAngle = lerp(derived.torsoAngle + clampedRel, targetHeadAngle, 0.14);
+      nodes.headTop.x = lerp(nodes.headTop.x, derived.neck.x + Math.sin(desiredAngle) * CONFIG.headLen, 0.25);
+      nodes.headTop.y = lerp(nodes.headTop.y, derived.neck.y - Math.cos(desiredAngle) * CONFIG.headLen, 0.25);
+
+      // 両腕ボーン
+      solveDistance(nodes.shoulderR, nodes.elbowR, CONFIG.upperArmLen, 0.95);
+      solveDistance(nodes.elbowR, nodes.wristR, CONFIG.forearmLen, 0.95);
+      solveDistance(nodes.shoulderL, nodes.elbowL, CONFIG.upperArmLen, 0.95);
+      solveDistance(nodes.elbowL, nodes.wristL, CONFIG.forearmLen, 0.95);
+
+      // 腕が体の内側へ深く交差しすぎない安全装置
+      if (nodes.elbowR.x > nodes.shoulderR.x - 4) nodes.elbowR.x = lerp(nodes.elbowR.x, nodes.shoulderR.x - 6, 0.3);
+      if (nodes.elbowL.x < nodes.shoulderL.x + 4) nodes.elbowL.x = lerp(nodes.elbowL.x, nodes.shoulderL.x + 6, 0.3);
+
+      // 両脚ボーン
+      solveFromFixed(derived.hipR, nodes.kneeR, CONFIG.thighLen, 0.95);
+      solveDistance(nodes.kneeR, nodes.ankleR, CONFIG.shinLen, 0.95);
+      solveFromFixed(derived.hipL, nodes.kneeL, CONFIG.thighLen, 0.95);
+      solveDistance(nodes.kneeL, nodes.ankleL, CONFIG.shinLen, 0.95);
+
+      // ツインテール揺れ物
+      solveFromFixed(derived.tailAnchorR, nodes.tailTipR, CONFIG.tailLen, 0.9);
+      solveFromFixed(derived.tailAnchorL, nodes.tailTipL, CONFIG.tailLen, 0.9);
+
+      // 画面枠内キープ（ドラッグ時の飛び出し防止）
+      for (const n of allNodes) {
+        n.x = clamp(n.x, 22, 338);
+        n.y = clamp(n.y, 120, 495);
+      }
+    }
+
+    updateDerived();
+  }
+
+  // --- SVG描画更新 ---
+  const partEls = {};
+  for (const key of Object.keys(PART_IMAGES)) {
+    partEls[key] = document.getElementById(`part-${key}`);
+  }
+  const barArmA = document.getElementById('barArmA');
+  const barArmB = document.getElementById('barArmB');
+  const barCenterPin = document.getElementById('barCenterPin');
+  const eyeR = document.getElementById('eyeR');
+  const eyeL = document.getElementById('eyeL');
+  const closedEyeR = document.getElementById('closedEyeR');
+  const closedEyeL = document.getElementById('closedEyeL');
+  const mouthPath = document.getElementById('mouthPath');
+
+  const radToDeg = (r) => r * (180 / Math.PI);
+
+  function setBoneTransform(el, x, y, angleRad, scaleX = 1, scaleY = 1) {
+    if (!el) return;
+    el.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${radToDeg(angleRad).toFixed(2)}) scale(${scaleX}, ${scaleY})`);
+  }
+
+  // 糸の描画（張っていれば直線、緩んでいればたわみ曲線）
+  function makeStringPath(ax, ay, bx, by, maxLen) {
+    const dist = Math.hypot(bx - ax, by - ay);
+    const slack = Math.max(0, maxLen - dist);
+    if (slack < 1.5) {
+      return `M ${ax.toFixed(1)},${ay.toFixed(1)} L ${bx.toFixed(1)},${by.toFixed(1)}`;
+    }
+    const mx = (ax + bx) * 0.5 + (bx - ax) * 0.08 + Math.min(18, slack * 0.35) * (ax < 180 ? -0.45 : 0.45);
+    const my = (ay + by) * 0.5 + Math.min(24, slack * 0.48);
+    return `M ${ax.toFixed(1)},${ay.toFixed(1)} Q ${mx.toFixed(1)},${my.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}`;
+  }
+
+  function makeWoodenBarPoly(p1, p2, halfW) {
+    const dx = p2.x - p1.x, dy = p2.y - p1.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = (-dy / len) * halfW, ny = (dx / len) * halfW;
+    return `${(p1.x + nx).toFixed(1)},${(p1.y + ny).toFixed(1)} ${(p2.x + nx).toFixed(1)},${(p2.y + ny).toFixed(1)} ${(p2.x - nx).toFixed(1)},${(p2.y - ny).toFixed(1)} ${(p1.x - nx).toFixed(1)},${(p1.y - ny).toFixed(1)}`;
+  }
+
+  let windKeyAngle = 0;
+  let blinkTimer = 2.6;
+  let isBlinking = false;
+  let debugMode = false;
+
+  function renderExpressions(dt) {
+    blinkTimer -= dt;
+    if (!isBlinking && blinkTimer <= 0) {
+      isBlinking = true;
+      blinkTimer = 0.13;
+    } else if (isBlinking && blinkTimer <= 0) {
+      isBlinking = false;
+      blinkTimer = 2.4 + Math.random() * 2.8;
+    }
+
+    const expr = ctrl.expression;
+    const closeR = isBlinking || expr === 'sleepy';
+    const closeL = isBlinking || expr === 'sleepy' || expr === 'wink';
+
+    eyeR.style.display = closeR ? 'none' : '';
+    closedEyeR.style.display = closeR ? '' : 'none';
+    eyeL.style.display = closeL ? 'none' : '';
+    closedEyeL.style.display = closeL ? '' : 'none';
+
+    // 新表情（thinking/wistful/warm/sparkle/shy/moved）の視線オフセットとまぶたの下げ具合
+    var gox = 0, goy = 0, lid = 1;
+    if (expr === 'thinking') { gox = -0.55; goy = -0.5; }
+    else if (expr === 'wistful') { goy = 0.35; lid = 0.78; }
+    else if (expr === 'warm') { lid = 0.85; }
+    else if (expr === 'shy') { goy = 0.55; }
+    else if (expr === 'moved') { goy = -0.3; lid = 0.8; }
+    eyeR.setAttribute('transform', 'translate(-17, 2) scale(1, ' + lid + ')');
+    eyeL.setAttribute('transform', 'translate(17, 2) scale(1, ' + lid + ')');
+
+    // 視線移動
+    const lx = clamp(ctrl.eyeLookX + gox, -1, 1) * 3.0;
+    const ly = clamp(ctrl.eyeLookY + goy, -1, 1) * 2.2;
+    eyeR.querySelector('.iris').setAttribute('transform', `translate(${lx.toFixed(1)}, ${ly.toFixed(1)})`);
+    eyeL.querySelector('.iris').setAttribute('transform', `translate(${lx.toFixed(1)}, ${ly.toFixed(1)})`);
+
+    // 口の形
+    if (expr === 'surprised') {
+      mouthPath.setAttribute('d', 'M -3.5,20 A 3.5,4 0 1,0 3.5,20 A 3.5,4 0 1,0 -3.5,20');
+      mouthPath.setAttribute('fill', '#c96862');
+    } else if (expr === 'curious') {
+      mouthPath.setAttribute('d', 'M -4,20 Q 0,21 4,19');
+      mouthPath.setAttribute('fill', 'none');
+    } else if (expr === 'sleepy') {
+      mouthPath.setAttribute('d', 'M -4,20 Q 0,22 4,20');
+      mouthPath.setAttribute('fill', 'none');
+    } else if (expr === 'thinking') {
+      mouthPath.setAttribute('d', 'M -1,20 Q 3,21 7,19');
+      mouthPath.setAttribute('fill', 'none');
+    } else if (expr === 'wistful') {
+      mouthPath.setAttribute('d', 'M -4.5,20 Q 0,22.5 4.5,20');
+      mouthPath.setAttribute('fill', 'none');
+    } else if (expr === 'warm') {
+      mouthPath.setAttribute('d', 'M -6,19 Q 0,24.5 6,19');
+      mouthPath.setAttribute('fill', 'none');
+    } else if (expr === 'sparkle') {
+      mouthPath.setAttribute('d', 'M -4.5,19 Q 0,26.5 4.5,19 Q 0,21.5 -4.5,19');
+      mouthPath.setAttribute('fill', '#c96862');
+    } else if (expr === 'shy') {
+      mouthPath.setAttribute('d', 'M -4,20 Q 0,22.5 4,20');
+      mouthPath.setAttribute('fill', 'none');
+    } else if (expr === 'moved') {
+      mouthPath.setAttribute('d', 'M -6,19 Q 0,25 6,19');
+      mouthPath.setAttribute('fill', 'none');
+    } else {
+      mouthPath.setAttribute('d', 'M -6,19 Q 0,24.5 6,19');
+      mouthPath.setAttribute('fill', 'none');
+    }
+  }
+
+  function render(dt) {
+    // 1. 操り木の描画
+    if (PART_IMAGES.controlBar) {
+      setBoneTransform(partEls.controlBar, barAnchors.center.x, barAnchors.center.y, ctrl.barTilt * 0.42);
+    } else {
+      partEls.controlBar.removeAttribute('transform');
+      barArmA.setAttribute('points', makeWoodenBarPoly(barAnchors.tipA1, barAnchors.tipA2, 7.5));
+      barArmB.setAttribute('points', makeWoodenBarPoly(barAnchors.tipB1, barAnchors.tipB2, 6.5));
+      barCenterPin.setAttribute('cx', barAnchors.center.x.toFixed(1));
+      barCenterPin.setAttribute('cy', barAnchors.center.y.toFixed(1));
+    }
+
+    // 2. 糸の描画（背面5本・前面2本）
+    const sCfg = CONFIG.strings;
+    const pitchHeadSlack = Math.max(0, ctrl.barPitch) * 24;
+    const backStrings = [
+      [barAnchors.head, nodes.headTop, sCfg.head.baseLen + pitchHeadSlack],
+      [barAnchors.shoulderR, nodes.shoulderR, sCfg.shoulderR.baseLen],
+      [barAnchors.shoulderL, nodes.shoulderL, sCfg.shoulderL.baseLen],
+      [barAnchors.kneeR, nodes.kneeR, sCfg.kneeR.baseLen - ctrl.rightKneePull * sCfg.kneeR.maxPull],
+      [barAnchors.kneeL, nodes.kneeL, sCfg.kneeL.baseLen - ctrl.leftKneePull * sCfg.kneeL.maxPull],
+    ];
+    const frontStrings = [
+      [barAnchors.handR, nodes.wristR, sCfg.handR.baseLen - ctrl.rightHandPull * sCfg.handR.maxPull],
+      [barAnchors.handL, nodes.wristL, sCfg.handL.baseLen - ctrl.leftHandPull * sCfg.handL.maxPull],
+    ];
+
+    stringsBackEl.innerHTML = backStrings
+      .map(([a, b, len]) => `<path d="${makeStringPath(a.x, a.y, b.x, b.y, len)}"/>`)
+      .join('');
+    stringsFrontEl.innerHTML = frontStrings
+      .map(([a, b, len]) => `<path d="${makeStringPath(a.x, a.y, b.x, b.y, len)}"/>`)
+      .join('');
+
+    // 3. 各ボディパーツの配置（SVG仮パーツ・差し替え水彩PNGで共通）
+    const torsoScaleY = 1 - Math.abs(ctrl.barPitch) * 0.1;
+    setBoneTransform(partEls.torso, derived.neck.x, derived.neck.y - 4, derived.torsoAngle, 1, torsoScaleY);
+    setBoneTransform(partEls.head, derived.headCenter.x, derived.headCenter.y, derived.headAngle);
+
+    // 背中のゼンマイ鍵（回転＋胴体追従）
+    windKeyAngle += dt * ctrl.windKeySpeed * 1.4;
+    const wkCos = Math.cos(derived.torsoAngle), wkSin = Math.sin(derived.torsoAngle);
+    const wkX = derived.neck.x + (18 * wkCos - 12 * wkSin);
+    const wkY = derived.neck.y + (18 * wkSin + 12 * wkCos);
+    setBoneTransform(partEls.windKey, wkX, wkY, derived.torsoAngle - 0.25 + Math.sin(windKeyAngle) * 0.12, 1, 0.72 + Math.abs(Math.cos(windKeyAngle)) * 0.28);
+
+    // ツインテール
+    const tailAngleR = Math.atan2(nodes.tailTipR.y - derived.tailAnchorR.y, nodes.tailTipR.x - derived.tailAnchorR.x) - Math.PI * 0.62;
+    const tailAngleL = Math.atan2(nodes.tailTipL.y - derived.tailAnchorL.y, nodes.tailTipL.x - derived.tailAnchorL.x) - Math.PI * 0.38;
+    setBoneTransform(partEls.twinTailR, derived.tailAnchorR.x, derived.tailAnchorR.y, tailAngleR);
+    setBoneTransform(partEls.twinTailL, derived.tailAnchorL.x, derived.tailAnchorL.y, tailAngleL);
+
+    // 腕（ボーン角度は下向き(+Y)を0度基準に揃える）
+    const angleDown = (a, b) => Math.atan2(b.y - a.y, b.x - a.x) - Math.PI * 0.5;
+    setBoneTransform(partEls.upperArmR, nodes.shoulderR.x, nodes.shoulderR.y, angleDown(nodes.shoulderR, nodes.elbowR));
+    setBoneTransform(partEls.forearmR, nodes.elbowR.x, nodes.elbowR.y, angleDown(nodes.elbowR, nodes.wristR));
+    setBoneTransform(partEls.upperArmL, nodes.shoulderL.x, nodes.shoulderL.y, angleDown(nodes.shoulderL, nodes.elbowL));
+    setBoneTransform(partEls.forearmL, nodes.elbowL.x, nodes.elbowL.y, angleDown(nodes.elbowL, nodes.wristL));
+
+    // 本（左手首に追従）
+    const bookAngle = angleDown(nodes.elbowL, nodes.wristL) * 0.15 - 0.02;
+    setBoneTransform(partEls.book, nodes.wristL.x + 8, nodes.wristL.y - 4, bookAngle);
+
+    // 脚
+    setBoneTransform(partEls.thighR, derived.hipR.x, derived.hipR.y, angleDown(derived.hipR, nodes.kneeR));
+    setBoneTransform(partEls.shinR, nodes.kneeR.x, nodes.kneeR.y, angleDown(nodes.kneeR, nodes.ankleR));
+    setBoneTransform(partEls.thighL, derived.hipL.x, derived.hipL.y, angleDown(derived.hipL, nodes.kneeL));
+    setBoneTransform(partEls.shinL, nodes.kneeL.x, nodes.kneeL.y, angleDown(nodes.kneeL, nodes.ankleL));
+
+    // 表情
+    renderExpressions(dt);
+
+    // デバッグ骨格表示
+    if (debugMode) {
+      const bones = [
+        [nodes.shoulderR, nodes.shoulderL],
+        [nodes.shoulderR, nodes.pelvis],
+        [nodes.shoulderL, nodes.pelvis],
+        [derived.neck, nodes.headTop],
+        [nodes.shoulderR, nodes.elbowR], [nodes.elbowR, nodes.wristR],
+        [nodes.shoulderL, nodes.elbowL], [nodes.elbowL, nodes.wristL],
+        [derived.hipR, nodes.kneeR], [nodes.kneeR, nodes.ankleR],
+        [derived.hipL, nodes.kneeL], [nodes.kneeL, nodes.ankleL],
+      ];
+      let html = bones.map(([a, b]) =>
+        `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="#4dffb8" stroke-width="2" opacity="0.85"/>`
+      ).join('');
+      for (const n of Object.values(nodes)) {
+        html += `<circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="4" fill="#ff5e7e" stroke="#fff" stroke-width="1"/>`;
+      }
+      debugEl.innerHTML = html;
+    }
+  }
+
+  // --- 水彩PNGパーツ差し替え機能 ---
+  function setPartImages(imageMap = {}) {
+    Object.assign(PART_IMAGES, imageMap);
+    for (const [partName, url] of Object.entries(PART_IMAGES)) {
+      const group = partEls[partName];
+      if (!group) continue;
+      const fallback = group.querySelector('.svg-fallback');
+      const imgSlot = group.querySelector('.img-slot');
+      const slot = PART_SLOTS[partName];
+      if (url && imgSlot && slot) {
+        imgSlot.setAttribute('href', url);
+        imgSlot.setAttribute('x', slot.x);
+        imgSlot.setAttribute('y', slot.y);
+        imgSlot.setAttribute('width', slot.width);
+        imgSlot.setAttribute('height', slot.height);
+        imgSlot.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        imgSlot.style.display = '';
+        if (fallback) fallback.style.display = 'none';
+      } else {
+        if (imgSlot) imgSlot.style.display = 'none';
+        if (fallback) fallback.style.display = '';
+      }
+    }
+  }
+
+  // --- プリセット演技システム（ミューズが関数でもキーフレーム配列でも登録可能） ---
+  const presets = {
+    // 待機：ゆっくり呼吸するように揺れる
+    idle: (t) => ({
+      barX: Math.sin(t * 0.9) * 0.08,
+      barY: Math.sin(t * 1.6) * 0.06,
+      barTilt: Math.sin(t * 0.8) * 0.1,
+      barPitch: 0,
+      headTilt: Math.sin(t * 0.7) * 0.12,
+      rightHandPull: 0.18 + Math.sin(t * 1.3) * 0.06,
+      leftHandPull: 0.25 + Math.cos(t * 1.1) * 0.05,
+      rightKneePull: 0,
+      leftKneePull: 0,
+      eyeLookX: Math.sin(t * 0.5) * 0.2,
+      eyeLookY: 0,
+      expression: 'smile',
+    }),
+
+    // 案内：右手を差し出し、本を見せるストーリーテラー動作
+    guide: (t) => ({
+      barX: -0.06 + Math.sin(t * 1.1) * 0.05,
+      barY: -0.08 + Math.sin(t * 2.0) * 0.04,
+      barTilt: -0.18 + Math.sin(t * 1.4) * 0.08,
+      barPitch: 0.08,
+      headTilt: 0.22 + Math.sin(t * 1.2) * 0.08,
+      rightHandPull: 0.68 + Math.sin(t * 2.4) * 0.12,
+      leftHandPull: 0.52 + Math.cos(t * 1.8) * 0.08,
+      rightKneePull: 0.12,
+      leftKneePull: 0,
+      eyeLookX: -0.15,
+      eyeLookY: 0,
+      expression: 'smile',
+    }),
+
+    // お辞儀：キーフレーム配列形式の見本（ミューズがこの形式で量産しやすい！）
+    bow: {
+      loop: true,
+      duration: 3.2,
+      keyframes: [
+        { t: 0.0, barY: 0.0,  barPitch: 0.0,  barTilt: 0.0,  headTilt: 0.0,  rightHandPull: 0.2, leftHandPull: 0.25, rightKneePull: 0.0,  leftKneePull: 0.0,  expression: 'smile' },
+        { t: 1.0, barY: 0.22, barPitch: 0.85, barTilt: 0.06, headTilt: 0.1,  rightHandPull: 0.45,leftHandPull: 0.4,  rightKneePull: 0.2,  leftKneePull: 0.05, expression: 'smile' },
+        { t: 1.9, barY: 0.22, barPitch: 0.85, barTilt: 0.06, headTilt: 0.1,  rightHandPull: 0.45,leftHandPull: 0.4,  rightKneePull: 0.2,  leftKneePull: 0.05, expression: 'wink'  },
+        { t: 2.8, barY: -0.05,barPitch: -0.08,barTilt: 0.0,  headTilt: -0.08,rightHandPull: 0.25,leftHandPull: 0.25, rightKneePull: 0.0,  leftKneePull: 0.0,  expression: 'smile' },
+        { t: 3.2, barY: 0.0,  barPitch: 0.0,  barTilt: 0.0,  headTilt: 0.0,  rightHandPull: 0.2, leftHandPull: 0.25, rightKneePull: 0.0,  leftKneePull: 0.0,  expression: 'smile' },
+      ]
+    },
+
+    // 手を振る：右手の糸をリズミカルに引く＋軽いステップ
+    wave: (t) => ({
+      barX: Math.sin(t * 2.2) * 0.12,
+      barY: -0.12 + Math.abs(Math.sin(t * 2.2)) * -0.08,
+      barTilt: Math.sin(t * 2.2) * 0.22,
+      barPitch: -0.05,
+      headTilt: -0.2 + Math.sin(t * 2.2) * 0.15,
+      rightHandPull: 0.72 + Math.sin(t * 7.5) * 0.26,
+      leftHandPull: 0.3,
+      rightKneePull: Math.max(0, Math.sin(t * 2.2)) * 0.35,
+      leftKneePull: Math.max(0, -Math.sin(t * 2.2)) * 0.35,
+      eyeLookX: 0,
+      eyeLookY: -0.1,
+      expression: 'wink',
+    }),
+
+    // 窓を見る：右側の窓（花火・雨・夕景）へ興味津々で見上げる
+    watchWindow: (t) => ({
+      barX: 0.22 + Math.sin(t * 0.8) * 0.04,
+      barY: -0.1,
+      barTilt: 0.24,
+      barPitch: -0.12,
+      headTilt: 0.34 + Math.sin(t * 1.4) * 0.06,
+      rightHandPull: 0.32,
+      leftHandPull: 0.62 + Math.sin(t * 2.5) * 0.08,
+      rightKneePull: 0,
+      leftKneePull: 0.18,
+      eyeLookX: 0.9,
+      eyeLookY: -0.55,
+      expression: 'curious',
+    }),
+
+    // うとうと：夜に糸が少し緩んでコクリと揺れる
+    sleepy: (t) => ({
+      barX: Math.sin(t * 0.5) * 0.05,
+      barY: 0.25 + Math.sin(t * 0.8) * 0.06,
+      barTilt: Math.sin(t * 0.6) * 0.16,
+      barPitch: 0.28 + Math.max(0, Math.sin(t * 1.2)) * 0.22,
+      headTilt: 0.25 + Math.sin(t * 0.7) * 0.15,
+      rightHandPull: 0.03,
+      leftHandPull: 0.12,
+      rightKneePull: 0,
+      leftKneePull: 0,
+      eyeLookX: 0,
+      eyeLookY: 0.5,
+      windKeySpeed: 0.06,
+      expression: 'sleepy',
+    }),
+  };
+
+  function evaluateKeyframePreset(def, t) {
+    const kfs = def.keyframes;
+    if (!kfs || !kfs.length) return {};
+    const dur = def.duration || kfs[kfs.length - 1].t || 1;
+    const time = def.loop === false ? Math.min(t, dur) : (t % dur);
+    let a = kfs[0], b = kfs[kfs.length - 1];
+    for (let i = 0; i < kfs.length - 1; i++) {
+      if (time >= kfs[i].t && time <= kfs[i + 1].t) {
+        a = kfs[i]; b = kfs[i + 1]; break;
+      }
+    }
+    const span = Math.max(0.0001, b.t - a.t);
+    const u = (time - a.t) / span;
+    const ease = u * u * (3 - 2 * u); // smoothstep
+    const out = {};
+    for (const k of Object.keys(a)) {
+      if (k === 't') continue;
+      if (typeof a[k] === 'number' && typeof b[k] === 'number') {
+        out[k] = lerp(a[k], b[k], ease);
+      } else {
+        out[k] = u < 0.5 ? a[k] : b[k];
+      }
+    }
+    return out;
+  }
+
+  let activePreset = 'idle';
+  let presetElapsed = 0;
+
+  // 表情ロック：setExpressionで明示された表情は、次のプリセット開始までプリセット側の表情指定より優先する
+  let exprLocked = false;
+  let presetTickApply = false;
+  function setControl(partial = {}) {
+    const ranges = {
+      barX: [-1, 1], barY: [-1, 1], barTilt: [-1, 1], barPitch: [-1, 1],
+      headTilt: [-1, 1], rightHandPull: [0, 1], leftHandPull: [0, 1],
+      rightKneePull: [0, 1], leftKneePull: [0, 1],
+      eyeLookX: [-1, 1], eyeLookY: [-1, 1], windKeySpeed: [0, 2],
+    };
+    for (const [k, v] of Object.entries(partial)) {
+      if (k === 'expression' && typeof v === 'string') {
+        if (!(presetTickApply && exprLocked)) controlTarget.expression = v;
+      } else if (ranges[k]) {
+        controlTarget[k] = clamp(Number(v), ranges[k][0], ranges[k][1]);
+      }
+    }
+  }
+
+  function playPreset(name) {
+    exprLocked = false;
+    if (name === 'manual' || !name) {
+      activePreset = null;
+      return;
+    }
+    if (presets[name]) {
+      activePreset = name;
+      presetElapsed = 0;
+    }
+  }
+
+  function registerPreset(name, fnOrDef) {
+    presets[name] = fnOrDef;
+  }
+
+  function setExpression(expr) {
+    exprLocked = true;
+    controlTarget.expression = expr;
+    ctrl.expression = expr;
+  }
+
+  function setDebug(enabled) {
+    debugMode = Boolean(enabled);
+    debugEl.style.display = debugMode ? '' : 'none';
+  }
+
+  // --- 図書室背景（LibraryEnv）のイベント自動連動 ---
+  document.addEventListener('library:envchange', (e) => {
+    const { period, weather } = e.detail || {};
+    if (weather === 'rain' || weather === 'snow') {
+      playPreset('watchWindow');
+    } else if (period === 'night') {
+      playPreset('sleepy');
+    } else {
+      playPreset('idle');
+    }
+  });
+  document.addEventListener('library:fireworks', () => {
+    playPreset('watchWindow');
+    setExpression('surprised');
+  });
+
+  // --- タッチ＆マウス直接操作（操り木ドラッグ／人形つつき） ---
+  function getSvgPoint(ev) {
+    const pt = svg.createSVGPoint();
+    pt.x = ev.clientX;
+    pt.y = ev.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+
+  svg.addEventListener('pointerdown', (ev) => {
+    const p = getSvgPoint(ev);
+    svg.setPointerCapture(ev.pointerId);
+
+    // 操り木付近なら操り木ドラッグ
+    if (Math.hypot(p.x - barAnchors.center.x, p.y - barAnchors.center.y) < 92 && p.y < 145) {
+      activePreset = null;
+      dragState = { type: 'bar', startP: p, startBarX: controlTarget.barX, startBarY: controlTarget.barY };
+      updatePresetButtonUI('manual');
+      return;
+    }
+
+    // 人形パーツのどれかに近ければ物理ノードを直接引っ張る
+    let closest = null, bestDist = 48;
+    for (const key of ['wristR', 'wristL', 'headTop', 'kneeR', 'kneeL', 'pelvis']) {
+      const d = Math.hypot(p.x - nodes[key].x, p.y - nodes[key].y);
+      if (d < bestDist) { bestDist = d; closest = nodes[key]; }
+    }
+    if (closest) {
+      dragState = { type: 'node', node: closest };
+      setExpression('surprised');
+    }
+  });
+
+  svg.addEventListener('pointermove', (ev) => {
+    if (!dragState) return;
+    const p = getSvgPoint(ev);
+    if (dragState.type === 'bar') {
+      const dx = (p.x - dragState.startP.x) / CONFIG.barRangeX;
+      const dy = (p.y - dragState.startP.y) / CONFIG.barRangeY;
+      setControl({
+        barX: dragState.startBarX + dx,
+        barY: dragState.startBarY + dy,
+        barTilt: clamp(dx * 0.9, -1, 1),
+      });
+      syncSlidersFromTarget();
+    } else if (dragState.type === 'node') {
+      dragState.node.x = clamp(p.x, 30, 330);
+      dragState.node.y = clamp(p.y, 130, 480);
+      dragState.node.ox = dragState.node.x;
+      dragState.node.oy = dragState.node.y;
+    }
+  });
+
+  function endDrag() {
+    if (dragState && dragState.type === 'node') {
+      setExpression('smile');
+    }
+    dragState = null;
+  }
+  svg.addEventListener('pointerup', endDrag);
+  svg.addEventListener('pointercancel', endDrag);
+
+  // --- メインループ ---
+  let lastTime = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.033, Math.max(0.001, (now - lastTime) / 1000));
+    lastTime = now;
+
+    if (activePreset && presets[activePreset]) {
+      presetElapsed += reducedMotion ? dt * 0.25 : dt;
+      const def = presets[activePreset];
+      const out = typeof def === 'function' ? def(presetElapsed) : evaluateKeyframePreset(def, presetElapsed);
+      presetTickApply = true;
+      setControl(out);
+      presetTickApply = false;
+    }
+
+    // ターゲット値へなめらかに追従（dt非依存）
+    const follow = 1 - Math.exp(-9 * dt);
+    for (const k of Object.keys(ctrl)) {
+      if (k === 'expression') {
+        ctrl.expression = controlTarget.expression;
+      } else {
+        ctrl[k] = lerp(ctrl[k], controlTarget[k], follow);
+      }
+    }
+
+    stepPhysics(dt);
+    render(dt);
+    requestAnimationFrame(tick);
+  }
+
+  // --- テストパネルUI連動 ---
+  const panel = document.getElementById('controlPanel');
+  const toggleLabel = document.getElementById('panelToggleLabel');
+  document.getElementById('panelToggle').addEventListener('click', () => {
+    panel.classList.toggle('collapsed');
+    toggleLabel.textContent = panel.classList.contains('collapsed') ? '▲ 開く' : '▼ 閉じる';
+  });
+
+  function updatePresetButtonUI(name) {
+    document.querySelectorAll('#presetBtns button').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.preset === name);
+    });
+  }
+  document.querySelectorAll('#presetBtns button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const name = btn.dataset.preset;
+      playPreset(name);
+      updatePresetButtonUI(name);
+    });
+  });
+
+  document.querySelectorAll('#exprBtns button[data-expr]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setExpression(btn.dataset.expr);
+      document.querySelectorAll('#exprBtns button[data-expr]').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  const debugBtn = document.getElementById('debugToggleBtn');
+  debugBtn.addEventListener('click', () => {
+    setDebug(!debugMode);
+    debugBtn.textContent = debugMode ? '骨格表示 ON' : '骨格表示 OFF';
+    debugBtn.classList.toggle('active', debugMode);
+  });
+
+  const sliderKeys = ['barX', 'barY', 'barTilt', 'barPitch', 'rightHandPull', 'leftHandPull', 'rightKneePull', 'leftKneePull', 'headTilt', 'eyeLookX'];
+  function syncSlidersFromTarget() {
+    for (const k of sliderKeys) {
+      const inp = document.getElementById(`ctrl-${k}`);
+      const lbl = document.getElementById(`val-${k}`);
+      if (inp) inp.value = controlTarget[k];
+      if (lbl) lbl.textContent = Number(controlTarget[k]).toFixed(2);
+    }
+  }
+  for (const k of sliderKeys) {
+    const inp = document.getElementById(`ctrl-${k}`);
+    if (!inp) continue;
+    inp.addEventListener('input', () => {
+      activePreset = null;
+      updatePresetButtonUI('manual');
+      setControl({ [k]: Number(inp.value) });
+      syncSlidersFromTarget();
+    });
+  }
+
+  // 初期化（PART_IMAGESに指定があれば即適用）
+  setPartImages(PART_IMAGES);
+  syncSlidersFromTarget();
+  requestAnimationFrame(tick);
+
+  // ミューズ向け公開API
+  return {
+    setControl,
+    playPreset,
+    registerPreset,
+    setExpression,
+    setPartImages,
+    setDebug,
+    getState: () => ({ ...ctrl, activePreset }),
+    getPartNames: () => Object.keys(PART_IMAGES),
+    PART_SLOTS,
+  };
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  // 彼女は窓辺に座る（モデルのマークアップは .zk-doll 内）
+  // 水彩の顔：頭の絵は顔なし水彩を使い、目と口はSVGのまま演技させる。
+  // SVGの目・口を水彩の顔の決まった位置（wc9で確定した目の高さ・口の低さ）へ重ねる。
+  (function(){
+    try {
+      var head = document.getElementById('part-head');
+      var eyes = document.getElementById('eyesGroup');
+      var ceR = document.getElementById('closedEyeR');
+      var ceL = document.getElementById('closedEyeL');
+      var mouth = document.getElementById('mouthPath');
+      if(!head || !eyes || !ceR || !ceL || !mouth) return;
+      var NS = 'http://www.w3.org/2000/svg';
+      var g = document.createElementNS(NS, 'g');
+      g.setAttribute('id', 'wcFace');
+      g.setAttribute('transform', 'translate(2.1, 14.1)');
+      var gm = document.createElementNS(NS, 'g');
+      gm.setAttribute('transform', 'translate(0.1, 3.2)');
+      head.appendChild(g);
+      g.appendChild(eyes); g.appendChild(ceR); g.appendChild(ceL);
+      gm.appendChild(mouth); g.appendChild(gm);
+    } catch(e) {}
+  })();
+
+  // 窓辺に座るプリセット
+  var sitTimer = null;
+  function sit(){
+    if(!window.MarionetteModel) return;
+    try {
+      MarionetteModel.registerPreset('windowSit', { duration: 2600, loop: true, keyframes: [
+        { t: 0.0, barY: 0.42, barX: 0.0, rightKneePull: 0.9, leftKneePull: 0.9, rightHandPull: 0.15, leftHandPull: 0.15, headTilt: 0.04 },
+        { t: 0.5, barY: 0.45, barX: 0.03, rightKneePull: 0.92, leftKneePull: 0.88, rightHandPull: 0.18, leftHandPull: 0.12, headTilt: -0.03 },
+        { t: 1.0, barY: 0.42, barX: 0.0, rightKneePull: 0.9, leftKneePull: 0.9, rightHandPull: 0.15, leftHandPull: 0.15, headTilt: 0.04 }
+      ]});
+      MarionetteModel.registerPreset('balletPlie', { duration: 3400, loop: true, keyframes: [
+        { t: 0.0, rightHandPull: 0.55, leftHandPull: 0.18, rightKneePull: 0.12, leftKneePull: 0.12, headTilt: 0.05, barTilt: 0.04, eyeLookX: 0.25, eyeLookY: 0.1 },
+        { t: 0.5, rightHandPull: 0.55, leftHandPull: 0.18, rightKneePull: 0.52, leftKneePull: 0.52, headTilt: 0.05, barTilt: 0.04, eyeLookX: 0.25, eyeLookY: 0.28 },
+        { t: 1.0, rightHandPull: 0.55, leftHandPull: 0.18, rightKneePull: 0.12, leftKneePull: 0.12, headTilt: 0.05, barTilt: 0.04, eyeLookX: 0.25, eyeLookY: 0.1 }
+      ]});
+      MarionetteModel.registerPreset('balletBalance', { duration: 3000, loop: true, keyframes: [
+        { t: 0.0, rightHandPull: 0.3, leftHandPull: 0.3, rightKneePull: 0.78, leftKneePull: 0.06, headTilt: 0.1, barTilt: -0.05, eyeLookX: 0.0, eyeLookY: 0.0 },
+        { t: 0.5, rightHandPull: 0.3, leftHandPull: 0.3, rightKneePull: 0.78, leftKneePull: 0.06, headTilt: 0.1, barTilt: 0.06, eyeLookX: 0.0, eyeLookY: 0.0 },
+        { t: 1.0, rightHandPull: 0.3, leftHandPull: 0.3, rightKneePull: 0.78, leftKneePull: 0.06, headTilt: 0.1, barTilt: -0.05, eyeLookX: 0.0, eyeLookY: 0.0 }
+      ]});
+      // 本まわりの動き（チャッピー提案・2026-12-01『月明かりの台所』用に実装）
+      MarionetteModel.registerPreset('think', { duration: 2800, loop: true, keyframes: [
+        { t: 0.0, headTilt: 0.0, eyeLookX: 0.0, eyeLookY: 0.05 },
+        { t: 0.3, headTilt: 0.16, eyeLookX: 0.18, eyeLookY: 0.32 },
+        { t: 0.65, headTilt: 0.12, eyeLookX: 0.22, eyeLookY: 0.28 },
+        { t: 1.0, headTilt: 0.0, eyeLookX: 0.0, eyeLookY: 0.05 }
+      ]});
+      MarionetteModel.registerPreset('bookHold', { duration: 2400, loop: true, keyframes: [
+        { t: 0.0, rightHandPull: 0.38, leftHandPull: 0.38, headTilt: 0.0, eyeLookY: 0.1 },
+        { t: 0.35, rightHandPull: 0.55, leftHandPull: 0.55, headTilt: 0.04, eyeLookY: 0.18 },
+        { t: 0.75, rightHandPull: 0.55, leftHandPull: 0.55, headTilt: 0.04, eyeLookY: 0.18 },
+        { t: 1.0, rightHandPull: 0.38, leftHandPull: 0.38, headTilt: 0.0, eyeLookY: 0.1 }
+      ]});
+      MarionetteModel.registerPreset('bookTake', { duration: 1800, loop: false, keyframes: [
+        { t: 0.0, rightHandPull: 0.15, leftHandPull: 0.15, eyeLookY: 0.0 },
+        { t: 0.35, rightHandPull: 0.75, leftHandPull: 0.6, eyeLookY: -0.2, headTilt: -0.04 },
+        { t: 0.65, rightHandPull: 0.55, leftHandPull: 0.55, eyeLookY: 0.1 },
+        { t: 1.0, rightHandPull: 0.5, leftHandPull: 0.5, eyeLookY: 0.15, headTilt: 0.02 }
+      ]});
+      MarionetteModel.registerPreset('bookOpen', { duration: 2000, loop: false, keyframes: [
+        { t: 0.0, rightHandPull: 0.5, leftHandPull: 0.5, eyeLookY: 0.1 },
+        { t: 0.4, rightHandPull: 0.34, leftHandPull: 0.34, eyeLookY: 0.25, headTilt: 0.05 },
+        { t: 0.8, rightHandPull: 0.36, leftHandPull: 0.32, eyeLookY: 0.28, headTilt: 0.05 },
+        { t: 1.0, rightHandPull: 0.36, leftHandPull: 0.32, eyeLookY: 0.28, headTilt: 0.05 }
+      ]});
+      MarionetteModel.registerPreset('pageTurn', { duration: 1400, loop: false, keyframes: [
+        { t: 0.0, rightHandPull: 0.4, leftHandPull: 0.35, eyeLookX: 0.0, eyeLookY: 0.25 },
+        { t: 0.35, rightHandPull: 0.72, leftHandPull: 0.35, eyeLookX: 0.2, eyeLookY: 0.2 },
+        { t: 0.65, rightHandPull: 0.45, leftHandPull: 0.35, eyeLookX: 0.05, eyeLookY: 0.25 },
+        { t: 1.0, rightHandPull: 0.4, leftHandPull: 0.35, eyeLookX: 0.0, eyeLookY: 0.25 }
+      ]});
+      MarionetteModel.registerPreset('bookClose', { duration: 1600, loop: false, keyframes: [
+        { t: 0.0, rightHandPull: 0.36, leftHandPull: 0.32, eyeLookY: 0.25 },
+        { t: 0.4, rightHandPull: 0.5, leftHandPull: 0.5, eyeLookY: 0.15 },
+        { t: 0.75, rightHandPull: 0.42, leftHandPull: 0.42, eyeLookY: 0.1 },
+        { t: 1.0, rightHandPull: 0.2, leftHandPull: 0.2, eyeLookY: 0.05 }
+      ]});
+      MarionetteModel.registerPreset('writeNote', { duration: 2600, loop: true, keyframes: [
+        { t: 0.0, rightHandPull: 0.45, leftHandPull: 0.3, headTilt: 0.08, eyeLookY: 0.35 },
+        { t: 0.25, rightHandPull: 0.58, leftHandPull: 0.3, headTilt: 0.08, eyeLookY: 0.35 },
+        { t: 0.5, rightHandPull: 0.45, leftHandPull: 0.3, headTilt: 0.08, eyeLookY: 0.35 },
+        { t: 0.75, rightHandPull: 0.58, leftHandPull: 0.3, headTilt: 0.08, eyeLookY: 0.35 },
+        { t: 1.0, rightHandPull: 0.45, leftHandPull: 0.3, headTilt: 0.08, eyeLookY: 0.35 }
+      ]});
+      MarionetteModel.registerPreset('teaSip', { duration: 2400, loop: false, keyframes: [
+        { t: 0.0, rightHandPull: 0.15, leftHandPull: 0.15, headTilt: 0.0 },
+        { t: 0.35, rightHandPull: 0.85, leftHandPull: 0.15, headTilt: -0.05, eyeLookY: 0.05 },
+        { t: 0.6, rightHandPull: 0.85, leftHandPull: 0.15, headTilt: -0.05, eyeLookY: 0.05 },
+        { t: 1.0, rightHandPull: 0.15, leftHandPull: 0.15, headTilt: 0.0 }
+      ]});
+      // 向き・長編用の動き（2026-12-03『七つのしおり』組み込み時に実装。仕様ドラフトB節）
+      MarionetteModel.registerPreset('turnLeft', { duration: 1800, loop: false, keyframes: [
+        { t: 0.0, barX: 0.0, barTilt: 0.0, headTilt: 0.0, eyeLookX: 0.0 },
+        { t: 0.4, barX: -0.35, barTilt: -0.1, headTilt: -0.3, eyeLookX: -0.6 },
+        { t: 1.0, barX: -0.35, barTilt: -0.1, headTilt: -0.3, eyeLookX: -0.6 }
+      ]});
+      MarionetteModel.registerPreset('turnRight', { duration: 1800, loop: false, keyframes: [
+        { t: 0.0, barX: 0.0, barTilt: 0.0, headTilt: 0.0, eyeLookX: 0.0 },
+        { t: 0.4, barX: 0.35, barTilt: 0.1, headTilt: 0.3, eyeLookX: 0.6 },
+        { t: 1.0, barX: 0.35, barTilt: 0.1, headTilt: 0.3, eyeLookX: 0.6 }
+      ]});
+      MarionetteModel.registerPreset('turnFront', { duration: 1200, loop: false, keyframes: [
+        { t: 0.0, barX: 0.0, barTilt: 0.0, headTilt: 0.0, eyeLookX: 0.0, eyeLookY: 0.0 },
+        { t: 1.0, barX: 0.0, barTilt: 0.0, headTilt: 0.0, eyeLookX: 0.0, eyeLookY: 0.0 }
+      ]});
+      MarionetteModel.registerPreset('leanIn', { duration: 2400, loop: false, keyframes: [
+        { t: 0.0, barPitch: 0.0, barY: 0.0, eyeLookY: 0.0 },
+        { t: 0.35, barPitch: 0.55, barY: 0.18, eyeLookY: 0.4 },
+        { t: 0.8, barPitch: 0.55, barY: 0.18, eyeLookY: 0.4 },
+        { t: 1.0, barPitch: 0.3, barY: 0.1, eyeLookY: 0.25 }
+      ]});
+      MarionetteModel.registerPreset('searchShelf', { duration: 3200, loop: true, keyframes: [
+        { t: 0.0, rightHandPull: 0.3, eyeLookY: -0.5, headTilt: 0.05 },
+        { t: 0.25, rightHandPull: 0.55, eyeLookY: -0.45, headTilt: 0.05 },
+        { t: 0.5, rightHandPull: 0.35, eyeLookY: -0.55, headTilt: 0.03 },
+        { t: 0.75, rightHandPull: 0.55, eyeLookY: -0.45, headTilt: 0.05 },
+        { t: 1.0, rightHandPull: 0.3, eyeLookY: -0.5, headTilt: 0.05 }
+      ]});
+      MarionetteModel.registerPreset('holdChest', { duration: 3000, loop: true, keyframes: [
+        { t: 0.0, rightHandPull: 0.62, leftHandPull: 0.58, barX: -0.05 },
+        { t: 0.5, rightHandPull: 0.62, leftHandPull: 0.58, barX: 0.05 },
+        { t: 1.0, rightHandPull: 0.62, leftHandPull: 0.58, barX: -0.05 }
+      ]});
+      MarionetteModel.registerPreset('hop', { duration: 900, loop: false, keyframes: [
+        { t: 0.0, barY: 0.0 },
+        { t: 0.3, barY: -0.3 },
+        { t: 0.5, barY: 0.0 },
+        { t: 0.7, barY: -0.3 },
+        { t: 1.0, barY: 0.0 }
+      ]});
+      MarionetteModel.registerPreset('lookBack', { duration: 2400, loop: false, keyframes: [
+        { t: 0.0, headTilt: 0.0, eyeLookX: 0.0, rightHandPull: 0.2 },
+        { t: 0.35, headTilt: 0.42, eyeLookX: 0.8, rightHandPull: 0.45 },
+        { t: 0.55, headTilt: 0.42, eyeLookX: 0.8, rightHandPull: 0.25 },
+        { t: 0.75, headTilt: 0.42, eyeLookX: 0.8, rightHandPull: 0.45 },
+        { t: 1.0, headTilt: 0.42, eyeLookX: 0.8, rightHandPull: 0.3 }
+      ]});
+      MarionetteModel.playPreset('windowSit');
+    } catch(e) {}
+  }
+  sit();
+})();
+
+</script>
+<script>
+const PROG = [
+ {
+  "type": "step",
+  "go": "窓辺（立つ）",
+  "cam": "正面→右",
+  "t": "あ、いらっしゃい。外の雨、夕方になって少しだけ静かになったね"
+ },
+ {
+  "type": "step",
+  "go": "棚の前",
+  "cam": "右→正面",
+  "t": "ねえ、今日はね、いつもの音楽の本でも、アイドルの本でもない……ちょっと不思議なものを2つ見つけたんだよ"
+ },
+ {
+  "type": "step",
+  "go": "本「世界の無響室」",
+  "show": "img-cover.webp",
+  "t": "ひとつめは、この分厚い記録本。『世界の無響室』って書いてあるの。工場や研究所にある、音の実験室の記録なんだって"
+ },
+ {
+  "type": "step",
+  "go": "部屋の中央",
+  "t": "もうひとつはね、この本のあいだにそっと挟まっていた、古い映写機用のフィルム。『音のない部屋の帰り道』っていう題名がついていたよ"
+ },
+ {
+  "type": "step",
+  "t": "なんだかすごく気になって、さっき映写機にセットしてみたんだ。雨の夕方にぴったりな物語みたいだから、一緒に観ていかない？"
+ },
+ {
+  "type": "step",
+  "cam": "左",
+  "t": "ほら、壁のほうを向いてみて。今からランプを点けるよ……カチッ、ってね"
+ },
+ {
+  "type": "step",
+  "t": "（古い映写機がカタカタと優しい音を立てて回りはじめ、図書室の壁に淡い四角い光が浮かび上がる）"
+ },
+ {
+  "type": "step",
+  "cam": "正面",
+  "t": "映っているのは、ひとりの女子高生と、11歳くらいの小さな男の子。お姉ちゃんと弟みたいだね"
+ },
+ {
+  "type": "step",
+  "show": "img-film-anechoic.webp",
+  "t": "わあ……見て。ふたりが立っている部屋、壁も天井も床も、ぜんぶギザギザのくさびみたいな形でびっしり覆われているよ"
+ },
+ {
+  "type": "step",
+  "t": "記録本によるとね、ここが『無響室』っていう部屋なんだって。弟くんの自由研究の見学会に、お姉ちゃんが付き添って来たみたい"
+ },
+ {
+  "type": "step",
+  "t": "ここはね、掃除機のモーターとか、車の部品とか、マイクの小さな雑音を測るためだけに作られた、工業用の実験室なの"
+ },
+ {
+  "type": "step",
+  "t": "ギザギザの吸音材が、部屋の中の音を99.9％以上ぜんぶ吸い込んじゃうんだって。華やかなライブ会場とは、まるっきり真逆の場所だよね"
+ },
+ {
+  "type": "step",
+  "t": "ほら、壁の中の男の子が、おそるおそる自分の両手を見てるよ。お姉ちゃんが『叩いてみなよ』って笑いかけてる"
+ },
+ {
+  "type": "step",
+  "t": "少年『……いくよ。せーの』――パチッ"
+ },
+ {
+  "type": "step",
+  "show": "img-film-anechoic.webp",
+  "t": "……えっ。今の音、聞こえた？ 『パチッ』って鳴った瞬間に、しっぽも余韻もなにもなく、ぷつんと消えちゃったよ"
+ },
+ {
+  "type": "step",
+  "t": "女子高生『うわ、すご……！ 声を出しても壁から返ってこないね。なんか、耳の奥がシーンってする』"
+ },
+ {
+  "type": "step",
+  "t": "歓声も、拍手も、自分の声の響きさえも返ってこない部屋。ねえ、あなただったら、こんな無響室に入ったらどう感じるかな？"
+ },
+ {
+  "type": "choice",
+  "aLabel": "音が消えちゃうの、すごくさびしそう",
+  "bLabel": "余計な雑音がなくて落ち着くかも",
+  "a": [
+   {
+    "t": "うん、私もまったく同じことを思ったよ。誰にも届かないみたいで、世界一さびしい部屋に思えるよね"
+   },
+   {
+    "t": "……でもね、映写機の中の男の子は、ちょっと意外な言葉を口にしたんだよ"
+   }
+  ],
+  "b": [
+   {
+    "t": "わあ、なるほどね……！ 静かすぎて落ち着くっていう感じ方もあるんだね"
+   },
+   {
+    "t": "実はね、映写機の中の11歳の男の子も、最初はあなたとよく似たことをつぶやいたんだよ"
+   }
+  ]
+ },
+ {
+  "type": "step",
+  "t": "少年『……ねえ、お姉ちゃん。僕、この部屋ちょっと好きかも』"
+ },
+ {
+  "type": "step",
+  "t": "女子高生『えっ、ほんとに？ お姉ちゃんはちょっと息苦しいくらいなんだけど』"
+ },
+ {
+  "type": "step",
+  "t": "少年『だってさ……ここなら、変な声を出しても誰にも届かないじゃん。音を外しても、間違えても、響かないから誰にも笑われないでしょ』"
+ },
+ {
+  "type": "step",
+  "t": "……あ。お姉ちゃんの笑顔が、ふっと止まったよ"
+ },
+ {
+  "type": "step",
+  "t": "少年『学校の合唱もさ、どうせ僕なんかが声を出しても浮くだけだし。最初から音を出さない方が、安全なんだよ』"
+ },
+ {
+  "type": "step",
+  "t": "11歳くらいの頃って、周りの目が急に気になりだして、心に固い盾をかまえたくなっちゃうこと、あるよね……"
+ },
+ {
+  "type": "step",
+  "t": "お姉ちゃんは、弟くんのパーカーの袖をそっと見つめてる。何か言ってあげたいのに、言葉を探しているみたい"
+ },
+ {
+  "type": "step",
+  "t": "でもね……私にはわかるよ。お姉ちゃんの目の奥にも、弟くんとは少し違う『静かなさびしさ』が揺れているんだ"
+ },
+ {
+  "type": "step",
+  "cam": "正面→右",
+  "t": "（窓の外で、雨粒がガラスをひとすじ伝い落ちる）"
+ },
+ {
+  "type": "step",
+  "cam": "右→正面",
+  "t": "そのとき、無響室の出口のそばに貼ってあった説明パネルを、お姉ちゃんが指さしたよ"
+ },
+ {
+  "type": "step",
+  "t": "ちょうど私の手元にある記録本にも、同じことが書いてあるんだ。いちばん後ろの章を開いてみるね"
+ },
+ {
+  "type": "step",
+  "t": "女子高生『ねえ、ここ見て。無響室ってね、音を殺すために作られた部屋じゃないんだって』"
+ },
+ {
+  "type": "step",
+  "t": "女子高生『ごまかしのない「素の1音」がどんな音なのか、きちんと向き合って確かめるために、いったん周りの音をぜんぶ消すんだってさ』"
+ },
+ {
+  "type": "step",
+  "t": "少年『……素の1音？』"
+ },
+ {
+  "type": "step",
+  "show": "img-diagram.webp",
+  "t": "女子高生『うん。でもね、もっとすごいことが下に書いてあるよ。音響の専門家たちが、この無響室で実験をして気づいたことなんだって』"
+ },
+ {
+  "type": "step",
+  "t": "普段、私たちが『いい音楽だな』『心が震えたな』って感じる音はね、歌う人の喉やスピーカーから真っ直ぐ飛んできた音――『直接音』だけじゃないんだよ"
+ },
+ {
+  "type": "step",
+  "t": "無響室の中でどんなに綺麗な楽器を鳴らしても、人はそれを『冷たくて、さびしい音だ』と感じてしまうんだって"
+ },
+ {
+  "type": "step",
+  "show": "img-diagram.webp",
+  "t": "壁にぶつかって、天井に跳ねて、そこにいる誰かの体に当たって、ほんの少し遅れて重なり合う『反射音』――つまり、誰かが受け止めて跳ね返してくれた音が混ざって、はじめてあたたかい音楽になるんだよ"
+ },
+ {
+  "type": "step",
+  "t": "女子高生『だってさ……「音は、ひとりでは響けない」んだって』"
+ },
+ {
+  "type": "step",
+  "t": "世界一さびしいはずの無響室はね、誰かが聴いて受け止めてくれることの尊さを、いちばん静かに証明してくれる部屋だったんだよ"
+ },
+ {
+  "type": "step",
+  "t": "弟くんが、ゆっくりまばたきをして、パネルの図をじっと見つめているよ"
+ },
+ {
+  "type": "step",
+  "t": "少年『……へえ。誰かに当たって返ってこないと、音楽にならないんだ』"
+ },
+ {
+  "type": "step",
+  "t": "無響室の分厚い扉をぎぃっと開けて、ふたりは外のロビーへ出たよ。とたんに、雨の音と、遠くの話し声がふわっと戻ってきたんだ"
+ },
+ {
+  "type": "step",
+  "go": "窓辺（座る）",
+  "show": "img-lobby.webp",
+  "t": "女子高生『ふう、やっぱり音があるってほっとするね。ねえ、自由研究のまとめ書く前に、ちょっとだけお姉ちゃんの好きなグループの話、聞いてくれる？』"
+ },
+ {
+  "type": "step",
+  "t": "少年『え、また「うっか」の話？ 前に名前だけ聞いたことあるよ』"
+ },
+ {
+  "type": "step",
+  "t": "女子高生『そう、ukka！ 読み方ちゃんと覚えててえらい！ 「ゆっか」じゃなくて「うっか」だよ』"
+ },
+ {
+  "type": "step",
+  "show": "img-lobby.webp",
+  "t": "女子高生『さっき無響室で「素の1音」って言葉を読んだときね、真っ先に思い出したんだよ。ukkaの10年間のことを』"
+ },
+ {
+  "type": "step",
+  "go": "棚の前",
+  "cam": "左",
+  "t": "ほら、お姉ちゃんが話し始めると、この図書室の棚に並んでいるukkaの記録の本たちも、静かに耳をすませているみたいだよ"
+ },
+ {
+  "type": "step",
+  "t": "女子高生『ukkaはね、2015年の夏に「桜エビ〜ず」っていう名前で始まったの。村星りじゅさんと茜空さんは、そのときまだ中学1年生――12歳だったんだよ』"
+ },
+ {
+  "type": "step",
+  "cam": "正面",
+  "t": "女子高生『それにね、翌年の2016年1月に加わった芹澤もあさんなんて、なんと当時9歳！ 今のあんたより小さかったんだよ』"
+ },
+ {
+  "type": "step",
+  "t": "少年『えっ、9歳！？ 僕より2つも下じゃん……それでステージに立ってたの？』"
+ },
+ {
+  "type": "step",
+  "show": "img-collage.webp",
+  "t": "女子高生『そう。しかも2018年からは「12ヶ月連続新曲リリース」っていうすごい挑戦をしてね。毎月1曲ずつ、「リンドバーグ」とか「キラキラ」とか「それは月曜日の9時のように」とか、ごまかしのない「素の1音」をずっと磨き続けたんだ』"
+ },
+ {
+  "type": "step",
+  "t": "女子高生『それが2ndアルバムの「octave」になって、たくさんの人に届いて……2019年11月16日に、蛹から蝶へ「羽化」する願いを込めて「ukka」に改名したんだよ』"
+ },
+ {
+  "type": "step",
+  "t": "女子高生『お姉ちゃんがいちばん好きなエピソード、教えてあげようか。2021年にオーディションで結城りなさんと葵るりさんが入ったときのこと』"
+ },
+ {
+  "type": "step",
+  "t": "女子高生『結城りなさんは芸能活動が初めてで、しかも芹澤もあさんより2学年も年上だったんだって。立場が逆だと気まずくなりそうでしょ？』"
+ },
+ {
+  "type": "step",
+  "t": "女子高生『でも9歳から歩んできた芹澤もあさんが、「わからないことありますか？」ってそっと寄り添ってくれたんだって。その優しさがあったから、2022年11月16日の「青春小節」でのメジャーデビューにも、2023年末の宮沢友（LYSLIY）さんと若菜こはるさんの合流にもつながっていったの』"
+ },
+ {
+  "type": "step",
+  "t": "少年『へえ……年が違っても、ちゃんと支え合ってたんだね』"
+ },
+ {
+  "type": "step",
+  "show": "img-collage.webp",
+  "t": "女子高生『去年の秋にはね、結城りなさんが「KUNOICHI」っていうすごく険しいステージに挑んだとき、メンバー6人が手作りの応援グッズを贈って、葵るりさんと芹澤もあさんが現場で叫んで応援して、見事に1stステージを突破したんだよ』"
+ },
+ {
+  "type": "step",
+  "t": "女子高生『極めつけは2025年12月6日の「ALLOUT 3rd」。恵比寿ザ・ガーデンホールで、セットリストも衣装も演出も9割以上を7人自身で作って、約7時間かけて全69曲を歌い切ったの』"
+ },
+ {
+  "type": "step",
+  "t": "女子高生『途中でね、椅子に座って伴奏も振付もないアカペラで「Tokyo Landed Girl」を歌った瞬間があったんだって。何の飾りもない「素の声」だけで勝負できるくらい、10年間ずっと磨き続けてきたんだよ』"
+ },
+ {
+  "type": "step",
+  "t": "女子高生『10周年のアルバム「青春小節〜約束と衝動〜」に入っている「Aonity」っていう曲があるんだけどね、7人それぞれがすごくいい言葉を残してるの』"
+ },
+ {
+  "type": "step",
+  "t": "ねえ、この『Aonity』の歌詞の中で、さっきまで自信をなくしていた11歳の弟くんの心に、いちばん最初に刺さったのはどの言葉だったと思う？"
+ },
+ {
+  "type": "choice",
+  "aLabel": "若菜こはるさんが選んだ「防護盾」の歌詞",
+  "bLabel": "結城りなさんが選んだ「やり残したこと」の歌詞",
+  "a": [
+   {
+    "t": "うん、ぴったりだね。若菜こはるさんを奮い立たせた『構えた防護盾 その覗き穴から未来なんて見えはしないんだ』っていうフレーズだよ"
+   },
+   {
+    "t": "弟くん、『うわ……なんか僕のこと見られてるみたいだ』って、耳まで赤くしてつぶやいたんだ"
+   }
+  ],
+  "b": [
+   {
+    "t": "わあ、素敵な選び方だね。結城りなさんの背中を押した『今日まででやり残したこと それをさ それをさ 未来と呼んでみようか』っていうフレーズだよ"
+   },
+   {
+    "t": "弟くん、『できなかったことを未来って呼んでいいなんて、なんかズルいな……』って、少しだけ目を丸くしたんだ"
+   }
+  ]
+ },
+ {
+  "type": "step",
+  "t": "女子高生『ほかにもね、芹澤もあさんがハッとした「損得なんて覚えて何を得た」とか、宮沢友（LYSLIY）さんの心に刺さった「似てるけど違う 二度とない今日を 手放しで喜べる僕らでいたいね」とか』"
+ },
+ {
+  "type": "step",
+  "t": "女子高生『若菜こはるさんの「構えた防護盾 その覗き穴から未来なんて見えはしないんだ」も、結城りなさんの「今日まででやり残したこと それをさ それをさ 未来と呼んでみようか」も。全部、うまくいかない日も知ってる人たちの言葉なんだよ』"
+ },
+ {
+  "type": "step",
+  "t": "女子高生『だから茜空さんが「10年アイドルをやってみて感じたことは、アイドルって最高だな」って晴れやかに笑えたんだと思う。村星りじゅさんも、12歳からの歩みを抱きしめて、これからの毎日を一緒に輝かせようって言ってくれたんだよ』"
+ },
+ {
+  "type": "step",
+  "t": "女子高生『ね？ だからあんたも、無響室みたいに自分の声を閉じ込めなくていいんだよ。うまく出なくても、誰かに届けばちゃんと響くから』"
+ },
+ {
+  "type": "step",
+  "t": "お姉ちゃんはそう言って、弟くんの頭をぽんっと軽く叩いて笑ったよ。――ふつうの物語なら、ここで『弟が元気になってよかったね』でおしまいかもしれないよね"
+ },
+ {
+  "type": "step",
+  "t": "……でもね、このフィルムには、まだ続きがあったんだ。外に出たところで、11歳の弟くんが、ぴたりと足を止めたんだよ"
+ },
+ {
+  "type": "step",
+  "t": "少年『……ねえ、お姉ちゃん』"
+ },
+ {
+  "type": "step",
+  "t": "女子高生『ん？ どうしたの、忘れ物？』"
+ },
+ {
+  "type": "step",
+  "t": "少年『僕を元気づけるために、いっぱい話してくれたんでしょ。ありがとう。……でもさ、本当は、お姉ちゃんの方がずっと寂しかったんじゃないの？』"
+ },
+ {
+  "type": "step",
+  "show": "img-earphone.webp",
+  "t": "少年『僕、ずっと気づいてたよ。5月のKanadevia Hallのライブから帰ってきたあと、お姉ちゃん、部屋でイヤホン外したときに、さっきの無響室みたいな顔をしてたでしょ』"
+ },
+ {
+  "type": "step",
+  "t": "お姉ちゃんの肩が、びくりと小さく揺れたよ。いつも明るいお姉ちゃんが、言葉を失って立ち尽くしているの"
+ },
+ {
+  "type": "step",
+  "cam": "正面→右",
+  "t": "女子高生『……ばれたか。あんた、そんなとこ見てたんだ』"
+ },
+ {
+  "type": "step",
+  "cam": "右→正面",
+  "t": "女子高生『……うん。7人がそれぞれの新しい場所へ歩き出したこと、すごく嬉しいし応援してるのにね。ときどき、あの7人の声や景色が、無響室みたいに遠くへ吸い込まれて消えちゃうのかなって……ちょっとだけ、怖かったんだ』"
+ },
+ {
+  "type": "step",
+  "t": "強がっていたお姉ちゃんの声は、さっきまでよりずっと小さくて、雨の音に紛れそうなくらい震えていたよ"
+ },
+ {
+  "type": "step",
+  "show": "img-memo.webp",
+  "t": "するとね、弟くんがパーカーのポケットから、くしゃくしゃに折った1枚のメモを取り出したんだよ"
+ },
+ {
+  "type": "step",
+  "t": "女子高生『えっ……それ、なに？』"
+ },
+ {
+  "type": "step",
+  "t": "少年『お姉ちゃんがいっつも見てる「ukkaを楽しむ」のサイト、僕もこっそり横から見てメモしてたんだよ！ ほら、7人とも、ぜんぜん消えてなんかないじゃん！』"
+ },
+ {
+  "type": "step",
+  "t": "少年『芹澤もあさんは12月2日に新しいレーベル「.MUSE」の第一弾で発表されたし、妹さんたちとの「芹澤3姉妹」だってやってるでしょ！』"
+ },
+ {
+  "type": "step",
+  "show": "img-memo.webp",
+  "t": "少年『宮沢友（LYSLIY）さんは12月4日に「LYSLIY」っていう新しいグループで発表されたばっかりで、もうすぐ品川ステラボールでステージに立つんでしょ？』"
+ },
+ {
+  "type": "step",
+  "t": "少年『結城りなさんは「ukkaギター部」からつながった「りななの」で吉祥寺や渋谷で弾き語りするし、5月の私立恵比寿中学さんとのツーマンで結んだ縁が、恵比寿の音楽イベント「FRIEFES Vol.03」にも続いてるって書いてあったよ！』"
+ },
+ {
+  "type": "step",
+  "t": "少年『村星りじゅさんは運転免許を取って世界を広げながら、結城りなさんと同じ舞台に立つし、葵るりさんは朗読劇「遠くで水の音がする」で声を届けるんでしょ。茜空さんも若菜こはるさんも、それぞれの言葉と歩幅で今日を進んでるじゃん！』"
+ },
+ {
+  "type": "step",
+  "t": "さっきまでクラスで声も出せなかった11歳の弟くんがね、息を切らしながら、お姉ちゃんよりずっと大きな声で言い切ったんだよ"
+ },
+ {
+  "type": "step",
+  "t": "少年『僕、今日わかったよ。無響室みたいに吸い込まれてなんかない。お姉ちゃんがずっと受け止めて、僕にまで話してくれたから、今、僕の中にもちゃんと音が跳ね返ってるんだもん！』"
+ },
+ {
+  "type": "step",
+  "t": "少年『お姉ちゃんが前に教えてくれたでしょ？ 5月のKanadevia Hallで、葵るりさんが笑顔で言った「帰るまでがライブ」って言葉。――じゃあ、お姉ちゃんが僕に教えてくれた今日だって、まだライブの帰り道じゃん！』"
+ },
+ {
+  "type": "step",
+  "go": "窓辺（立つ）",
+  "cam": "正面→右",
+  "weather": "星空",
+  "show": "img-road.webp",
+  "t": "その瞬間、窓の外の雨がすっと上がって、雲の切れ間から星空がこぼれ落ちたんだよ"
+ },
+ {
+  "type": "step",
+  "t": "少年が、少し照れながら、でも今度は迷わずに両手を叩いたの――パチン！ って。今度は消えなかった。雨上がりの夜空の下で、やわらかく響いて、お姉ちゃんの胸の奥まで届いたんだ"
+ },
+ {
+  "type": "step",
+  "t": "女子高生『……ばか。お姉ちゃんに泣かせるようなこと言わないでよ。……ありがとう、帰り道、一緒に歌いながら帰ろっか』"
+ },
+ {
+  "type": "step",
+  "cam": "右→正面",
+  "t": "（映写機のリールがカタ……と静かに止まり、壁の光がゆっくりと図書室のあたたかなランプの色へ溶けていく）"
+ },
+ {
+  "type": "step",
+  "show": "img-road.webp",
+  "t": "……ねえ。水たまりに映った七色の光、きれいだったね。青、ターコイズ、黄色、赤、ラベンダー、オレンジ、そして白――7人のペンライトカラーみたいに、ぜんぶ重なり合ってた"
+ },
+ {
+  "type": "step",
+  "go": "部屋の中央",
+  "t": "さっきまで自信がなくて、自分の声を消してしまいたかった弟くんが、お姉ちゃんの受け止めていた音をもらって、逆にいちばん温かな『反射音』になって返してあげたんだね"
+ },
+ {
+  "type": "step",
+  "t": "『帰るまでがライブ』っていう言葉、ほんとうに音の仕組みそのままだったんだよ"
+ },
+ {
+  "type": "step",
+  "t": "ステージの音が止んだあとも、帰り道で、おうちで、誰かに話した瞬間に、そして今この静かな図書室で、心の中で何度も跳ね返って鳴り続けているなら――そのライブは、まだぜんぜん終わっていない残響なんだよ"
+ },
+ {
+  "type": "step",
+  "t": "……ねえ。長いフィルムを最後まで一緒に観てくれてありがとう。いま、あなたの胸の奥には、どんな響きが残っているかな？"
+ },
+ {
+  "type": "choice",
+  "aLabel": "すごくあたたかい音が返ってきたよ",
+  "bLabel": "また7人の歌を聴きたくなったよ",
+  "a": [
+   {
+    "t": "わあ……よかった！ あなたの心にちゃんと跳ね返ったなら、この映写機も、記録本も、きっとすごく喜んでいるよ"
+   }
+  ],
+  "b": [
+   {
+    "t": "ふふ、私も！ すぐそこの棚に『octave』も『青春小節』も『青春小節〜約束と衝動〜』もぜんぶ並んでいるから、あとで一緒に開こうね"
+   }
+  ]
+ },
+ {
+  "type": "step",
+  "t": "そしてね、この図書室にとっていちばん大事な『音を跳ね返してくれる存在』は、いま目の前にいる、あなたのことなんだよ"
+ },
+ {
+  "type": "step",
+  "t": "どんなに立派な記録本も、どんなに綺麗なライブの記憶も、誰もページを開かなければ、無響室みたいに静かなまま眠っているだけだから"
+ },
+ {
+  "type": "step",
+  "t": "あなたが今日ここに立ち寄って、言葉を拾って、思い出をちょっとだけ揺らしてくれたから、7人の10年と、それぞれの『今』が、また新しく響き始めたんだよ"
+ },
+ {
+  "type": "step",
+  "go": "棚の前",
+  "cam": "左",
+  "t": "ほら、記録本『世界の無響室』は、ukkaの本のいちばん隣に戻しておくね。いちばん真逆の部屋の本が、いちばん近くで響きを守ってくれる気がするから"
+ },
+ {
+  "type": "step",
+  "go": "窓辺（座る）",
+  "cam": "正面→右",
+  "t": "ここは無響室じゃないよ。7人の10年と、それぞれの『今』と、お姉ちゃんと弟くんの帰り道と、あなたの記憶がいくつも重なって響き合う部屋だから"
+ },
+ {
+  "type": "step",
+  "cam": "右→正面",
+  "t": "もしまた、少しだけ寂しくなる雨の夕方に出会ったら、いつでもこの図書室へおいでね"
+ },
+ {
+  "type": "step",
+  "t": "……耳をすませてみて。ほら、今日のあなたの心にも、やさしい残響が返ってきてるでしょ？ またいつでも、聴きに来てね"
+ },
+ {
+  "type": "step"
+ }
+];
+const doll = document.getElementById('doll');
+const lineEl = document.getElementById('line');
+const choicesEl = document.getElementById('choices');
+const filmEl = document.getElementById('film');
+const filmImg = document.getElementById('film-img');
+const wrap = document.getElementById('stage-wrap');
+const GO = { '窓辺（立つ）':'56%', '窓辺（座る）':'56%', '棚の前':'4%', '部屋の中央':'30%', '本「世界の無響室」':'14%' };
+let flat = [], idx = 0, timer = null;
+
+function expand(nodes){
+  const out = [];
+  nodes.forEach(n => {
+    if(n.type === 'step') out.push(n);
+    else out.push({type:'choice', aLabel:n.aLabel, bLabel:n.bLabel, a:n.a, b:n.b});
+  });
+  return out;
+}
+flat = expand(PROG);
+
+function cam(c){
+  if(!c) return;
+  const to = c.includes('→') ? c.split('→').pop() : c;
+  if(to === '左') wrap.style.transform = 'scale(1.13) translateX(38px)';
+  else if(to === '右') wrap.style.transform = 'scale(1.13) translateX(-38px)';
+  else wrap.style.transform = 'scale(1) translateX(0)';
+}
+function applyStep(s){
+  const M = window.MarionetteModel;
+  if(s.go && GO[s.go]) doll.style.left = GO[s.go];
+  if(M){
+    let mv = s.m;
+    if(mv === 'warm') mv = 'idle';
+    if(s.go === '窓辺（座る）') mv = 'windowSit';
+    if(mv){ try{ M.playPreset(mv); }catch(e){} }
+    if(s.e){ try{ M.setExpression(s.e); }catch(e){} }
+  }
+  cam(s.cam);
+  if(s.weather === '星空'){
+    document.getElementById('bg-starry').style.opacity = 1;
+    document.getElementById('bg-rain').style.opacity = 0;
+  }
+  if(s.show){
+    filmImg.src = s.show;
+    filmEl.className = s.show.includes('cover') ? 'portrait' : '';
+    filmEl.id = 'film';
+    filmEl.style.opacity = 1;
+  } else {
+    filmEl.style.opacity = 0;
+  }
+  lineEl.textContent = s.t || '';
+}
+function show(i){
+  idx = i;
+  clearTimeout(timer);
+  const n = flat[idx];
+  if(!n){ lineEl.textContent = '― おわり ―'; choicesEl.style.display = 'none'; filmEl.style.opacity = 0; return; }
+  if(n.type === 'choice'){
+    choicesEl.innerHTML = '';
+    choicesEl.style.display = 'flex';
+    [['a', n.aLabel, n.a], ['b', n.bLabel, n.b]].forEach(([k, label, steps]) => {
+      const b = document.createElement('button');
+      b.textContent = label;
+      b.onclick = ev => { ev.stopPropagation(); choicesEl.style.display = 'none'; runBranch(steps); };
+      choicesEl.appendChild(b);
+    });
+    timer = setTimeout(() => { if(choicesEl.style.display !== 'none'){ choicesEl.style.display = 'none'; runBranch(n.a); } }, 30000);
+    return;
+  }
+  applyStep(n);
+}
+function runBranch(steps){
+  const rest = flat.slice(idx + 1);
+  flat = flat.slice(0, idx).concat(steps.map(s => ({type:'step', ...s})), rest);
+  show(idx);
+}
+document.getElementById('player').addEventListener('click', () => {
+  if(choicesEl.style.display === 'flex') return;
+  show(idx + 1);
+});
+window.addEventListener('load', () => setTimeout(() => show(0), 600));
+</script>
+</body>
+</html>
