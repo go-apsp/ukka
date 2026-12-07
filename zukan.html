@@ -1504,6 +1504,7 @@ window.MarionetteModel = (() => {
 
 <script src="lives.js?v=1"></script>
 <script src="stories.js?v=17"></script>
+<script src="stage024.js?v=1"></script>
 <script src="news.js?v=3"></script>
 <script>
 (function(){
@@ -2557,7 +2558,7 @@ window.MarionetteModel = (() => {
     var bandDir = /^時間の演出：/m.test(story.text);
     var token = { cancelled: false, wxDirected: wxDir, bandDirected: bandDir }; ZK.token = token;
     window.__zkNewsForStory = newsForStory(story);
-    runStory(story, token).then(function(){
+    (story.id === 'anechoic-echo' && window.__zkStagePlay ? window.__zkStagePlay(token) : runStory(story, token)).then(function(){
       if(wxDir){ window.__zkWxDirected = false; try { setWx(savedWx); stars(curPeriod === 'night'); } catch(e) {} }
       window.__zkNewsForStory = null;
       if(story.id.indexOf('kitchen-') === 0) markKitchenSeen(story.id);
