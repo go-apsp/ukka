@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>ふわふわのタオル顔うずめるゲーム</title>
+<meta name="description" content="雨上がりの朝、タオルを干していたら車が水たまりをはねてくる。ふわふわのタオルに顔をうずめてかわそう。ukka『キラキラ』にちなんだ小さなゲーム。" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="ふわふわのタオル顔うずめるゲーム" />
+<meta property="og:description" content="雨上がりの朝、タオルを干していたら車が水たまりをはねてくる。ふわふわのタオルに顔をうずめてかわそう。ukka『キラキラ』にちなんだ小さなゲーム。" />
+<meta property="og:image" content="https://go-apsp.github.io/ukka/img/game-kirakira-thumb.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="ふわふわのタオル顔うずめるゲーム" />
+<meta name="twitter:description" content="雨上がりの朝、タオルを干していたら車が水たまりをはねてくる。ふわふわのタオルに顔をうずめてかわそう。ukka『キラキラ』にちなんだ小さなゲーム。" />
+<meta name="twitter:image" content="https://go-apsp.github.io/ukka/img/game-kirakira-thumb.png" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --page:#fdf3d8; --ink:#33302a; --panel:#fffdf4; --line:#33302a;
+    --accent:#ff7d9c; --accent2:#ffd23f; --sky1:#bfe9ff; --sky2:#fff3c4;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --page:#1d1a24; --ink:#f5eedd; --panel:#2a2536; --line:#f5eedd; }
+  }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--page); color:var(--ink);
+    font-family:"Zen Maru Gothic",sans-serif;
+    padding:10px 10px max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    min-height:100svh;
+  }
+  .wrap{ max-width:960px; margin:0 auto; }
+
+  /* ---------- HUD (チープ) ---------- */
+  .hud{
+    display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin-bottom:8px;
+    font-family:"DotGothic16",monospace;
+  }
+  .hud .box{
+    background:var(--panel); border:3px solid var(--line); border-radius:6px;
+    box-shadow:4px 4px 0 var(--line);
+    padding:4px 12px 6px; min-height:44px; display:flex; flex-direction:column; justify-content:center;
+  }
+  .hud .lab{ font-size:11px; letter-spacing:.12em; opacity:.75; line-height:1; }
+  .hud .val{ font-size:22px; line-height:1.15; }
+  .hud .grow{ flex:1 1 auto; }
+  #muteBtn{
+    font-family:"DotGothic16",monospace; font-size:15px; cursor:pointer;
+    background:var(--panel); color:var(--ink); border:3px solid var(--line); border-radius:6px;
+    box-shadow:4px 4px 0 var(--line); padding:6px 14px; min-height:44px; min-width:44px;
+  }
+  #muteBtn:active{ transform:translate(3px,3px); box-shadow:1px 1px 0 var(--line); }
+
+  /* ---------- Scene ---------- */
+  #scene{
+    position:relative; overflow:hidden; user-select:none; touch-action:manipulation;
+    aspect-ratio:1.5; max-height:640px; min-height:430px;
+    border:4px solid var(--line); border-radius:10px;
+    box-shadow:6px 6px 0 var(--line);
+    background:linear-gradient(180deg,#8fd4ff 0%, #bfe9ff 26%, #fff3c4 40%, #ffe9a8 40.2%, #b7e3a8 100%);
+    cursor:pointer;
+  }
+
+  /* ===== とれたての太陽（ここだけ芸術的） ===== */
+  .sun-wrap{
+    position:absolute; top:-8%; right:-6%; width:min(54%,400px); aspect-ratio:1;
+    pointer-events:none; z-index:1;
+  }
+  .sun-rays{
+    position:absolute; inset:-46%;
+    background:conic-gradient(from 0deg,
+      rgba(255,214,90,.0) 0deg, rgba(255,214,90,.95) 6deg, rgba(255,214,90,0) 13deg,
+      rgba(255,180,80,0) 22deg, rgba(255,190,90,.7) 28deg, rgba(255,180,80,0) 36deg,
+      rgba(255,230,140,0) 48deg, rgba(255,230,140,1) 54deg, rgba(255,230,140,0) 62deg,
+      rgba(255,200,90,0) 75deg, rgba(255,200,90,.8) 81deg, rgba(255,200,90,0) 89deg,
+      rgba(255,214,90,0) 102deg, rgba(255,214,90,.95) 108deg, rgba(255,214,90,0) 116deg,
+      rgba(255,180,80,0) 128deg, rgba(255,190,90,.7) 134deg, rgba(255,180,80,0) 142deg,
+      rgba(255,230,140,0) 154deg, rgba(255,230,140,1) 160deg, rgba(255,230,140,0) 168deg,
+      rgba(255,200,90,0) 181deg, rgba(255,200,90,.8) 187deg, rgba(255,200,90,0) 195deg,
+      rgba(255,214,90,0) 208deg, rgba(255,214,90,.95) 214deg, rgba(255,214,90,0) 222deg,
+      rgba(255,180,80,0) 234deg, rgba(255,190,90,.7) 240deg, rgba(255,180,80,0) 248deg,
+      rgba(255,230,140,0) 260deg, rgba(255,230,140,1) 266deg, rgba(255,230,140,0) 274deg,
+      rgba(255,200,90,0) 287deg, rgba(255,200,90,.8) 293deg, rgba(255,200,90,0) 301deg,
+      rgba(255,214,90,0) 314deg, rgba(255,214,90,.95) 320deg, rgba(255,214,90,0) 328deg,
+      rgba(255,180,80,0) 340deg, rgba(255,190,90,.7) 346deg, rgba(255,180,80,0) 354deg);
+    -webkit-mask-image:radial-gradient(circle, transparent 12%, #000 26%, transparent 84%);
+            mask-image:radial-gradient(circle, transparent 12%, #000 26%, transparent 84%);
+    filter:saturate(1.9) brightness(1.12);
+    animation:rayspin 52s linear infinite;
+  }
+  @keyframes rayspin{ to{ transform:rotate(360deg); } }
+  .sun-rays2{
+    position:absolute; inset:-30%;
+    background:repeating-conic-gradient(from 7deg,
+      rgba(255,244,190,.85) 0deg 1.6deg, rgba(255,244,190,0) 1.6deg 11deg);
+    -webkit-mask-image:radial-gradient(circle, transparent 16%, #000 30%, transparent 76%);
+            mask-image:radial-gradient(circle, transparent 16%, #000 30%, transparent 76%);
+    filter:saturate(1.6);
+    animation:rayspin-rev 84s linear infinite;
+  }
+  @keyframes rayspin-rev{ to{ transform:rotate(-360deg); } }
+  .sun-halo{
+    position:absolute; inset:-72%;
+    background:radial-gradient(circle,
+      rgba(255,250,215,1) 0%, rgba(255,228,140,.75) 30%,
+      rgba(255,196,95,.45) 52%, rgba(255,175,85,.20) 70%, rgba(255,170,80,0) 84%);
+    animation:halobreath 5.2s ease-in-out infinite;
+  }
+  @keyframes halobreath{ 0%,100%{ transform:scale(1); opacity:.95; } 50%{ transform:scale(1.11); opacity:1; } }
+  .sun-core{
+    position:absolute; inset:16%; border-radius:50%;
+    background:
+      radial-gradient(circle at 36% 32%, #fffef4 0%, #fff3b0 24%, #ffd94d 50%, #ffab2e 76%, #ff7d1f 100%);
+    box-shadow:
+      0 0 44px 18px rgba(255,230,145,.95),
+      0 0 120px 48px rgba(255,196,85,.65),
+      0 0 230px 100px rgba(255,165,70,.38),
+      inset -14px -18px 34px rgba(255,140,40,.45),
+      inset 10px 12px 26px rgba(255,255,255,.8);
+  }
+  .sun-core::after{
+    content:""; position:absolute; inset:0; border-radius:50%;
+    background:radial-gradient(circle at 68% 72%, rgba(255,255,255,0) 40%, rgba(255,120,40,.22) 100%);
+  }
+  .flare{ position:absolute; border-radius:50%; pointer-events:none; mix-blend-mode:screen; }
+  .flare.f1{ width:44%; aspect-ratio:1; left:-64%; top:62%;
+    background:radial-gradient(circle, rgba(160,220,255,.65), rgba(160,220,255,0) 70%); }
+  .flare.f2{ width:22%; aspect-ratio:1; left:-38%; top:46%;
+    background:radial-gradient(circle, rgba(255,190,220,.8), rgba(255,190,220,0) 70%); }
+  .flare.f3{ width:13%; aspect-ratio:1; left:-20%; top:37%;
+    background:radial-gradient(circle, rgba(255,255,235,1), rgba(255,255,235,0) 70%); }
+  .flare.f4{ width:30%; aspect-ratio:1; left:-88%; top:82%;
+    background:radial-gradient(circle, rgba(190,255,220,.45), rgba(190,255,220,0) 70%); }
+  .sparkle{
+    position:absolute; pointer-events:none; z-index:2;
+    width:14px; height:14px;
+    background:radial-gradient(circle,#fff 0%,#fff3b0 34%,#ffd94d 58%,rgba(255,220,120,0) 76%);
+    clip-path:polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+    filter:drop-shadow(0 0 7px rgba(255,214,90,.95));
+    animation:twinkle 2.1s ease-in-out infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{ transform:scale(.3) rotate(0deg); opacity:.3; }
+    50%{ transform:scale(1.65) rotate(45deg); opacity:1; }
+  }
+  /* コンボで増えるキラキラ（かわすたびに太陽まわりがにぎやかになる） */
+  .sparkle.combo-spark{ visibility:hidden; }
+  .sparkle.combo-spark.on{ visibility:visible; }
+  .sun-wrap{ transition:filter .5s ease; }
+  #scene.combo-hot .sun-wrap{ filter:brightness(1.13) saturate(1.18); }
+  #scene.combo-max .sun-wrap{ filter:brightness(1.24) saturate(1.32); }
+  @media (prefers-reduced-motion: reduce){
+    .sun-rays,.sun-rays2,.sun-halo,.sparkle{ animation:none; }
+  }
+  .sun-caption{
+    position:absolute; top:6px; right:12px; z-index:3; pointer-events:none;
+    font-family:"DotGothic16",monospace; font-size:12px; color:#7a4400; font-weight:700;
+    text-shadow:0 1px 0 rgba(255,255,255,.8); letter-spacing:.08em;
+  }
+
+  /* ---------- チープな背景 ---------- */
+  .house{ position:absolute; bottom:59.5%; z-index:1; }
+  .cloud{
+    position:absolute; z-index:1; background:#fff; border:3px solid #33302a; border-radius:999px;
+    height:26px; opacity:.95;
+  }
+  .cloud::before,.cloud::after{
+    content:""; position:absolute; background:#fff; border:3px solid #33302a; border-radius:50%;
+  }
+  .cloud::before{ width:34px; height:34px; left:14px; top:-20px; border-bottom-color:transparent; }
+  .cloud::after{ width:24px; height:24px; right:12px; top:-14px; border-bottom-color:transparent; }
+  .grass{ position:absolute; left:0; right:0; top:40%; bottom:0; z-index:1;
+    background:linear-gradient(180deg,#a8dd96 0%, #9fd68f 30%, #8fce7d 100%);
+    border-top:3px dashed #5d9c4e; }
+  .road-svg{ position:absolute; inset:0; width:100%; height:100%; z-index:2; }
+  .puddle{
+    position:absolute; bottom:8.2%; transform:translateX(-50%); z-index:3;
+    width:13%; height:30px; border-radius:50%;
+    background:radial-gradient(ellipse at 42% 38%, #cfeeff 0%, #7cc4ee 55%, #4d97c9 100%);
+    border:3px solid #33302a;
+  }
+  .puddle.away{ left:58%; }
+  .puddle.toward{ left:84%; }
+  .puddle::after{
+    content:""; position:absolute; left:16%; top:22%; width:34%; height:26%;
+    border-radius:50%; background:rgba(255,255,255,.75); transform:rotate(-8deg);
+  }
+  .puddle.ripple{ animation:ripple .45s ease-out; }
+  @keyframes ripple{ 0%{ transform:translateX(-50%) scale(1); } 40%{ transform:translateX(-50%) scale(1.08,.82); } 100%{ transform:translateX(-50%) scale(1); } }
+
+  /* ---------- 物干し竿とタオル ---------- */
+  .pole{ position:absolute; top:35%; width:8px; height:52%; background:#8a6b46; border:2px solid #33302a; z-index:2; }
+  .pole.l{ left:5%; } .pole.r{ left:43%; }
+  .line{ position:absolute; top:37%; left:5%; width:38.5%; height:4px; background:#33302a; z-index:2; }
+  .slots{ position:absolute; top:37%; left:7%; width:34%; z-index:2;
+    display:flex; gap:1.6%; align-items:flex-start; }
+  .slot{
+    position:relative; flex:1 1 0; aspect-ratio:.62;
+    border:3px dashed rgba(51,48,42,.4); border-radius:0 0 6px 6px;
+    background:rgba(255,255,255,.35);
+    transform-origin:top center;
+  }
+  .slot.hung{ border:3px solid #33302a; border-radius:0 0 9px 9px; animation:sway 2.6s ease-in-out infinite;
+    background-image:radial-gradient(circle, rgba(51,48,42,.13) 1.4px, transparent 1.9px);
+    background-size:7px 7px;
+    box-shadow:inset 0 -7px 0 rgba(0,0,0,.07), 2px 3px 0 rgba(51,48,42,.22); }
+  @keyframes sway{ 0%,100%{ transform:rotate(-2.4deg);} 50%{ transform:rotate(2.4deg);} }
+  .slot .stripe{ position:absolute; left:0; right:0; bottom:14%; height:16%; opacity:.85; }
+
+  /* 干してある、大きくて厚いふわふわタオル（パイル地のもこもこ縁） */
+  #bigTowel{
+    --towel:#ffffff; --towel-stripe:#ff7d9c;
+    position:absolute; left:23%; top:34%; height:20%; aspect-ratio:1.2; z-index:5;
+    transform:translate(-50%,0) rotate(0deg) scale(1,1);
+    transform-origin:50% 18%;
+    transition:transform .38s cubic-bezier(.45,.05,.35,1);
+    pointer-events:none;
+  }
+  #bigTowel svg{ display:block; width:100%; height:100%; overflow:visible;
+    filter:drop-shadow(4px 7px 0 rgba(51,48,42,.28));
+    transition:filter .25s ease; }
+  /* 干してある間は風でゆらゆら。手が触れたら止まる */
+  #scene:not(.phase-reach):not(.phase-pull):not(.phase-sunk):not(.phase-return):not(.phase-release) #bigTowel svg{
+    animation:towelsway 3.4s ease-in-out infinite; transform-origin:50% 8%;
+  }
+  @keyframes towelsway{ 0%,100%{ transform:rotate(-1.6deg);} 50%{ transform:rotate(1.6deg);} }
+  .towel-body{ fill:var(--towel); stroke:#33302a; stroke-width:4; }
+  .towel-bump{ fill:var(--towel); stroke:#33302a; stroke-width:4; }
+  .towel-stripe{ fill:var(--towel-stripe); opacity:.92; }
+  .towel-fold{ fill:rgba(51,48,42,.07); }
+  .towel-shine{ fill:rgba(255,255,255,.55); }
+  /* 顔が沈んだへこみ・鼻のふくらみ・両脇の包み込み */
+  #bigTowel .dent, #bigTowel .nosebump{
+    opacity:0; transform:scale(.72); transform-origin:120px 92px;
+    transition:opacity .22s ease .04s, transform .3s cubic-bezier(.34,1.4,.5,1) .04s;
+  }
+  #bigTowel .flap-l, #bigTowel .flap-r{
+    fill:rgba(51,48,42,.10); stroke:rgba(51,48,42,.35); stroke-width:2.5;
+    transition:transform .3s cubic-bezier(.34,1.3,.5,1);
+  }
+  #bigTowel .flap-l{ transform-origin:14px 110px; }
+  #bigTowel .flap-r{ transform-origin:226px 110px; }
+
+  .pins{ position:absolute; left:23%; top:35.6%; width:11%; height:18px; z-index:6;
+    transform:translateX(-50%); pointer-events:none;
+    transition:transform .2s cubic-bezier(.34,1.5,.5,1); }
+  .pins::before,.pins::after{ content:""; position:absolute; top:0; width:10px; height:18px;
+    background:#ffb03a; border:2.5px solid #33302a; border-radius:3px; }
+  .pins::before{ left:0; transform:rotate(-4deg); } .pins::after{ right:0; transform:rotate(4deg); }
+
+  /* ===== うずめる動きの順序 =====
+     reach: 両手をタオルへ伸ばす（タオルはまだ動かない）
+     pull : つかんで竿から外し、両手で引き下ろす
+     sunk : 顔が沈み込み、タオルがへこんで包み込む
+     return: 両手で竿へ掛け直す / release: 手を離して下ろす */
+  #scene.phase-pull #bigTowel, #scene.phase-sunk #bigTowel{
+    transform:translate(-50%,74%) rotate(-1deg) scale(1.04,1.01);
+  }
+  #scene.phase-pull #bigTowel{ transition-duration:.24s; transition-timing-function:cubic-bezier(.5,.02,.7,.6); }
+  #scene.phase-sunk #bigTowel{
+    transform:translate(-50%,77%) rotate(1deg) scale(1.11,.93);
+    transition-duration:.22s; transition-timing-function:cubic-bezier(.34,1.45,.5,1);
+  }
+  #scene.phase-sunk #bigTowel svg{ filter:drop-shadow(2px 4px 0 rgba(51,48,42,.22)); }
+  #scene.phase-sunk #bigTowel .dent{ opacity:1; transform:scale(1.06); }
+  #scene.phase-sunk #bigTowel .nosebump{ opacity:.85; transform:scale(1); }
+  #scene.phase-sunk #bigTowel .flap-l{ transform:scaleX(1.5) translateX(5px); }
+  #scene.phase-sunk #bigTowel .flap-r{ transform:scaleX(1.5) translateX(-5px); }
+  /* つかむ手は主人公の腕そのもの（#arms）。タオル側に別の手は描かない */
+  /* タオルを外すと洗濯ばさみが竿の上で跳ねる */
+  #scene.phase-pull .pins, #scene.phase-sunk .pins{ transform:translate(-50%,-5px) rotate(-3deg); }
+
+  /* ---------- 主人公 ---------- */
+  /* 主人公の体・顔はタオルの後ろ、腕だけはタオルの前。
+     腕は左右一組だけで、肩から手まで一続きに描く。第二の手は現れない */
+  #hero,#arms{
+    position:absolute; left:23%; bottom:11%; height:40%; aspect-ratio:240/340;
+    transform:translate(-50%,0); pointer-events:none;
+    transition:transform .26s ease;
+  }
+  #hero{ z-index:4; }
+  #arms{ z-index:6; }
+  #hero svg,#arms svg{ display:block; width:100%; height:100%; overflow:visible; }
+  /* 頭は首・体につながったまま、タオルへぐっと入るだけ（離れたり飛んだりしない） */
+  #hero .head{ transition:transform .26s ease; transform-origin:50% 92%; transform-box:fill-box; }
+  #scene.phase-reach #hero .head{ transform:rotate(-2deg) translateY(-2px); }
+  #scene.phase-pull #hero .head{ transform:rotate(2deg) translateY(-4px); }
+  #scene.phase-sunk #hero .head{ transform:rotate(4deg) translateY(-6px); }
+  #scene.phase-sunk #hero, #scene.phase-sunk #arms{ transform:translate(-50%,3px); }
+  .upper-l,.upper-r,.fore-l,.fore-r{
+    transition:transform .3s cubic-bezier(.34,1.2,.5,1);
+    transform-box:view-box;
+  }
+  /* 回転の中心は肩と肘。どの瞬間も肩→肘→手が一続きになる */
+  .upper-l{ transform-origin:76px 152px; }
+  .upper-r{ transform-origin:164px 152px; }
+  .fore-l{ transform-origin:76px 208px; }
+  .fore-r{ transform-origin:164px 208px; }
+  /* 普段は腕を下ろしている */
+  .upper-l{ transform:rotate(16deg); }
+  .upper-r{ transform:rotate(-16deg); }
+  .fore-l{ transform:rotate(-9deg); }
+  .fore-r{ transform:rotate(9deg); }
+  /* 1) 両手をまっすぐ伸ばして、干してあるタオルの下端へ */
+  #scene.phase-reach .upper-l, #scene.phase-return .upper-l{ transform:rotate(168deg); }
+  #scene.phase-reach .upper-r, #scene.phase-return .upper-r{ transform:rotate(-168deg); }
+  #scene.phase-reach .fore-l, #scene.phase-return .fore-l{ transform:rotate(6deg); }
+  #scene.phase-reach .fore-r, #scene.phase-return .fore-r{ transform:rotate(-6deg); }
+  #scene.phase-reach .upper-l, #scene.phase-reach .upper-r,
+  #scene.phase-reach .fore-l, #scene.phase-reach .fore-r{
+    transition-duration:.14s; transition-timing-function:cubic-bezier(.3,.7,.4,1);
+  }
+  /* 2) つかんで引き下ろす。肘を張ってタオルの両脇を支える */
+  #scene.phase-pull .upper-l{ transform:rotate(102deg); }
+  #scene.phase-pull .upper-r{ transform:rotate(-102deg); }
+  #scene.phase-pull .fore-l{ transform:rotate(108deg); }
+  #scene.phase-pull .fore-r{ transform:rotate(-108deg); }
+  #scene.phase-pull .upper-l, #scene.phase-pull .upper-r,
+  #scene.phase-pull .fore-l, #scene.phase-pull .fore-r{
+    transition-duration:.24s;
+  }
+  /* 3) 両手で顔に押し当てる。手が少し内側へ入ってタオルを包む */
+  #scene.phase-sunk .upper-l{ transform:rotate(108deg); }
+  #scene.phase-sunk .upper-r{ transform:rotate(-108deg); }
+  #scene.phase-sunk .fore-l{ transform:rotate(112deg); }
+  #scene.phase-sunk .fore-r{ transform:rotate(-112deg); }
+  #scene.phase-sunk .upper-l, #scene.phase-sunk .upper-r,
+  #scene.phase-sunk .fore-l, #scene.phase-sunk .fore-r{
+    transition-duration:.22s;
+  }
+  /* 4) 竿へ掛け直してから手を離す */
+  #scene.phase-return .upper-l, #scene.phase-return .upper-r,
+  #scene.phase-return .fore-l, #scene.phase-return .fore-r{
+    transition-duration:.38s; transition-timing-function:cubic-bezier(.45,.05,.35,1);
+  }
+  #scene.phase-release .upper-l, #scene.phase-release .upper-r,
+  #scene.phase-release .fore-l, #scene.phase-release .fore-r{
+    transition-duration:.26s;
+  }
+  #hero .splat{ opacity:0; }
+  #hero.dirty .splat{ opacity:1; }
+  #hero.shake,#arms.shake{ animation:shake .45s steps(2,end); }
+  @keyframes shake{
+    0%{ transform:translateX(-50%);} 20%{ transform:translateX(calc(-50% - 6px)) rotate(-1.6deg);}
+    45%{ transform:translateX(calc(-50% + 6px)) rotate(1.6deg);} 70%{ transform:translateX(calc(-50% - 4px));}
+    100%{ transform:translateX(-50%);}
+  }
+  #bubble{
+    position:absolute; left:34%; top:52%; z-index:8; pointer-events:none;
+    font-family:"DotGothic16",monospace; font-size:17px; color:#33302a;
+    background:#fff; border:3px solid #33302a; border-radius:12px; padding:3px 12px 5px;
+    box-shadow:3px 3px 0 #33302a; opacity:0; transform:translateY(6px) rotate(3deg);
+    transition:opacity .12s, transform .12s; white-space:nowrap;
+  }
+  #scene.phase-sunk #bubble{ opacity:1; transform:translateY(0) rotate(3deg); }
+  #warn{
+    position:absolute; left:60%; top:43%; transform:translateX(-50%); z-index:9; pointer-events:none;
+    font-family:"DotGothic16",monospace; font-size:34px; color:#e23b3b;
+    text-shadow:2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff;
+    opacity:0;
+  }
+  #warn.show{ opacity:1; animation:warnpop .3s steps(2,end); }
+  @keyframes warnpop{ 0%{ transform:translateX(-50%) scale(.5);} 100%{ transform:translateX(-50%) scale(1.25);} }
+
+  /* ---------- 車 ---------- */
+  .car{ position:absolute; z-index:7; pointer-events:none; will-change:transform,opacity;
+    transform:translate(-50%,-100%); }
+  .car svg{ display:block; width:100%; height:100%; overflow:visible; }
+  #fx{ position:absolute; inset:0; z-index:10; pointer-events:none; }
+
+  /* ---------- ポップアップ ---------- */
+  .popup{
+    position:absolute; left:23%; top:30%; transform:translate(-50%,0); z-index:11; pointer-events:none;
+    font-family:"DotGothic16",monospace; font-size:clamp(22px,5.4vw,38px); white-space:nowrap;
+    color:#fff; text-shadow:3px 3px 0 #33302a, -2px -2px 0 #33302a, 2px -2px 0 #33302a, -2px 2px 0 #33302a;
+    animation:popfloat 1.05s ease-out forwards;
+  }
+  .popup.good{ color:#ffe45e; } .popup.bad{ color:#c9a06a; } .popup.perfect{ color:#ff9ec4; }
+  /* ジャストの「キラキラ」 */
+  .popup.kira{
+    top:23%; font-size:clamp(36px,8.5vw,58px); letter-spacing:.07em; color:#fff6a5;
+    text-shadow:3px 3px 0 #e08a00, -2px -2px 0 #33302a, 2px -2px 0 #33302a,
+      -2px 2px 0 #33302a, 0 0 18px rgba(255,214,90,.95), 0 0 42px rgba(255,158,196,.8);
+    animation:kirapop 1.3s ease-out forwards;
+  }
+  .popup.kira .sub{
+    display:block; text-align:center; font-size:.4em; letter-spacing:.05em; color:#ff9ec4;
+    text-shadow:2px 2px 0 #33302a, -1px -1px 0 #33302a, 1px -1px 0 #33302a, -1px 1px 0 #33302a;
+    margin-top:2px;
+  }
+  @keyframes kirapop{
+    0%{ opacity:0; transform:translate(-50%,16px) scale(.4) rotate(-6deg); filter:brightness(1); }
+    16%{ opacity:1; transform:translate(-50%,0) scale(1.28) rotate(2deg); filter:brightness(1.7); }
+    32%{ transform:translate(-50%,-8px) scale(1); filter:brightness(1.15); }
+    55%{ transform:translate(-50%,-20px) scale(1.09) rotate(-1deg); filter:brightness(1.55); }
+    100%{ opacity:0; transform:translate(-50%,-66px) scale(1.04); filter:brightness(1.2); }
+  }
+  @keyframes popfloat{
+    0%{ opacity:0; transform:translate(-50%,14px) scale(.6) rotate(-3deg); }
+    18%{ opacity:1; transform:translate(-50%,0) scale(1.12) rotate(2deg); }
+    32%{ transform:translate(-50%,-6px) scale(1); }
+    100%{ opacity:0; transform:translate(-50%,-56px) scale(1); }
+  }
+
+  /* ---------- オーバーレイ ---------- */
+  .overlay{
+    position:absolute; inset:0; z-index:20; display:flex; align-items:center; justify-content:center;
+    background:rgba(255,248,220,.72); padding:16px; cursor:default;
+  }
+  .overlay[hidden]{ display:none; }
+  .card{
+    background:#fffdf4; color:#33302a; border:4px solid #33302a; border-radius:12px;
+    box-shadow:7px 7px 0 #33302a; padding:20px 22px; max-width:520px; width:100%;
+    text-align:center; max-height:100%; overflow:auto;
+  }
+  .card h1,.card h2{
+    font-family:"DotGothic16",monospace; font-weight:400; margin:0 0 10px;
+    font-size:clamp(22px,5.6vw,32px); line-height:1.35;
+  }
+  .card p{ margin:8px 0; line-height:1.75; font-size:15.5px; }
+  .card .how{ text-align:left; display:inline-block; margin:6px auto 4px; }
+  .card .how li{ margin:5px 0; line-height:1.6; font-size:15.5px; }
+  .bigbtn{
+    font-family:"DotGothic16",monospace; font-size:22px; cursor:pointer;
+    background:var(--accent); color:#fff; border:4px solid #33302a; border-radius:999px;
+    box-shadow:5px 5px 0 #33302a; padding:12px 34px; min-height:56px; margin-top:14px;
+    text-shadow:2px 2px 0 rgba(0,0,0,.25);
+  }
+  .bigbtn:active{ transform:translate(4px,4px); box-shadow:1px 1px 0 #33302a; }
+  .rank{ font-family:"DotGothic16",monospace; font-size:64px; line-height:1; color:#ff7d9c;
+    text-shadow:4px 4px 0 #33302a; margin:6px 0; }
+  .stats{ font-family:"DotGothic16",monospace; font-size:17px; line-height:1.9; }
+
+  /* ---------- うずめるボタン ---------- */
+  #buryBtn{
+    display:block; width:100%; margin-top:12px; cursor:pointer; position:relative; overflow:hidden;
+    font-family:"DotGothic16",monospace; font-size:clamp(26px,6vw,36px); letter-spacing:.06em;
+    background:var(--accent); color:#fff; border:4px solid var(--line); border-radius:999px;
+    box-shadow:6px 6px 0 var(--line); padding:16px 20px 18px; min-height:76px;
+    text-shadow:3px 3px 0 rgba(0,0,0,.25); touch-action:manipulation; user-select:none;
+  }
+  #buryBtn:active{ transform:translate(4px,4px); box-shadow:2px 2px 0 var(--line); }
+  #buryBtn .cool{
+    position:absolute; left:0; top:0; bottom:0; width:0%;
+    background:rgba(51,48,42,.28); pointer-events:none;
+  }
+  #buryBtn span{ position:relative; }
+  .hint{
+    text-align:center; font-family:"DotGothic16",monospace; font-size:13.5px;
+    margin:10px 4px 2px; opacity:.85; line-height:1.7;
+  }
+  @media (max-width:560px){
+    .hud{ flex-wrap:nowrap; gap:6px; }
+    .hud .box{ padding:4px 8px 6px; }
+    .hud .val{ font-size:18px; }
+    #muteBtn{ padding:6px 8px; font-size:13px; }
+    #scene{ aspect-ratio:.86; min-height:0; }
+    #hero,#arms{ height:34%; bottom:12%; }
+    .pole{ top:42%; height:44%; }
+    .pole.r{ left:47%; }
+    .line{ top:44%; width:42.5%; }
+    .slots{ top:44%; width:38%; }
+    #bigTowel{ top:40%; height:19%; }
+    .pins{ top:42.6%; width:16%; }
+    .puddle{ width:17%; height:24px; }
+    #bubble{ left:38%; top:52%; font-size:14px; padding:2px 9px 4px; }
+    #warn{ font-size:26px; left:62%; }
+    .overlay{ padding:8px; }
+    .card{ padding:8px 14px; }
+    .card h1,.card h2{ font-size:19px; line-height:1.25; margin-bottom:3px; }
+    .card p{ font-size:12.5px; line-height:1.35; margin:2px 0; }
+    .card .how{ margin:2px auto 0; padding-left:18px; }
+    .card .how li{ font-size:12.5px; line-height:1.32; margin:1px 0; }
+    .bigbtn{ font-size:19px; padding:7px 26px; min-height:46px; margin-top:6px; }
+    .rank{ font-size:48px; }
+  }
+.top-back{display:inline-flex;align-items:center;gap:5px;margin:0 6px 8px 0;padding:5px 12px;min-height:32px;font-size:13px;font-weight:700;color:var(--ink);text-decoration:none;background:var(--panel);border:2px solid var(--line);border-radius:999px}.x-share{display:inline-flex;align-items:center;gap:5px;margin:0 0 8px;padding:5px 12px;min-height:32px;font-size:13px;font-weight:700;color:#fff;text-decoration:none;background:#000;border-radius:999px}</style>
+</head>
+<body>
+<div class="wrap"><a class="top-back" href="https://go-apsp.github.io/ukka/">← トップへ戻る</a><a class="x-share" href="https://twitter.com/intent/tweet?text=%E3%81%B5%E3%82%8F%E3%81%B5%E3%82%8F%E3%81%AE%E3%82%BF%E3%82%AA%E3%83%AB%E9%A1%94%E3%81%86%E3%81%9A%E3%82%81%E3%82%8B%E3%82%B2%E3%83%BC%E3%83%A0%EF%BD%9C%E8%BB%8A%E3%81%AE%E6%B0%B4%E3%81%97%E3%81%B6%E3%81%8D%E3%82%92%E3%80%81%E3%81%B5%E3%82%8F%E3%81%B5%E3%82%8F%E3%81%AE%E3%82%BF%E3%82%AA%E3%83%AB%E3%81%AB%E9%A1%94%E3%82%92%E3%81%86%E3%81%9A%E3%82%81%E3%81%A6%E3%81%8B%E3%82%8F%E3%81%9D%E3%81%86&url=https://go-apsp.github.io/ukka/game-kirakira.html" target="_blank" rel="noopener">𝕏 でシェア</a></div>
+
+<div class="wrap">
+
+  <div class="hud" aria-label="スコア表示">
+    <div class="box"><span class="lab">スコア</span><span class="val" id="hudScore">0</span></div>
+    <div class="box grow"><span class="lab">干したタオル</span><span class="val" id="hudTowels">0 / 10 枚</span></div>
+    <div class="box"><span class="lab">コンボ</span><span class="val" id="hudCombo">×0</span></div>
+    <button id="muteBtn" type="button" aria-label="音のオン・オフ">音 ON</button>
+  </div>
+
+  <div id="scene" role="application" aria-label="ゲーム画面。タップでも顔をうずめられます">
+    <!-- とれたての太陽 -->
+    <div class="sun-wrap" aria-hidden="true">
+      <div class="sun-halo"></div>
+      <div class="sun-rays"></div>
+      <div class="sun-rays2"></div>
+      <div class="sun-core"></div>
+      <div class="flare f1"></div><div class="flare f2"></div><div class="flare f3"></div><div class="flare f4"></div>
+    </div>
+    <div class="sun-caption">とれたての太陽</div>
+
+    <!-- チープな背景 -->
+    <div class="cloud" style="left:6%; top:9%; width:120px;" aria-hidden="true"></div>
+    <div class="cloud" style="left:34%; top:4%; width:86px; transform:scale(.8);" aria-hidden="true"></div>
+    <svg class="house" style="left:49%; width:9%;" viewBox="0 0 100 80" aria-hidden="true">
+      <rect x="12" y="34" width="76" height="46" fill="#fff4d6" stroke="#33302a" stroke-width="4"/>
+      <polygon points="4,36 50,6 96,36" fill="#e2604f" stroke="#33302a" stroke-width="4"/>
+      <rect x="42" y="54" width="18" height="26" fill="#8a6b46" stroke="#33302a" stroke-width="3"/>
+      <rect x="20" y="44" width="14" height="14" fill="#bfe9ff" stroke="#33302a" stroke-width="3"/>
+    </svg>
+    <svg class="house" style="right:3%; width:8%;" viewBox="0 0 100 80" aria-hidden="true">
+      <rect x="14" y="38" width="72" height="42" fill="#ffe3ee" stroke="#33302a" stroke-width="4"/>
+      <polygon points="6,40 50,12 94,40" fill="#5b8dd9" stroke="#33302a" stroke-width="4"/>
+      <rect x="42" y="56" width="16" height="24" fill="#8a6b46" stroke="#33302a" stroke-width="3"/>
+    </svg>
+    <div class="grass" aria-hidden="true"></div>
+    <svg class="road-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+      <polygon points="470,1000 1090,1000 785,400 725,400" fill="#6b6f7a" stroke="#33302a" stroke-width="5"/>
+      <line x1="728" y1="405" x2="492" y2="1000" stroke="#fff" stroke-width="7"/>
+      <line x1="782" y1="405" x2="1062" y2="1000" stroke="#fff" stroke-width="7"/>
+      <polygon points="752,430 758,430 756,470 750,470" fill="#fff" opacity=".9"/>
+      <polygon points="749,510 758,510 755,575 746,575" fill="#fff" opacity=".9"/>
+      <polygon points="744,640 757,640 752,745 738,745" fill="#fff" opacity=".9"/>
+      <polygon points="736,830 754,830 746,985 726,985" fill="#fff" opacity=".9"/>
+    </svg>
+    <div class="puddle away" id="puddleAway" aria-hidden="true"></div>
+    <div class="puddle toward" id="puddleToward" aria-hidden="true"></div>
+
+    <!-- 物干し -->
+    <div class="pole l" aria-hidden="true"></div>
+    <div class="pole r" aria-hidden="true"></div>
+    <div class="line" aria-hidden="true"></div>
+    <div class="slots" id="slots" aria-hidden="true"></div>
+
+    <!-- 干してある、大きくて厚いふわふわタオル -->
+    <div id="bigTowel" aria-hidden="true">
+      <svg viewBox="0 0 240 200">
+        <defs>
+          <pattern id="pile" width="13" height="13" patternUnits="userSpaceOnUse">
+            <circle cx="3.5" cy="3.5" r="2.6" fill="none" stroke="rgba(51,48,42,.14)" stroke-width="1.3"/>
+            <circle cx="10" cy="10" r="2.6" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.3"/>
+            <circle cx="10.5" cy="3" r="1.1" fill="rgba(51,48,42,.10)"/>
+            <circle cx="3" cy="10.5" r="1.1" fill="rgba(255,255,255,.8)"/>
+          </pattern>
+          <radialGradient id="dentGrad" cx="50%" cy="46%" r="55%">
+            <stop offset="0%" stop-color="rgba(51,48,42,.44)"/>
+            <stop offset="55%" stop-color="rgba(51,48,42,.24)"/>
+            <stop offset="82%" stop-color="rgba(255,255,255,.34)"/>
+            <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+          </radialGradient>
+          <radialGradient id="noseGrad" cx="50%" cy="42%" r="55%">
+            <stop offset="0%" stop-color="rgba(255,255,255,.95)"/>
+            <stop offset="70%" stop-color="rgba(255,255,255,.35)"/>
+            <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+          </radialGradient>
+          <clipPath id="towelClip"><rect x="12" y="10" width="216" height="182" rx="30"/></clipPath>
+        </defs>
+        <!-- もこもこの縁（パイルの厚み） -->
+        <g>
+          <circle class="towel-bump" cx="34" cy="18" r="15"/><circle class="towel-bump" cx="66" cy="13" r="16"/>
+          <circle class="towel-bump" cx="100" cy="16" r="15"/><circle class="towel-bump" cx="134" cy="12" r="16"/>
+          <circle class="towel-bump" cx="168" cy="16" r="15"/><circle class="towel-bump" cx="202" cy="14" r="15"/>
+          <circle class="towel-bump" cx="16" cy="52" r="15"/><circle class="towel-bump" cx="13" cy="88" r="16"/>
+          <circle class="towel-bump" cx="16" cy="124" r="15"/><circle class="towel-bump" cx="20" cy="158" r="15"/>
+          <circle class="towel-bump" cx="224" cy="52" r="15"/><circle class="towel-bump" cx="227" cy="88" r="16"/>
+          <circle class="towel-bump" cx="224" cy="124" r="15"/><circle class="towel-bump" cx="220" cy="158" r="15"/>
+          <circle class="towel-bump" cx="38" cy="186" r="16"/><circle class="towel-bump" cx="74" cy="191" r="17"/>
+          <circle class="towel-bump" cx="110" cy="187" r="16"/><circle class="towel-bump" cx="146" cy="192" r="17"/>
+          <circle class="towel-bump" cx="182" cy="187" r="16"/><circle class="towel-bump" cx="210" cy="184" r="15"/>
+        </g>
+        <rect class="towel-body" x="12" y="10" width="216" height="182" rx="30"/>
+        <g clip-path="url(#towelClip)">
+          <rect x="12" y="10" width="216" height="182" fill="url(#pile)"/>
+          <!-- 折り目の影と、ふくらみの光 -->
+          <ellipse class="towel-fold" cx="58" cy="104" rx="17" ry="96"/>
+          <ellipse class="towel-fold" cx="184" cy="104" rx="17" ry="96"/>
+          <ellipse class="towel-shine" cx="120" cy="66" rx="72" ry="46"/>
+          <ellipse class="towel-shine" cx="66" cy="140" rx="34" ry="26"/>
+          <ellipse class="towel-shine" cx="176" cy="138" rx="32" ry="25"/>
+          <!-- 竿に掛けた折り返しの影 -->
+          <rect x="12" y="10" width="216" height="17" fill="rgba(51,48,42,.13)"/>
+          <rect x="12" y="27" width="216" height="4" fill="rgba(51,48,42,.16)"/>
+          <!-- 下のライン -->
+          <rect class="towel-stripe" x="12" y="146" width="216" height="27"/>
+          <rect x="12" y="146" width="216" height="27" fill="url(#pile)"/>
+          <rect x="12" y="141" width="216" height="4" fill="rgba(51,48,42,.18)"/>
+          <!-- 下端の厚み -->
+          <rect x="12" y="178" width="216" height="14" fill="rgba(51,48,42,.12)"/>
+        </g>
+        <!-- 顔が沈んだへこみと鼻のふくらみ -->
+        <ellipse class="dent" cx="120" cy="92" rx="56" ry="62" fill="url(#dentGrad)"/>
+        <ellipse class="nosebump" cx="120" cy="98" rx="17" ry="22" fill="url(#noseGrad)"/>
+        <!-- 両脇が顔を包み込む -->
+        <path class="flap-l" d="M15 38 Q46 66 42 112 Q38 158 17 190 L14 190 Z"/>
+        <path class="flap-r" d="M225 38 Q194 66 198 112 Q202 158 223 190 L226 190 Z"/>
+      </svg>
+    </div>
+    <div class="pins" aria-hidden="true"></div>
+
+    <!-- 主人公の腕（左右一組だけ。肩から手まで一続きで、タオルをつかむのはこの手） -->
+    <div id="arms" aria-hidden="true"><svg viewBox="0 0 240 340"><g class="upper-l"><line x1="76" y1="144" x2="76" y2="208" stroke="#33302a" stroke-width="27.5" stroke-linecap="round"/><line x1="76" y1="144" x2="76" y2="208" stroke="#ffd23f" stroke-width="24" stroke-linecap="round"/><g class="fore-l"><line x1="76" y1="203" x2="76" y2="266" stroke="#33302a" stroke-width="20" stroke-linecap="round"/><line x1="76" y1="203" x2="76" y2="266" stroke="#ffcf9e" stroke-width="17" stroke-linecap="round"/><g class="hand" transform="translate(76,272)"><path d="M-8,1 Q-15,6 -14.5,16" fill="none" stroke="#33302a" stroke-width="9.5" stroke-linecap="round"/><path d="M-7,5 Q-8,17 -7,25" fill="none" stroke="#33302a" stroke-width="9.5" stroke-linecap="round"/><path d="M-2.4,7 Q-2.4,20 -1.8,28" fill="none" stroke="#33302a" stroke-width="9.5" stroke-linecap="round"/><path d="M2.4,7 Q3,19 3.6,26" fill="none" stroke="#33302a" stroke-width="9.5" stroke-linecap="round"/><path d="M7,5 Q8.4,15 8,21" fill="none" stroke="#33302a" stroke-width="9.5" stroke-linecap="round"/><path d="M-8,1 Q-15,6 -14.5,16" fill="none" stroke="#ffcf9e" stroke-width="6" stroke-linecap="round"/><path d="M-7,5 Q-8,17 -7,25" fill="none" stroke="#ffcf9e" stroke-width="6" stroke-linecap="round"/><path d="M-2.4,7 Q-2.4,20 -1.8,28" fill="none" stroke="#ffcf9e" stroke-width="6" stroke-linecap="round"/><path d="M2.4,7 Q3,19 3.6,26" fill="none" stroke="#ffcf9e" stroke-width="6" stroke-linecap="round"/><path d="M7,5 Q8.4,15 8,21" fill="none" stroke="#ffcf9e" stroke-width="6" stroke-linecap="round"/><ellipse cx="0" cy="1" rx="11" ry="12.5" fill="#ffcf9e"/><path d="M-10.6,-5 Q-12,4 -9.5,11.5 M10.6,-5 Q12,4 9.5,11.5" fill="none" stroke="#33302a" stroke-width="3" stroke-linecap="round"/><path d="M-4.8,13 Q-5,19 -4.6,23 M0,14 Q0,21 0.2,25 M5,13 Q5.4,18 5.6,22" fill="none" stroke="rgba(51,48,42,.55)" stroke-width="1.8" stroke-linecap="round"/></g></g></g><g class="upper-r"><line x1="164" y1="144" x2="164" y2="208" stroke="#33302a" stroke-width="27.5" stroke-linecap="round"/><line x1="164" y1="144" x2="164" y2="208" stroke="#ffd23f" stroke-width="24" stroke-linecap="round"/><g class="fore-r"><line x1="164" y1="203" x2="164" y2="266" stroke="#33302a" stroke-width="20" stroke-linecap="round"/><line x1="164" y1="203" x2="164" y2="266" stroke="#ffcf9e" stroke-width="17" stroke-linecap="round"/><g class="hand" transform="translate(164,272) scale(-1,1)"><path d="M-8,1 Q-15,6 -14.5,16" fill="none" stroke="#33302a" stroke-width="9.5" stroke-linecap="round"/><path d="M-7,5 Q-8,17 -7,25" fill="none" stroke="#33302a" stroke-width="9.5" stroke-linecap="round"/><path d="M-2.4,7 Q-2.4,20 -1.8,28" fill="none" stroke="#33302a" stroke-width="9.5" stroke-linecap="round"/><path d="M2.4,7 Q3,19 3.6,26" fill="none" stroke="#33302a" stroke-width="9.5" stroke-linecap="round"/><path d="M7,5 Q8.4,15 8,21" fill="none" stroke="#33302a" stroke-width="9.5" stroke-linecap="round"/><path d="M-8,1 Q-15,6 -14.5,16" fill="none" stroke="#ffcf9e" stroke-width="6" stroke-linecap="round"/><path d="M-7,5 Q-8,17 -7,25" fill="none" stroke="#ffcf9e" stroke-width="6" stroke-linecap="round"/><path d="M-2.4,7 Q-2.4,20 -1.8,28" fill="none" stroke="#ffcf9e" stroke-width="6" stroke-linecap="round"/><path d="M2.4,7 Q3,19 3.6,26" fill="none" stroke="#ffcf9e" stroke-width="6" stroke-linecap="round"/><path d="M7,5 Q8.4,15 8,21" fill="none" stroke="#ffcf9e" stroke-width="6" stroke-linecap="round"/><ellipse cx="0" cy="1" rx="11" ry="12.5" fill="#ffcf9e"/><path d="M-10.6,-5 Q-12,4 -9.5,11.5 M10.6,-5 Q12,4 9.5,11.5" fill="none" stroke="#33302a" stroke-width="3" stroke-linecap="round"/><path d="M-4.8,13 Q-5,19 -4.6,23 M0,14 Q0,21 0.2,25 M5,13 Q5.4,18 5.6,22" fill="none" stroke="rgba(51,48,42,.55)" stroke-width="1.8" stroke-linecap="round"/></g></g></g></svg></div>
+
+    <!-- 主人公 -->
+    <div id="hero" aria-hidden="true">
+      <svg viewBox="0 0 240 340">
+        <!-- 脚 -->
+        <rect x="86" y="238" width="26" height="84" fill="#4a6fa5" stroke="#33302a" stroke-width="4"/>
+        <rect x="128" y="238" width="26" height="84" fill="#4a6fa5" stroke="#33302a" stroke-width="4"/>
+        <ellipse cx="94" cy="330" rx="20" ry="8" fill="#e2604f" stroke="#33302a" stroke-width="3"/>
+        <ellipse cx="146" cy="330" rx="20" ry="8" fill="#e2604f" stroke="#33302a" stroke-width="3"/>
+        <!-- 後ろ髪（薄めですっきり。肩の後ろへ流れる） -->
+        <path d="M120 18 Q162 20 163 72 L166 158 Q158 148 152 160 Q146 150 140 158 L100 158 Q94 150 88 160 Q82 148 74 158 L77 72 Q78 20 120 18Z"
+              fill="#5b3a29" stroke="#33302a" stroke-width="3.5"/>
+        <path d="M92 38 Q120 26 148 38" fill="none" stroke="#96684a" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+        <path d="M86 70 Q83 112 87 146 M154 70 Q157 112 153 146" fill="none" stroke="#7a5138" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M95 52 Q90 96 94 138 M145 52 Q150 96 146 138" fill="none" stroke="#7a5138" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>
+        <!-- 首（短く、ちゃんと見える。髪は首の後ろ） -->
+        <rect x="109" y="104" width="22" height="38" fill="#ffcf9e" stroke="#33302a" stroke-width="3.5"/>
+        <!-- 体（襟が首の下部を覆うので、見える首は短い） -->
+        <path d="M70 146 Q120 132 170 146 L164 248 L76 248 Z" fill="#ffd23f" stroke="#33302a" stroke-width="4"/>
+        <!-- 腕はタオルの前の #arms に、左右一組だけ描く -->
+        <!-- 頭（首・体につながったまま、飛ばない。顔だけ一段丁寧に） -->
+        <g class="head">
+          <defs>
+            <radialGradient id="blushGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="rgba(255,130,160,.75)"/>
+              <stop offset="70%" stop-color="rgba(255,150,175,.38)"/>
+              <stop offset="100%" stop-color="rgba(255,150,175,0)"/>
+            </radialGradient>
+            <radialGradient id="irisGrad" cx="42%" cy="34%" r="72%">
+              <stop offset="0%" stop-color="#8a5a34"/>
+              <stop offset="55%" stop-color="#5b3a22"/>
+              <stop offset="100%" stop-color="#2e1c10"/>
+            </radialGradient>
+          </defs>
+          <!-- 耳 -->
+          <ellipse cx="87" cy="94" rx="6" ry="9" fill="#ffcf9e" stroke="#33302a" stroke-width="3"/>
+          <ellipse cx="153" cy="94" rx="6" ry="9" fill="#ffcf9e" stroke="#33302a" stroke-width="3"/>
+          <path d="M86 90 Q89 94 86 98 M154 90 Q151 94 154 98" fill="none" stroke="#d98e5f" stroke-width="2" stroke-linecap="round"/>
+          <!-- 顔（少しあごのある輪郭） -->
+          <path d="M120 52 C142 52 154 68 153 90 C152 108 140 124 120 125 C100 124 88 108 87 90 C86 68 98 52 120 52Z"
+                fill="#ffcf9e" stroke="#33302a" stroke-width="4"/>
+          <!-- 頬の赤み -->
+          <ellipse cx="97" cy="103" rx="11" ry="6.5" fill="url(#blushGrad)"/>
+          <ellipse cx="143" cy="103" rx="11" ry="6.5" fill="url(#blushGrad)"/>
+          <path d="M91 100 l5 4 M96 99 l5 4 M101 100 l4 3.5 M149 100 l-5 4 M144 99 l-5 4 M139 100 l-4 3.5"
+                fill="none" stroke="#ff8fab" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>
+          <g class="face">
+            <!-- 眉 -->
+            <path d="M99 77 Q106 73.5 113 76.5 M127 76.5 Q134 73.5 141 77"
+                  fill="none" stroke="#7a5138" stroke-width="3" stroke-linecap="round"/>
+            <!-- 目（瞳の光とまつげ） -->
+            <g>
+            <ellipse cx="106" cy="91" rx="6.2" ry="8.2" fill="#ffffff"/>
+            <ellipse cx="106" cy="91.5" rx="4.7" ry="7.2" fill="url(#irisGrad)"/>
+            <ellipse cx="106" cy="92" rx="2.2" ry="3.6" fill="#1d120a"/>
+            <circle cx="104.3" cy="88" r="1.9" fill="#ffffff"/>
+            <circle cx="107.8" cy="95" r="1" fill="#ffffff" opacity=".9"/>
+            <path d="M99.5,89 Q106,81.5 112.5,89" fill="none" stroke="#33302a" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M99.5,89 Q96.8,87.8 95.6,85.8" fill="none" stroke="#33302a" stroke-width="3" stroke-linecap="round"/>
+            <path d="M101,97.5 Q106,100 111,97.5" fill="none" stroke="#33302a" stroke-width="1.7" stroke-linecap="round" opacity=".55"/>
+            <path d="M100,84.5 Q106,80.5 112,84.5" fill="none" stroke="#c98a63" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+          </g>
+            <g>
+            <ellipse cx="134" cy="91" rx="6.2" ry="8.2" fill="#ffffff"/>
+            <ellipse cx="134" cy="91.5" rx="4.7" ry="7.2" fill="url(#irisGrad)"/>
+            <ellipse cx="134" cy="92" rx="2.2" ry="3.6" fill="#1d120a"/>
+            <circle cx="132.3" cy="88" r="1.9" fill="#ffffff"/>
+            <circle cx="135.8" cy="95" r="1" fill="#ffffff" opacity=".9"/>
+            <path d="M127.5,89 Q134,81.5 140.5,89" fill="none" stroke="#33302a" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M140.5,89 Q143.2,87.8 144.4,85.8" fill="none" stroke="#33302a" stroke-width="3" stroke-linecap="round"/>
+            <path d="M129,97.5 Q134,100 139,97.5" fill="none" stroke="#33302a" stroke-width="1.7" stroke-linecap="round" opacity=".55"/>
+            <path d="M128,84.5 Q134,80.5 140,84.5" fill="none" stroke="#c98a63" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+          </g>
+            <!-- 鼻 -->
+            <path d="M120 98 Q122.5 101 120 103.5" fill="none" stroke="#d98e5f" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- 口（小さく開いた笑顔） -->
+            <path d="M111 107 Q120 118 129 107 Q120 111.5 111 107Z" fill="#b84a5a" stroke="#8a3a44" stroke-width="2" stroke-linejoin="round"/>
+            <ellipse cx="120" cy="112.5" rx="4.5" ry="2.6" fill="#ff8fa3"/>
+          </g>
+          <!-- 横の髪（頬の横から肩へ、毛先は内巻き。首にはかからない） -->
+          <path d="M87 56 Q79 92 82 128 Q83 144 78 152 Q88 150 91 140 Q95 118 94 84 Q93 64 87 56Z"
+                fill="#5b3a29" stroke="#33302a" stroke-width="3"/>
+          <path d="M153 56 Q161 92 158 128 Q157 144 162 152 Q152 150 149 140 Q145 118 146 84 Q147 64 153 56Z"
+                fill="#5b3a29" stroke="#33302a" stroke-width="3"/>
+          <path d="M87 72 Q84 104 87 132 M153 72 Q156 104 153 132"
+                fill="none" stroke="#96684a" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+          <!-- 前髪（毛束の流れとつや） -->
+          <path d="M86 80 Q82 44 120 42 Q158 44 154 80 Q150 62 141 66 Q142 56 133 60 Q131 50 122 57 Q117 49 109 57 Q100 50 99 60 Q90 55 92 67 Q87 64 86 80Z"
+                fill="#5b3a29" stroke="#33302a" stroke-width="3.5"/>
+          <path d="M98 54 Q112 47 128 49" fill="none" stroke="#a9744f" stroke-width="3.4" stroke-linecap="round" opacity=".85"/>
+          <path d="M104 62 Q116 57 130 59" fill="none" stroke="#a9744f" stroke-width="2.2" stroke-linecap="round" opacity=".6"/>
+          <path d="M101 58 Q100 66 102 72 M139 58 Q140 66 138 72"
+                fill="none" stroke="#7a5138" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+          <g class="splat">
+            <path d="M92 68 Q108 56 126 64 Q148 58 154 78 Q160 100 142 111 Q132 124 114 116 Q92 119 88 98 Q82 78 92 68Z" fill="#8a6b46" opacity=".92"/>
+            <circle cx="86" cy="110" r="6" fill="#8a6b46"/>
+            <circle cx="154" cy="104" r="5" fill="#8a6b46"/>
+            <circle cx="107" cy="90" r="3.6" fill="#fff"/>
+            <circle cx="133" cy="90" r="3.6" fill="#fff"/>
+            <circle cx="107" cy="91" r="1.8" fill="#33302a"/>
+            <circle cx="133" cy="91" r="1.8" fill="#33302a"/>
+            <path d="M113 109 Q120 104 127 109" fill="none" stroke="#33302a" stroke-width="3.2" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div id="bubble">むふふ…ふわふわ♪</div>
+    <div id="warn">水しぶき！</div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+
+    <!-- スタート -->
+    <div class="overlay" id="startOverlay">
+      <div class="card">
+        <h1>ふわふわのタオルに<br>顔うずめろ！</h1>
+        <p>雨上がりの朝、左でタオルを干してたら<br>右の道を車が通って水をはねてくる！</p>
+        <ul class="how">
+          <li>車は<b>奥から近づいて</b>きたり、<b>奥へ遠ざかって</b>いくよ</li>
+          <li>水しぶきが飛んだら<b>「顔うずめる！」</b>両手でタオルをつかんで引き下ろし、ふわふわに顔をうずめる（タップ・スペースでもOK）</li>
+          <li>かわせば<b>加点</b>＋タオル1枚干し上がり</li>
+          <li>顔に当たると<b>減点</b>。早すぎても顔が戻るよ</li>
+          <li>軽は小さく速い、ジープは荒く跳ねる、トラックは大きな波。水をはねない車もいる</li>
+          <li>連続でかわすと太陽のキラキラが増えるよ。ジャストだと「キラキラ！」</li>
+          <li>干すほど車は速く、水をはねないフェイントも増えるよ。10枚干し終わったらクリア！</li>
+        </ul>
+        <br>
+        <button class="bigbtn" id="startBtn" type="button">干しはじめる</button>
+      </div>
+    </div>
+
+    <!-- 結果 -->
+    <div class="overlay" id="endOverlay" hidden>
+      <div class="card">
+        <h2>10枚、干し終わった！</h2>
+        <div class="rank" id="rankLetter">S</div>
+        <p id="rankWord" style="font-weight:700;"></p>
+        <div class="stats" id="endStats"></div>
+        <button class="bigbtn" id="againBtn" type="button">もう一回干す</button>
+      </div>
+    </div>
+  </div>
+
+  <button id="buryBtn" type="button"><span class="cool" id="coolBar"></span><span>顔うずめる！</span></button>
+  <p class="hint">軽は速く、ジープは荒く、トラックは大きな波で来る。ギリギリでかわすと「キラキラ！」ジャストでボーナス。<br>
+  連続でかわすほど太陽のキラキラが増えていくよ。とれたての太陽を浴びて、タオルはふわふわに。</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var scene = document.getElementById('scene');
+  var hero = document.getElementById('hero');
+  var arms = document.getElementById('arms');
+  var puddles = { away: document.getElementById('puddleAway'),
+                  toward: document.getElementById('puddleToward') };
+  var warn = document.getElementById('warn');
+  var slotsEl = document.getElementById('slots');
+  var bigTowel = document.getElementById('bigTowel');
+  var hudScore = document.getElementById('hudScore');
+  var hudTowels = document.getElementById('hudTowels');
+  var hudCombo = document.getElementById('hudCombo');
+  var buryBtn = document.getElementById('buryBtn');
+  var coolBar = document.getElementById('coolBar');
+  var startOverlay = document.getElementById('startOverlay');
+  var endOverlay = document.getElementById('endOverlay');
+  var canvas = document.getElementById('fx');
+  var ctx = canvas.getContext('2d');
+
+  var TOWEL_COLORS = [
+    ['#ffffff','#ff7d9c'], ['#cfeeff','#4d97c9'], ['#fff3c4','#ffb03a'],
+    ['#ffe3ee','#ff7d9c'], ['#dcf5d2','#5d9c4e'], ['#ffffff','#ffd23f'],
+    ['#e6ddff','#8a6fd6'], ['#ffe8d6','#ff8a5c'], ['#d9f7f2','#2ea8a0'],
+    ['#ffffff','#e2604f']
+  ];
+  var GOAL = 10;
+
+  /* 太陽まわりのキラキラ */
+  var comboSparkles = [];
+  function updateComboSparkles(){
+    var show = Math.min(comboSparkles.length, combo * 4);
+    comboSparkles.forEach(function(el, i){ el.classList.toggle('on', i < show); });
+    scene.classList.toggle('combo-hot', combo >= 3);
+    scene.classList.toggle('combo-max', combo >= 6);
+  }
+  (function makeSparkles(){
+    var spots = [
+      [54,4,38],[63,14,24],[74,3,32],[84,18,42],[93,7,24],[59,26,21],
+      [68,34,28],[89,33,25],[49,15,19],[78,44,19],[96,25,30],[53,40,17],
+      [66,5,17],[91,44,16],[44,30,14],[72,24,15],[97,38,19],[57,48,13]
+    ];
+    spots.forEach(function(s,i){
+      var el = document.createElement('div');
+      el.className = 'sparkle';
+      el.style.left = s[0] + '%'; el.style.top = s[1] + '%';
+      el.style.width = s[2] + 'px'; el.style.height = s[2] + 'px';
+      el.style.animationDelay = (i * 0.37) + 's';
+      el.style.animationDuration = (1.9 + (i % 4) * 0.45) + 's';
+      scene.appendChild(el);
+    });
+    /* コンボ用に控えているキラキラ。かわすたびに4つずつ増え、失敗で消える */
+    for (var k = 0; k < 32; k++){
+      var ex = document.createElement('div');
+      ex.className = 'sparkle combo-spark';
+      ex.style.left = (38 + ((k * 17) % 59)) + '%';
+      ex.style.top = (2 + ((k * 23) % 50)) + '%';
+      var sz = 13 + ((k * 7) % 27);
+      ex.style.width = sz + 'px'; ex.style.height = sz + 'px';
+      ex.style.animationDelay = (k * 0.29) + 's';
+      ex.style.animationDuration = (1.5 + (k % 5) * 0.35) + 's';
+      scene.appendChild(ex);
+      comboSparkles.push(ex);
+    }
+  })();
+
+  /* タオルの干し場所 */
+  var slotEls = [];
+  for (var i = 0; i < GOAL; i++){
+    var s = document.createElement('div');
+    s.className = 'slot';
+    s.innerHTML = '<div class="stripe"></div>';
+    slotsEl.appendChild(s);
+    slotEls.push(s);
+  }
+  function paintBigTowel(n){
+    var c = TOWEL_COLORS[Math.min(n, GOAL - 1)];
+    bigTowel.style.setProperty('--towel', c[0]);
+    bigTowel.style.setProperty('--towel-stripe', c[1]);
+  }
+  paintBigTowel(0);
+
+  /* ---------- 音（チープなファミコン風） ---------- */
+  var audio = null, muted = false;
+  function ensureAudio(){
+    try {
+      if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+      if (audio && audio.state === 'suspended') audio.resume();
+    } catch(e){ audio = null; }
+  }
+  function beep(freq, dur, type, vol, slideTo, delay){
+    if (!audio || muted) return;
+    var t = audio.currentTime + (delay || 0);
+    var o = audio.createOscillator(), g = audio.createGain();
+    o.type = type || 'square'; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol || 0.05, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(audio.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function noiseBurst(dur, vol, filterFreq){
+    if (!audio || muted) return;
+    var len = Math.floor(audio.sampleRate * dur);
+    var buf = audio.createBuffer(1, len, audio.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var j = 0; j < len; j++) d[j] = (Math.random() * 2 - 1) * (1 - j / len);
+    var src = audio.createBufferSource(); src.buffer = buf;
+    var f = audio.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = filterFreq || 1400;
+    var g = audio.createGain(); g.gain.value = vol || 0.12;
+    src.connect(f); f.connect(g); g.connect(audio.destination);
+    src.start();
+  }
+  var sfx = {
+    reach: function(){ noiseBurst(.1, .025, 700); },
+    grasp: function(){ beep(980, .05, 'square', .04); beep(1240, .05, 'square', .035, null, .045); },
+    fabric: function(){ noiseBurst(.24, .055, 1100); },
+    poof: function(){ beep(210, .28, 'sine', .09, 78); noiseBurst(.26, .07, 420); },
+    release: function(){ beep(760, .05, 'square', .03); },
+    splash: function(big){ noiseBurst(big ? .5 : .34, big ? .2 : .13, big ? 900 : 1500); },
+    good: function(){ beep(784,.1,'square',.045); beep(988,.1,'square',.045,null,.08); beep(1319,.16,'square',.05,null,.16); },
+    perfect: function(){ [1047,1319,1568,2093].forEach(function(f,k){ beep(f,.13,'square',.05,null,k*.07); }); },
+    bad: function(){ beep(220,.3,'sawtooth',.07,90); noiseBurst(.3,.14,700); },
+    dry: function(){ beep(392,.09,'square',.035); beep(330,.12,'square',.035,null,.09); },
+    engine: function(big){ beep(big?70:110,.7,'sawtooth',.028,big?120:190); },
+    clear: function(){ [784,988,1175,1568,2093].forEach(function(f,k){ beep(f,.22,'square',.05,null,k*.13); }); }
+  };
+  document.getElementById('muteBtn').addEventListener('click', function(){
+    muted = !muted;
+    this.textContent = muted ? '音 OFF' : '音 ON';
+    if (!muted) ensureAudio();
+  });
+
+  /* ---------- 車の絵（チープ・正面／後ろ姿） ---------- */
+  function carSVG(type, dir){
+    var rear = dir === 'away';
+    var lamp = rear ? '#e23b3b' : '#fff8cf';
+    if (type === 'kei'){
+      return '<svg viewBox="0 0 150 170">' +
+        '<rect x="-2" y="56" width="15" height="20" rx="4" fill="#e8b91f" stroke="#33302a" stroke-width="3.5"/>' +
+        '<rect x="137" y="56" width="15" height="20" rx="4" fill="#e8b91f" stroke="#33302a" stroke-width="3.5"/>' +
+        '<rect x="10" y="28" width="130" height="116" rx="14" fill="#ffd23f" stroke="#33302a" stroke-width="4"/>' +
+        '<rect x="24" y="40" width="102" height="46" rx="8" fill="#bfe9ff" stroke="#33302a" stroke-width="3.5"/>' +
+        (rear ? '<line x1="75" y1="84" x2="98" y2="48" stroke="#33302a" stroke-width="3.5" stroke-linecap="round"/>' : '') +
+        '<circle cx="33" cy="106" r="11" fill="' + lamp + '" stroke="#33302a" stroke-width="3.5"/>' +
+        '<circle cx="117" cy="106" r="11" fill="' + lamp + '" stroke="#33302a" stroke-width="3.5"/>' +
+        (rear ? '' : '<rect x="57" y="100" width="36" height="13" rx="4" fill="#8a8578" stroke="#33302a" stroke-width="3"/>') +
+        '<rect x="56" y="121" width="38" height="18" fill="#fff" stroke="#33302a" stroke-width="3"/>' +
+        '<rect x="8" y="136" width="134" height="14" rx="5" fill="#cfd4da" stroke="#33302a" stroke-width="3.5"/>' +
+        '<rect x="12" y="140" width="25" height="28" rx="6" fill="#33302a"/>' +
+        '<rect x="113" y="140" width="25" height="28" rx="6" fill="#33302a"/></svg>';
+    }
+    if (type === 'jeep'){
+      var slots = '';
+      for (var k = 0; k < 5; k++)
+        slots += '<rect x="' + (66 + k * 9) + '" y="80" width="5" height="26" rx="2" fill="#33302a"/>';
+      return '<svg viewBox="0 0 170 170">' +
+        '<rect x="0" y="52" width="15" height="20" rx="4" fill="#4a7340" stroke="#33302a" stroke-width="3.5"/>' +
+        '<rect x="155" y="52" width="15" height="20" rx="4" fill="#4a7340" stroke="#33302a" stroke-width="3.5"/>' +
+        '<rect x="26" y="10" width="118" height="54" rx="6" fill="#4a7340" stroke="#33302a" stroke-width="4"/>' +
+        '<rect x="34" y="18" width="47" height="38" fill="#bfe9ff" stroke="#33302a" stroke-width="3.5"/>' +
+        '<rect x="89" y="18" width="47" height="38" fill="#bfe9ff" stroke="#33302a" stroke-width="3.5"/>' +
+        '<rect x="12" y="60" width="146" height="76" rx="7" fill="#5d8a4e" stroke="#33302a" stroke-width="4"/>' +
+        '<circle cx="40" cy="92" r="14" fill="' + lamp + '" stroke="#33302a" stroke-width="3.5"/>' +
+        '<circle cx="130" cy="92" r="14" fill="' + lamp + '" stroke="#33302a" stroke-width="3.5"/>' +
+        (rear ? '<rect x="62" y="112" width="46" height="20" fill="#fff" stroke="#33302a" stroke-width="3"/>' : slots) +
+        '<rect x="6" y="128" width="158" height="15" rx="5" fill="#33302a"/>' +
+        '<rect x="10" y="126" width="34" height="42" rx="8" fill="#26241f"/>' +
+        '<rect x="126" y="126" width="34" height="42" rx="8" fill="#26241f"/></svg>';
+    }
+    /* truck */
+    if (rear){
+      return '<svg viewBox="0 0 190 260">' +
+        '<rect x="8" y="8" width="174" height="198" fill="#f4f1e8" stroke="#33302a" stroke-width="4"/>' +
+        '<line x1="95" y1="8" x2="95" y2="206" stroke="#33302a" stroke-width="3.5"/>' +
+        '<text x="95" y="96" font-family="DotGothic16,monospace" font-size="27" fill="#8a8578" text-anchor="middle">せんたく便</text>' +
+        '<rect x="16" y="178" width="22" height="16" fill="#e23b3b" stroke="#33302a" stroke-width="3"/>' +
+        '<rect x="152" y="178" width="22" height="16" fill="#e23b3b" stroke="#33302a" stroke-width="3"/>' +
+        '<rect x="72" y="182" width="46" height="20" fill="#fff" stroke="#33302a" stroke-width="3"/>' +
+        '<rect x="6" y="204" width="178" height="14" fill="#8a8578" stroke="#33302a" stroke-width="3.5"/>' +
+        '<rect x="16" y="212" width="34" height="46" rx="8" fill="#26241f"/>' +
+        '<rect x="140" y="212" width="34" height="46" rx="8" fill="#26241f"/></svg>';
+    }
+    return '<svg viewBox="0 0 190 260">' +
+      '<rect x="6" y="6" width="178" height="196" fill="#f4f1e8" stroke="#33302a" stroke-width="4"/>' +
+      '<rect x="-4" y="104" width="16" height="26" rx="4" fill="#c44a3a" stroke="#33302a" stroke-width="3.5"/>' +
+      '<rect x="178" y="104" width="16" height="26" rx="4" fill="#c44a3a" stroke="#33302a" stroke-width="3.5"/>' +
+      '<rect x="22" y="88" width="146" height="124" rx="10" fill="#e2604f" stroke="#33302a" stroke-width="4"/>' +
+      '<rect x="34" y="100" width="122" height="50" rx="7" fill="#bfe9ff" stroke="#33302a" stroke-width="3.5"/>' +
+      '<rect x="56" y="166" width="78" height="27" rx="5" fill="#8a8578" stroke="#33302a" stroke-width="3.5"/>' +
+      '<circle cx="39" cy="179" r="11" fill="#fff8cf" stroke="#33302a" stroke-width="3.5"/>' +
+      '<circle cx="151" cy="179" r="11" fill="#fff8cf" stroke="#33302a" stroke-width="3.5"/>' +
+      '<rect x="14" y="204" width="162" height="15" rx="5" fill="#cfd4da" stroke="#33302a" stroke-width="3.5"/>' +
+      '<rect x="18" y="212" width="34" height="46" rx="8" fill="#26241f"/>' +
+      '<rect x="138" y="212" width="34" height="46" rx="8" fill="#26241f"/></svg>';
+  }
+  /* 実車に近い高さ(m)と絵の縦横比。主人公の身長を基準に描く */
+  /* しぶきの性格: 軽=小さく速い / ジープ=荒く不規則に跳ねる / トラック=大きく遅い波 */
+  var VEHICLES = {
+    kei:   { h: 1.7, aspect: 150/170, dur: 2.6, travel: 0.64, scale: 1.32, points: 100, drops: 18, label: '軽自動車',
+             warn: 'ピシャッ！', rMin: 1.7, rMax: 3.1, spreadX: 0.07, spreadY: 24,
+             liftMin: 0.10, liftMax: 0.20, jitter: 0.02, durVar: 0.05, wobble: 0 },
+    jeep:  { h: 1.85, aspect: 1,      dur: 2.85, travel: 0.82, scale: 1.24, points: 150, drops: 42, label: 'ジープ',
+             warn: 'バシャバシャ！', rMin: 2.1, rMax: 5.4, spreadX: 0.21, spreadY: 78,
+             liftMin: 0.07, liftMax: 0.40, jitter: 0.10, durVar: 0.16, wobble: 20 },
+    truck: { h: 3.3, aspect: 190/260, dur: 3.4, travel: 1.08, scale: 1.10, points: 200, drops: 74, label: '大型トラック',
+             warn: 'ドッパーン！', rMin: 3.4, rMax: 7.6, spreadX: 0.25, spreadY: 60,
+             liftMin: 0.22, liftMax: 0.44, jitter: 0.04, durVar: 0.08, wobble: 4 }
+  };
+  var HORIZON = 0.40, PASS_V = 0.88, FAR_V = 0.41, EXIT_V = 1.38;
+
+  /* ---------- ゲーム状態 ---------- */
+  var state = 'ready'; /* ready | playing | over */
+  var score = 0, towels = 0, combo = 0, misses = 0, perfects = 0, carsSeen = 0;
+  var startTime = 0, elapsed = 0;
+  var car = null;            /* 走行中の車 */
+  var nextSpawnAt = 0;
+  var splash = null;         /* {impactAt, type, pressAt} */
+  var buriedUntil = 0, cooldownUntil = 0, cooldownDur = 1.55, pressAt = -10;
+  var particles = [];
+  var lastTs = 0;
+
+  var clockT = 0;
+  function now(){ return clockT || performance.now() / 1000; }
+
+  function updateHUD(){
+    hudScore.textContent = score;
+    hudTowels.textContent = towels + ' / ' + GOAL + ' 枚';
+    hudCombo.textContent = '×' + combo;
+  }
+
+  function popup(text, cls){
+    var el = document.createElement('div');
+    el.className = 'popup ' + (cls || '');
+    el.textContent = text;
+    el.style.left = (25 + Math.random() * 10) + '%';
+    scene.appendChild(el);
+    setTimeout(function(){ el.remove(); }, 1100);
+  }
+
+  function kiraPopup(pts){
+    var el = document.createElement('div');
+    el.className = 'popup kira';
+    el.innerHTML = 'キラキラ！<span class="sub">ジャスト +' + pts + '</span>';
+    el.style.left = '33%';
+    scene.appendChild(el);
+    setTimeout(function(){ el.remove(); }, 1350);
+  }
+
+  function facePos(){
+    var r = scene.getBoundingClientRect();
+    var hr = hero.getBoundingClientRect();
+    return {
+      x: hr.left - r.left + hr.width * 0.5,
+      y: hr.top - r.top + hr.height * (88 / 340),
+      w: r.width, h: r.height
+    };
+  }
+
+  function spawnCar(t){
+    var types = ['kei','kei','jeep','jeep','truck'];
+    var type = carsSeen === 0 ? 'kei' : types[Math.floor(Math.random() * types.length)];
+    var dir = Math.random() < 0.5 ? 'toward' : 'away';
+    var el = document.createElement('div');
+    el.className = 'car';
+    el.innerHTML = carSVG(type, dir);
+    scene.appendChild(el);
+    car = {
+      el: el, type: type, dir: dir, p: 0, v: dir === 'toward' ? FAR_V : EXIT_V,
+      dur: VEHICLES[type].dur / (1 + towels * 0.07) * (0.94 + Math.random() * 0.12),
+      splashed: false,
+      dry: carsSeen > 0 && Math.random() < Math.min(0.36, 0.20 + towels * 0.018)
+    };
+    carsSeen++;
+    sfx.engine(type === 'truck');
+    positionCar(t);
+  }
+  function carBottomV(c){
+    if (c.dir === 'toward')
+      return FAR_V + (EXIT_V - FAR_V) * Math.pow(c.p, 2.1);
+    return EXIT_V - (EXIT_V - FAR_V) * Math.pow(c.p, 0.55);
+  }
+  function positionCar(t){
+    if (!car) return;
+    var r = scene.getBoundingClientRect();
+    var hr = hero.getBoundingClientRect();
+    var v = carBottomV(car);
+    car.v = v;
+    var s = Math.max((v - HORIZON) / (PASS_V - HORIZON), 0.02);
+    /* 主人公の身長=1.7m を基準に、そばを通る深さで実車の高さになる */
+    var heightPx = VEHICLES[car.type].h * (hr.height / 1.7) * s * VEHICLES[car.type].scale;
+    var widthPx = heightPx * VEHICLES[car.type].aspect;
+    /* 車線の中心も地平線の消失点(75.5%)へ収束する。タイヤは常に路面の上 */
+    var u = car.dir === 'away'
+      ? 0.74 + (0.65 - 0.74) * s
+      : 0.77 + (0.90 - 0.77) * s;
+    var bob = Math.sin((t || 0) * 17) * Math.min(3, heightPx * 0.012) * Math.min(s, 1);
+    car.el.style.width = widthPx + 'px';
+    car.el.style.height = heightPx + 'px';
+    car.el.style.left = (u * r.width) + 'px';
+    car.el.style.top = (v * r.height + bob) + 'px';
+    /* 出入りは綺麗にフェード。手前を通り過ぎるときは少しぼけて消える */
+    var op = 1;
+    if (car.dir === 'toward'){
+      if (car.p < 0.10) op = car.p / 0.10;
+      if (v > 1.04) op = Math.min(op, Math.max(0, 1 - (v - 1.04) / 0.30));
+    } else {
+      if (v > 1.06) op = Math.max(0, (EXIT_V - v) / (EXIT_V - 1.06));
+      if (car.p > 0.90) op = Math.min(op, Math.max(0, (1 - car.p) / 0.10));
+    }
+    car.el.style.opacity = op;
+    var blur = v > 1.06 ? Math.min(5, (v - 1.06) * 16) : (s < 0.25 ? (0.25 - s) * 3 : 0);
+    car.el.style.filter = blur > 0.15 ? 'blur(' + blur.toFixed(1) + 'px)' : '';
+  }
+
+  function launchSplash(t){
+    var v = VEHICLES[car.type];
+    var travel = v.travel * Math.max(0.62, 1 - towels * 0.045);
+    if (carsSeen === 1) travel = 0.95; /* 最初の1台はやさしく */
+    splash = { impactAt: t + travel, type: car.type, travel: travel, launchAt: t };
+    var pd = puddles[car.dir];
+    pd.classList.remove('ripple'); void pd.offsetWidth;
+    pd.classList.add('ripple');
+    warn.textContent = v.warn;
+    warn.classList.add('show');
+    setTimeout(function(){ warn.classList.remove('show'); }, 420);
+    sfx.splash(car.type === 'truck');
+    /* 水しぶきの粒 */
+    var fp = facePos();
+    var pr = puddles[car.dir].getBoundingClientRect();
+    var sr = scene.getBoundingClientRect();
+    var sx = pr.left - sr.left + pr.width / 2, sy = pr.top - sr.top + pr.height / 2;
+    for (var k = 0; k < v.drops; k++){
+      var roll = Math.random();
+      var color;
+      if (car.type === 'truck')      /* 大きな波は白い泡まじり */
+        color = roll < 0.4 ? '#ffffff' : (roll < 0.7 ? '#dff4ff' : (roll < 0.88 ? '#7cc4ee' : '#8a6b46'));
+      else if (car.type === 'jeep')  /* 荒い跳ねは泥多め */
+        color = roll < 0.55 ? '#8a6b46' : (roll < 0.8 ? '#7cc4ee' : '#bfe9ff');
+      else                           /* 軽は澄んだ小さいしぶき */
+        color = roll < 0.25 ? '#8a6b46' : (roll < 0.65 ? '#7cc4ee' : '#bfe9ff');
+      particles.push({
+        kind: 'arc',
+        x0: sx + (Math.random() - 0.5) * fp.w * v.spreadX * 2,
+        y0: sy + (Math.random() - 0.5) * (car.type === 'truck' ? 22 : 10),
+        x1: fp.x + (Math.random() - 0.5) * v.spreadY * 1.6,
+        y1: fp.y + (Math.random() - 0.5) * v.spreadY,
+        lift: fp.h * (v.liftMin + Math.random() * (v.liftMax - v.liftMin)),
+        t0: t + Math.random() * v.jitter + (car.type === 'jeep' ? (k % 3) * 0.05 : 0),
+        dur: travel * (1 - v.durVar / 2 + Math.random() * v.durVar),
+        r: v.rMin + Math.random() * (v.rMax - v.rMin),
+        wobble: v.wobble * (0.5 + Math.random()),
+        wobbleFreq: 2 + Math.random() * 3,
+        color: color
+      });
+    }
+  }
+
+  function burst(x, y, colors, n, power){
+    for (var k = 0; k < n; k++){
+      var a = Math.random() * Math.PI * 2, sp = (0.3 + Math.random()) * power;
+      particles.push({
+        kind: 'burst', x: x, y: y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - power * 0.55,
+        life: 0.55 + Math.random() * 0.4, age: 0,
+        r: 2 + Math.random() * 4,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+  }
+
+  /* ジャストの星型キラキラ */
+  function starBurst(x, y){
+    var colors = ['#fff6a5', '#ffd94d', '#ff9ec4', '#ffffff'];
+    for (var k = 0; k < 26; k++){
+      var a = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 210;
+      particles.push({
+        kind: 'star', x: x, y: y - 8,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 130,
+        life: 0.7 + Math.random() * 0.5, age: 0,
+        r: 6 + Math.random() * 10,
+        rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 9,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+  }
+
+  function resolveSplash(t){
+    var fp = facePos();
+    var buried = t <= buriedUntil && pressAt <= t;
+    if (buried){
+      var perfect = (t - pressAt) <= Math.max(0.22, 0.32 - towels * 0.01);
+      combo++;
+      var pts = VEHICLES[splash.type].points + Math.min(combo - 1, 8) * 10 + (perfect ? 50 : 0);
+      score += pts;
+      towels++;
+      if (perfect){ perfects++; kiraPopup(pts); sfx.perfect(); }
+      else { popup('ふわふわ！ +' + pts, 'good'); sfx.good(); }
+      burst(fp.x, fp.y - 10, ['#ffffff','#ffe45e','#ff9ec4','#bfe9ff'], perfect ? 34 : 20, 190);
+      if (perfect) starBurst(fp.x, fp.y);
+      updateComboSparkles();
+      /* タオルを干す */
+      var slot = slotEls[towels - 1];
+      var c = TOWEL_COLORS[towels - 1];
+      slot.classList.add('hung');
+      slot.style.background = c[0];
+      slot.querySelector('.stripe').style.background = c[1];
+      slot.style.animationDelay = (Math.random() * 1.2) + 's';
+      paintBigTowel(towels);
+      updateHUD();
+      if (towels >= GOAL){
+        state = 'over';
+        elapsed = t - startTime;
+        setTimeout(showResult, 900);
+      }
+    } else {
+      combo = 0; misses++;
+      updateComboSparkles();
+      score -= 100;
+      popup('びしょ濡れ… -100', 'bad');
+      sfx.bad();
+      hero.classList.add('dirty');
+      hero.classList.remove('shake'); arms.classList.remove('shake'); void hero.offsetWidth;
+      hero.classList.add('shake'); arms.classList.add('shake');
+      burst(fp.x, fp.y, ['#8a6b46','#7cc4ee','#5d4a33'], 30, 230);
+      setTimeout(function(){ hero.classList.remove('dirty'); }, 1600);
+      updateHUD();
+    }
+    splash = null;
+  }
+
+  /* うずめる動きの順序: 伸ばす→つかんで引き下ろす→顔が沈む→掛け直す→手を離す。
+     タオルが動き始めるのは、手が届いてつかんでから。 */
+  var phaseTimers = [];
+  var PHASES = ['phase-reach','phase-pull','phase-sunk','phase-return','phase-release'];
+  function setPhase(name){
+    PHASES.forEach(function(p){ scene.classList.remove(p); });
+    if (name) scene.classList.add('phase-' + name);
+  }
+  function clearPhases(){
+    phaseTimers.forEach(clearTimeout);
+    phaseTimers = [];
+    setPhase(null);
+  }
+  function later(ms, fn){ phaseTimers.push(setTimeout(fn, ms)); }
+
+  function bury(){
+    if (state !== 'playing') return;
+    var t = now();
+    if (t < cooldownUntil) return;
+    pressAt = t;
+    var hold = Math.max(0.72, 1.05 - towels * 0.04);
+    buriedUntil = t + hold;
+    cooldownDur = hold + 0.62;
+    cooldownUntil = t + cooldownDur;
+    clearPhases();
+    /* 1) 両手をタオルへ伸ばす。この間タオルは干されたまま */
+    setPhase('reach');
+    sfx.reach();
+    /* 2) 手が届いてつかみ、竿から外して両手で引き下ろす */
+    later(140, function(){ setPhase('pull'); sfx.grasp(); sfx.fabric(); });
+    /* 3) 顔がふわふわに沈み込む */
+    later(380, function(){ setPhase('sunk'); sfx.poof(); });
+    /* 4) 両手で竿へ掛け直す */
+    later(hold * 1000, function(){ setPhase('return'); sfx.fabric(); });
+    /* 5) 手を離して下ろす */
+    later(hold * 1000 + 380, function(){ setPhase('release'); sfx.release(); });
+    later(hold * 1000 + 660, function(){ setPhase(null); });
+  }
+
+  function showResult(){
+    var rank, word;
+    if (score >= 1750){ rank = 'S'; word = 'とれたての太陽級！ 顔は一滴も汚れてない。'; }
+    else if (score >= 1350){ rank = 'A'; word = 'ふわふわのタオル、いい仕事したね。'; }
+    else if (score >= 950){ rank = 'B'; word = '朝の洗濯、無事に干し終わり。'; }
+    else { rank = 'C'; word = '顔もタオルも、もう一回洗おうか。'; }
+    document.getElementById('rankLetter').textContent = rank;
+    document.getElementById('rankWord').textContent = word;
+    document.getElementById('endStats').innerHTML =
+      'スコア ' + score + ' 点<br>' +
+      'ジャスト ' + perfects + ' 回 ／ びしょ濡れ ' + misses + ' 回<br>' +
+      'かかった時間 ' + elapsed.toFixed(1) + ' 秒';
+    endOverlay.hidden = false;
+    sfx.clear();
+  }
+
+  function reset(){
+    score = 0; towels = 0; combo = 0; misses = 0; perfects = 0; carsSeen = 0;
+    splash = null; particles = [];
+    buriedUntil = 0; cooldownUntil = 0; pressAt = -10;
+    if (car){ car.el.remove(); car = null; }
+    slotEls.forEach(function(s){
+      s.classList.remove('hung'); s.style.background = ''; 
+      s.querySelector('.stripe').style.background = '';
+    });
+    hero.classList.remove('dirty','shake'); arms.classList.remove('shake');
+    clearPhases();
+    paintBigTowel(0);
+    updateComboSparkles();
+    updateHUD();
+  }
+
+  function startGame(){
+    ensureAudio();
+    reset();
+    startOverlay.hidden = true;
+    endOverlay.hidden = true;
+    state = 'playing';
+    startTime = now();
+    nextSpawnAt = now() + 0.9;
+    popup('干しはじめ！', 'good');
+  }
+
+  /* ---------- メインループ ---------- */
+  function resizeCanvas(){
+    var r = scene.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', function(){ resizeCanvas(); positionCar(now()); });
+  resizeCanvas();
+
+  function frame(ts){
+    requestAnimationFrame(frame);
+    var t = ts / 1000;
+    clockT = t;
+    var dt = Math.min(t - (lastTs || t), 0.05);
+    lastTs = t;
+
+    if (state === 'playing'){
+      if (!car && t >= nextSpawnAt) spawnCar(t);
+      if (car){
+        car.p += dt / car.dur;
+        positionCar(t);
+        var crossed = car.dir === 'toward' ? car.v >= PASS_V : car.v <= PASS_V;
+        if (!car.splashed && crossed){
+          car.splashed = true;
+          if (car.dry){
+            var pd = puddles[car.dir];
+            pd.classList.remove('ripple'); void pd.offsetWidth;
+            pd.classList.add('ripple');
+            popup('…はねなかった', '');
+            sfx.dry();
+          } else {
+            launchSplash(t);
+          }
+        }
+        if (car.p >= 1){
+          car.el.remove(); car = null;
+          nextSpawnAt = t + Math.max(0.22, 0.85 - towels * 0.065) * (0.65 + Math.random() * 0.65);
+        }
+      }
+      if (splash && t >= splash.impactAt) resolveSplash(t);
+    }
+
+    /* クールダウン表示（うずめの見た目は bury() の順序で進む） */
+    var remain = cooldownUntil - t;
+    coolBar.style.width = (remain > 0 ? Math.min(100, remain / cooldownDur * 100) : 0) + '%';
+
+    /* 粒子 */
+    var r = scene.getBoundingClientRect();
+    ctx.clearRect(0, 0, r.width, r.height);
+    particles = particles.filter(function(p){
+      if (p.kind === 'arc'){
+        var pr = (t - p.t0) / p.dur;
+        if (pr < 0) return true;
+        if (pr >= 1) return false;
+        var x = p.x0 + (p.x1 - p.x0) * pr +
+          Math.sin(pr * Math.PI * (p.wobbleFreq || 0)) * (p.wobble || 0) * Math.sin(pr * Math.PI);
+        var y = p.y0 + (p.y1 - p.y0) * pr - Math.sin(pr * Math.PI) * p.lift;
+        ctx.beginPath(); ctx.arc(x, y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color; ctx.fill();
+        return true;
+      }
+      p.age += dt;
+      if (p.age >= p.life) return false;
+      p.vy += (p.kind === 'star' ? 300 : 620) * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      ctx.globalAlpha = 1 - p.age / p.life;
+      ctx.fillStyle = p.color;
+      if (p.kind === 'star'){
+        p.rot += p.vr * dt;
+        ctx.beginPath();
+        for (var q = 0; q < 8; q++){
+          var ang = p.rot + q * Math.PI / 4;
+          var rad = q % 2 === 0 ? p.r : p.r * 0.36;
+          var px = p.x + Math.cos(ang) * rad, py = p.y + Math.sin(ang) * rad;
+          if (q === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.fill();
+      } else {
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      return true;
+    });
+  }
+  requestAnimationFrame(frame);
+
+  /* ---------- 操作 ---------- */
+  buryBtn.addEventListener('pointerdown', function(e){ e.preventDefault(); bury(); ensureAudio(); });
+  buryBtn.addEventListener('click', function(){ bury(); ensureAudio(); });
+  scene.addEventListener('pointerdown', function(e){
+    if (state !== 'playing') return;
+    if (e.target.closest('.overlay')) return;
+    bury(); ensureAudio();
+  });
+  scene.addEventListener('click', function(e){
+    if (state !== 'playing') return;
+    if (e.target.closest('.overlay')) return;
+    bury(); ensureAudio();
+  });
+  window.addEventListener('keydown', function(e){
+    if (e.code === 'Space' || e.code === 'Enter'){
+      if (state === 'playing'){ e.preventDefault(); bury(); ensureAudio(); }
+    }
+  });
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('againBtn').addEventListener('click', startGame);
+  updateHUD();
+})();
+</script>
+</body>
+</html>
