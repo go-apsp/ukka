@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>雲が形を変えていく</title>
+<meta name="description" content="雲が何かの形っぽくなって「これは鏡餅でしょうか？」はい／ちがうの二択クイズ。ukka『つなぐ』にちなんだ小さなゲーム。" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="雲が形を変えていく" />
+<meta property="og:description" content="雲が何かの形っぽくなって「これは鏡餅でしょうか？」はい／ちがうの二択クイズ。ukka『つなぐ』にちなんだ小さなゲーム。" />
+<meta property="og:image" content="https://go-apsp.github.io/ukka/img/game-tsunagu-thumb.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="雲が形を変えていく" />
+<meta name="twitter:description" content="雲が何かの形っぽくなって「これは鏡餅でしょうか？」はい／ちがうの二択クイズ。ukka『つなぐ』にちなんだ小さなゲーム。" />
+<meta name="twitter:image" content="https://go-apsp.github.io/ukka/img/game-tsunagu-thumb.png" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+    background: #6fc3e7;
+    color: #274156;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button { font-family: inherit; cursor: pointer; }
+
+  .stage {
+    position: relative;
+    max-width: 760px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: linear-gradient(180deg, #79cfee 0%, #a8e2f7 42%, #dff6ff 78%, #eefbff 100%);
+    transition: background 1.6s ease;
+  }
+  .stage.raining { background: linear-gradient(180deg, #7d97a8 0%, #a7bcc7 45%, #cfdde3 80%, #e3ecef 100%); }
+  .sunset-tint {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: linear-gradient(180deg, rgba(255,138,101,.55) 0%, rgba(255,183,140,.35) 45%, rgba(255,214,170,.25) 100%);
+    transition: opacity 2s ease;
+  }
+  .stage.sunset .sunset-tint { opacity: 1; }
+  .stage.finale .hud, .stage.finale .game-title, .stage.finale .progress {
+    opacity: 0; transition: opacity 1.4s ease; pointer-events: none;
+  }
+  .hud, .game-title, .progress { transition: opacity 1.4s ease; }
+
+  /* ---------- background scenery (intentionally cheap) ---------- */
+  .bg-cloud { position: absolute; background: #fff; opacity: .75; pointer-events: none; border-radius: 999px; }
+  .bg-cloud::before, .bg-cloud::after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
+  .bg-cloud.c1 { width: 130px; height: 38px; top: 12%; left: -30px; animation: drift 46s linear infinite; }
+  .bg-cloud.c1::before { width: 56px; height: 56px; top: -28px; left: 22px; }
+  .bg-cloud.c1::after { width: 40px; height: 40px; top: -18px; left: 66px; }
+  .bg-cloud.c2 { width: 96px; height: 30px; top: 26%; right: -20px; animation: drift 60s linear infinite reverse; }
+  .bg-cloud.c2::before { width: 44px; height: 44px; top: -22px; left: 16px; }
+  .bg-cloud.c2::after { width: 30px; height: 30px; top: -14px; left: 52px; }
+  .bg-cloud.c3 { width: 76px; height: 24px; top: 46%; left: 4%; opacity: .5; animation: drift 74s linear infinite; }
+  .bg-cloud.c3::before { width: 34px; height: 34px; top: -17px; left: 14px; }
+  .bg-cloud.c3::after { width: 24px; height: 24px; top: -11px; left: 42px; }
+  @keyframes drift { from { transform: translateX(0); } to { transform: translateX(46px); } }
+
+  .birds { position: absolute; top: 17%; left: 12%; color: #3d6076; font-weight: 800; font-size: 15px;
+    letter-spacing: 14px; pointer-events: none; transform: rotate(-4deg); }
+  .hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 118px; pointer-events: none; }
+
+  /* ---------- sun ---------- */
+  .sun {
+    position: absolute; top: 96px; right: 14px; width: 82px; height: 82px;
+    background: none; border: none; padding: 0; z-index: 9;
+  }
+  .sun svg { width: 100%; height: 100%; overflow: visible; }
+  .sun .rays { transform-origin: 50px 50px; animation: spin 40s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .sun .zzz { position: absolute; top: -8px; right: -2px; font-weight: 800; color: #5b7d92;
+    font-size: 17px; opacity: 0; transform: rotate(12deg); }
+  .sun.sleeping .zzz { opacity: 1; animation: zfloat 1.6s ease-in-out infinite; }
+  @keyframes zfloat { 0%,100% { transform: translateY(0) rotate(12deg); } 50% { transform: translateY(-6px) rotate(18deg); } }
+  .sun .eyes-open, .sun .eyes-closed { transition: opacity .2s; }
+  .sun .eyes-closed { opacity: 0; }
+  .sun.sleeping .eyes-open { opacity: 0; }
+  .sun.sleeping .eyes-closed { opacity: 1; }
+  .stage.raining .sun { filter: saturate(.45) brightness(.92); }
+  .stage.sunset .sun { filter: brightness(1.14) drop-shadow(0 0 22px rgba(255,180,90,.85)); }
+
+  .game-title {
+    position: relative; z-index: 8; margin: 0; padding: 12px 16px 0;
+    font-size: 19px; font-weight: 800; letter-spacing: .06em; color: #1d4e68;
+    text-shadow: 2px 2px 0 rgba(255,255,255,.65);
+  }
+  .game-title .wave { color: #e4572e; }
+
+  /* ---------- HUD ---------- */
+  .hud {
+    position: relative; z-index: 8;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 12px 14px 4px;
+  }
+  .hud-chip {
+    background: #fffdf4; border: 3px solid #274156;
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    padding: 5px 13px; font-weight: 800; font-size: 15px; white-space: nowrap;
+    box-shadow: 2px 3px 0 rgba(39,65,86,.25);
+  }
+  .hud-chip b { color: #e4572e; font-size: 18px; }
+  .sound-btn {
+    background: #fffdf4; border: 3px solid #274156; color: #274156;
+    border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px;
+    font-weight: 800; font-size: 13px; padding: 6px 11px; min-height: 38px; white-space: nowrap;
+    box-shadow: 2px 3px 0 rgba(39,65,86,.25);
+  }
+
+  /* ---------- speech bubble ---------- */
+  .speech-zone { position: relative; z-index: 7; padding: 10px 18px 0; display: flex; justify-content: center; }
+  .speech {
+    position: relative; max-width: 540px; width: 100%;
+    background: #fffdf4; border: 3px solid #274156;
+    border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+    padding: 10px 20px 12px; text-align: center;
+    box-shadow: 3px 4px 0 rgba(39,65,86,.22);
+    min-height: 84px; display: flex; flex-direction: column; justify-content: center;
+    transition: opacity 1.2s ease;
+  }
+  .speech.faded { opacity: 0; }
+  .speech::after {
+    content: ""; position: absolute; left: 50%; bottom: -15px; width: 22px; height: 22px;
+    background: #fffdf4; border-right: 3px solid #274156; border-bottom: 3px solid #274156;
+    transform: translateX(-50%) rotate(45deg) skew(8deg, 8deg);
+  }
+  .speech .shape-name { font-size: 25px; font-weight: 800; line-height: 1.25; }
+  .speech .shape-name .ask { color: #e4572e; }
+  .speech .line { font-size: 15.5px; font-weight: 700; color: #47617a; line-height: 1.45; margin-top: 2px; }
+  .speech.pop { animation: speechpop .3s ease; }
+  /* 最後のツッコミは大きく、ゆっくり出して余韻を残す */
+  .speech.finale-text { padding: 20px 18px 22px; }
+  .speech.finale-text .shape-name {
+    font-size: clamp(36px, 10vw, 52px); line-height: 1.35; letter-spacing: .02em;
+  }
+  .speech.finale-text .line { font-size: clamp(17px, 4.6vw, 21px); margin-top: 10px; }
+  .speech.finale-text.pop { animation: finalepop 1.4s ease; }
+  @keyframes finalepop {
+    0% { transform: scale(.92); opacity: 0; }
+    55% { transform: scale(1.02); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes speechpop { 0% { transform: scale(.94) rotate(-.6deg); } 60% { transform: scale(1.03) rotate(.4deg); } 100% { transform: scale(1); } }
+
+  /* ---------- cloud ---------- */
+  .cloud-zone {
+    position: relative; z-index: 5; flex: 1;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 262px; padding: 8px 10px 0;
+  }
+  .cloud-wrap {
+    position: relative;
+    width: min(74vw, 380px); aspect-ratio: 320 / 260;
+    -webkit-user-select: none; user-select: none;
+  }
+  .cloud-wrap svg.shape { width: 100%; height: 100%; overflow: visible; display: block;
+    filter: drop-shadow(0 10px 0 rgba(39,65,86,.10)); transition: opacity .8s ease, transform .9s ease, filter .8s ease; }
+  .cloud-wrap.wobbling svg.shape { animation: wobble 1.15s ease-in-out infinite; }
+  @keyframes wobble {
+    0%, 100% { transform: scale(1, 1) rotate(-.7deg); }
+    30% { transform: scale(1.045, .95) rotate(.8deg); }
+    60% { transform: scale(.97, 1.04) rotate(-.4deg); }
+  }
+  .cloud-wrap.morphing svg.shape { animation: morph .46s ease; }
+  @keyframes morph {
+    0% { transform: scale(1, 1); }
+    30% { transform: scale(1.16, .76) rotate(-2.5deg); }
+    55% { transform: scale(.88, 1.14) rotate(2.5deg); }
+    75% { transform: scale(1.06, .94); }
+    100% { transform: scale(1, 1); }
+  }
+  .cloud-wrap.gray svg.shape { filter: grayscale(.75) brightness(.82) drop-shadow(0 10px 0 rgba(39,65,86,.12)); }
+  .cloud-wrap.rained svg.shape { opacity: 0; transform: translateY(46px) scale(.35); }
+
+  .droplet {
+    position: absolute; left: 50%; top: 56%; width: 54px; height: 64px;
+    transform: translate(-50%, -50%);
+    transition: transform 1.1s cubic-bezier(.5,-0.2,.6,1.2);
+    pointer-events: none; z-index: 3;
+    animation: dropbob 2.2s ease-in-out infinite;
+  }
+  @keyframes dropbob { 0%,100% { margin-top: 0; } 50% { margin-top: -5px; } }
+  .cloud-wrap.rained .droplet { transform: translate(-50%, 118px); }
+  /* 川を流れて海へ */
+  .cloud-wrap.flow .droplet {
+    transform: translate(148px, 33dvh) scale(.92);
+    transition: transform 2.5s cubic-bezier(.45,.05,.55,1);
+  }
+  /* 湯気と一緒に空へ戻る */
+  .cloud-wrap.rise .droplet {
+    transform: translate(-50%, -50%);
+    transition: transform 1.9s cubic-bezier(.4,.1,.4,1);
+  }
+  .droplet svg { width: 100%; height: 100%; overflow: visible;
+    filter: drop-shadow(0 3px 0 rgba(14,90,130,.35)); }
+
+  .verdict-stamp {
+    position: absolute; top: 0; right: -4%; z-index: 4;
+    font-weight: 800; font-size: 21px; letter-spacing: .04em;
+    padding: 5px 16px; border: 3.5px solid #fff; border-radius: 999px;
+    transform: rotate(11deg) scale(0); pointer-events: none; white-space: nowrap;
+    box-shadow: 2px 3px 0 rgba(39,65,86,.3);
+  }
+  .verdict-stamp.ok { background: #2fbf71; color: #fff; }
+  .verdict-stamp.ng { background: #e4572e; color: #fff; }
+  .verdict-stamp.show { animation: stamp .45s cubic-bezier(.2,1.7,.4,1) forwards; }
+  @keyframes stamp { to { transform: rotate(11deg) scale(1); } }
+
+  .puddle {
+    position: absolute; left: 50%; bottom: 4%; width: 230px; height: 44px;
+    transform: translateX(-50%) scaleX(.2); opacity: 0;
+    background: radial-gradient(ellipse at center, #7fd2f5 0%, #45b3e6 62%, #2f9bd6 100%);
+    border: 3px solid rgba(39,65,86,.55);
+    border-radius: 50%;
+    transition: all .9s ease; pointer-events: none; z-index: 2;
+  }
+  .puddle.show { opacity: 1; transform: translateX(-50%) scaleX(1); }
+  .puddle::after { content: ""; position: absolute; left: 18%; top: 22%; width: 34%; height: 26%;
+    background: rgba(255,255,255,.65); border-radius: 50%; transform: rotate(-6deg); }
+
+  .steam { position: absolute; left: 50%; bottom: 12%; width: 0; height: 0; z-index: 4; pointer-events: none; }
+  .steam span {
+    position: absolute; bottom: 0; width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(255,255,255,.9); opacity: 0;
+  }
+  .steam.go span { animation: rise 1.5s ease-out forwards; }
+  @keyframes rise {
+    0% { opacity: 0; transform: translate(0, 0) scale(.5); }
+    25% { opacity: .95; }
+    100% { opacity: 0; transform: translate(var(--dx, 0px), -170px) scale(1.7); }
+  }
+  /* 海から上がる湯気は、雲のある真ん中へ寄っていく */
+  .steam.sea { left: 76%; bottom: 6%; }
+  .steam.go.sea span { animation-name: riseSea; animation-duration: 2.1s; }
+  @keyframes riseSea {
+    0% { opacity: 0; transform: translate(0, 0) scale(.5); }
+    25% { opacity: .95; }
+    100% { opacity: 0; transform: translate(calc(-150px + var(--dx, 0px)), -210px) scale(1.9); }
+  }
+
+  /* ---------- river & sea ---------- */
+  .river-sea {
+    position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 210px;
+    z-index: 6; pointer-events: none; opacity: 0; transition: opacity 1.6s ease;
+  }
+  .river-sea.show { opacity: 1; }
+  .river-sea .river-flow {
+    stroke-dasharray: 16 22;
+    animation: riverflow 1.1s linear infinite;
+  }
+  @keyframes riverflow { to { stroke-dashoffset: -38; } }
+  .river-sea .sea-wave { animation: seawave 2.6s ease-in-out infinite; }
+  @keyframes seawave { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-14px); } }
+
+  .rain-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; opacity: 0; transition: opacity .4s; }
+  .stage.raining .rain-layer { opacity: 1; }
+  .stage.heavy .rain-layer span { width: 4.5px; }
+  .rain-layer span {
+    position: absolute; top: -30px; width: 3px; height: 20px; border-radius: 3px;
+    background: linear-gradient(180deg, rgba(90,170,220,0), #4aa8dd);
+    transform: rotate(9deg);
+    animation: fall linear infinite;
+  }
+  @keyframes fall { to { transform: translate(-26px, 110dvh) rotate(9deg); } }
+
+  /* ---------- answer buttons ---------- */
+  .action-zone { position: relative; z-index: 7; text-align: center; padding: 4px 16px 6px; min-height: 76px;
+    display: flex; align-items: center; justify-content: center; }
+  .yesno { display: flex; gap: 14px; width: 100%; max-width: 520px; }
+  .yesno.hide { display: none; }
+  .yn-btn {
+    flex: 1; min-height: 64px; border: 3.5px solid #274156;
+    font-weight: 800; font-size: 23px; color: #274156;
+    border-radius: 255px 16px 225px 16px / 16px 225px 16px 255px;
+    box-shadow: 3px 5px 0 rgba(39,65,86,.35);
+    touch-action: manipulation;
+  }
+  .yn-btn small { display: block; font-size: 12px; font-weight: 800; letter-spacing: .18em; opacity: .75; }
+  .yn-btn.yes { background: #7ee08a; }
+  .yn-btn.no { background: #ffb59e; border-radius: 16px 255px 16px 225px / 225px 16px 255px 16px; }
+  .yn-btn:active { transform: translate(2px, 4px); box-shadow: 1px 1px 0 rgba(39,65,86,.35); }
+  .yn-btn:disabled { opacity: .45; cursor: default; }
+
+  /* ---------- progress dots ---------- */
+  .progress { position: relative; z-index: 7; padding: 2px 14px 18px; text-align: center; }
+  .dots { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; }
+  .dot {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 2.5px dashed rgba(39,65,86,.45); background: rgba(255,255,255,.82);
+    font-size: 15px; font-weight: 800; line-height: 26px; color: rgba(39,65,86,.5);
+  }
+  .dot.current { border-style: solid; border-color: #274156; background: #fff3b0; color: #274156;
+    animation: dotpulse 1.1s ease-in-out infinite; }
+  @keyframes dotpulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.14) rotate(-4deg); } }
+  .dot.ok { border-style: solid; border-color: #274156; background: #7ee08a; color: #1d5c33; }
+  .dot.ng { border-style: solid; border-color: #274156; background: #ffb59e; color: #8c2f12; }
+
+  /* ---------- ending ---------- */
+  .ending {
+    position: absolute; inset: 0; z-index: 20;
+    display: none; align-items: flex-end; justify-content: center;
+    padding: 20px 18px calc(150px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background: linear-gradient(180deg, rgba(255,150,110,0) 30%, rgba(120,60,80,.28) 100%);
+  }
+  .ending.show { display: flex; animation: endingfade 1.4s ease; }
+  @keyframes endingfade { from { opacity: 0; } to { opacity: 1; } }
+  .replay-btn {
+    background: #35b6e8; color: #fff; border: 3px solid #274156;
+    font-weight: 800; font-size: 16px; padding: 11px 30px; min-height: 50px;
+    border-radius: 255px 16px 225px 16px / 16px 225px 16px 255px;
+    box-shadow: 3px 4px 0 rgba(39,65,86,.35);
+  }
+  .replay-btn:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 rgba(39,65,86,.35); }
+
+  @media (max-width: 420px) {
+    .sun { width: 62px; height: 62px; top: 196px; right: 6px; }
+    .hills { height: 84px; }
+    .speech .shape-name { font-size: 22px; }
+    .droplet { width: 47px; height: 56px; }
+    .cloud-wrap.rained .droplet { transform: translate(-50%, 96px); }
+    .cloud-wrap.flow .droplet { transform: translate(118px, 33dvh) scale(.92); }
+    .river-sea { height: 168px; }
+    .yn-btn { font-size: 21px; min-height: 60px; }
+    .dot { width: 27px; height: 27px; line-height: 23px; font-size: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bg-cloud, .sun .rays, .droplet, .cloud-wrap.wobbling svg.shape, .dot.current { animation: none !important; }
+  }
+.top-back{display:inline-flex;align-items:center;gap:5px;margin:8px 6px 8px 8px;padding:5px 12px;min-height:32px;font-size:13px;font-weight:700;color:#274156;text-decoration:none;background:#fff;border:2px solid #274156;border-radius:999px}.x-share{display:inline-flex;align-items:center;gap:5px;margin:8px 0;padding:5px 12px;min-height:32px;font-size:13px;font-weight:700;color:#fff;text-decoration:none;background:#000;border-radius:999px}</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0RF123WR73"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0RF123WR73');
+</script>
+</head>
+<body><div><a class="top-back" href="https://go-apsp.github.io/ukka/">← トップへ戻る</a><a class="x-share" href="https://twitter.com/intent/tweet?text=%E9%9B%B2%E3%81%8C%E5%BD%A2%E3%82%92%E5%A4%89%E3%81%88%E3%81%A6%E3%81%84%E3%81%8F%EF%BD%9C%E3%81%93%E3%82%8C%E3%81%AF%E9%8F%A1%E9%A4%85%E3%81%A7%E3%81%97%E3%82%87%E3%81%86%E3%81%8B%EF%BC%9F%20%E3%81%AF%E3%81%84%EF%BC%8F%E3%81%A1%E3%81%8C%E3%81%86%E3%81%AE%E4%BA%8C%E6%8A%9E%E3%82%AF%E3%82%A4%E3%82%BA&url=https://go-apsp.github.io/ukka/game-tsunagu.html" target="_blank" rel="noopener">𝕏 でシェア</a></div>
+<main class="stage" id="stage">
+  <div class="sunset-tint"></div>
+  <div class="bg-cloud c1"></div>
+  <div class="bg-cloud c2"></div>
+  <div class="bg-cloud c3"></div>
+  <div class="birds" aria-hidden="true">へ へ へ</div>
+
+  <button class="sun" id="sunBtn" type="button" aria-label="お日さま">
+    <span class="zzz" aria-hidden="true">Zzz</span>
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <g class="rays" stroke="#f5a623" stroke-width="5" stroke-linecap="round">
+        <line x1="50" y1="2" x2="50" y2="14"/><line x1="50" y1="86" x2="50" y2="98"/>
+        <line x1="2" y1="50" x2="14" y2="50"/><line x1="86" y1="50" x2="98" y2="50"/>
+        <line x1="16" y1="16" x2="24" y2="24"/><line x1="76" y1="76" x2="84" y2="84"/>
+        <line x1="84" y1="16" x2="76" y2="24"/><line x1="24" y1="76" x2="16" y2="84"/>
+      </g>
+      <circle cx="50" cy="50" r="31" fill="#ffd93b" stroke="#274156" stroke-width="3.5"/>
+      <g class="eyes-open" fill="#274156">
+        <circle cx="40" cy="46" r="3.4"/><circle cx="60" cy="46" r="3.4"/>
+      </g>
+      <g class="eyes-closed" fill="none" stroke="#274156" stroke-width="3" stroke-linecap="round">
+        <path d="M35 47 q5 4 10 0"/><path d="M55 47 q5 4 10 0"/>
+      </g>
+      <path d="M41 57 q9 8 18 0" fill="none" stroke="#274156" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="33" cy="55" r="4.5" fill="#ffb59e" opacity=".85"/>
+      <circle cx="67" cy="55" r="4.5" fill="#ffb59e" opacity=".85"/>
+    </svg>
+  </button>
+
+  <h1 class="game-title">雲が形を変えていく<span class="wave">〜</span></h1>
+
+  <div class="hud">
+    <div class="hud-chip">第 <b id="qNum">1</b> 問 / 10</div>
+    <div class="hud-chip">正解 <b id="scoreNum">0</b></div>
+    <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true">音あり</button>
+  </div>
+
+  <div class="speech-zone">
+    <div class="speech" id="speech" aria-live="polite">
+      <div class="shape-name" id="shapeName">なりかけ雲</div>
+      <div class="line" id="speechLine">何かになりかけた雲。よーく見て答えてね。</div>
+    </div>
+  </div>
+
+  <div class="cloud-zone">
+    <div class="cloud-wrap wobbling" id="cloudWrap" role="img" aria-label="何かになりかけた雲">
+      <svg class="shape" id="shapeSvg" viewBox="0 0 320 260" aria-hidden="true"></svg>
+      <span class="droplet" aria-hidden="true">
+        <svg viewBox="0 0 60 72">
+          <path d="M30 4 C30 4 6 34 6 48 a24 22 0 0 0 48 0 C54 34 30 4 30 4 Z"
+                fill="#35b6e8" stroke="#1d5f86" stroke-width="3.5" stroke-linejoin="round"/>
+          <ellipse cx="20" cy="42" rx="5" ry="9" fill="#cdeffb" opacity=".9" transform="rotate(-14 20 42)"/>
+          <circle cx="24" cy="50" r="2.8" fill="#123c57"/>
+          <circle cx="37" cy="50" r="2.8" fill="#123c57"/>
+          <path d="M25.5 57 q5 4.5 10 0" fill="none" stroke="#123c57" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="18" cy="56" r="3.4" fill="#ffb59e" opacity=".9"/>
+          <circle cx="43" cy="56" r="3.4" fill="#ffb59e" opacity=".9"/>
+        </svg>
+      </span>
+      <span class="verdict-stamp" id="verdictStamp"></span>
+    </div>
+    <div class="puddle" id="puddle"></div>
+    <div class="steam" id="steam"></div>
+  </div>
+
+  <div class="rain-layer" id="rainLayer" aria-hidden="true"></div>
+
+  <div class="action-zone">
+    <div class="yesno" id="yesNo">
+      <button class="yn-btn yes" id="yesBtn" type="button"><small>YES</small>はい！</button>
+      <button class="yn-btn no" id="noBtn" type="button"><small>NO</small>ちがう！</button>
+    </div>
+  </div>
+
+  <section class="progress" aria-label="問題の進み具合">
+    <div class="dots" id="dots"></div>
+  </section>
+
+  <svg class="hills" viewBox="0 0 760 118" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 70 Q140 18 300 56 T760 44 V118 H0 Z" fill="#8fd45e"/>
+    <path d="M0 94 Q200 52 420 84 T760 78 V118 H0 Z" fill="#63b83e"/>
+  </svg>
+
+  <svg class="river-sea" id="riverSea" viewBox="0 0 760 210" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M380 26 C420 84 500 96 586 140 C626 160 656 172 700 182" fill="none"
+          stroke="#2f9bd6" stroke-width="34" stroke-linecap="round"/>
+    <path class="river-flow" d="M380 26 C420 84 500 96 586 140 C626 160 656 172 700 182" fill="none"
+          stroke="#bdeaff" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="668" cy="186" rx="168" ry="46" fill="#2f9bd6"/>
+    <ellipse cx="668" cy="178" rx="168" ry="42" fill="#45b3e6"/>
+    <g class="sea-wave" fill="none" stroke="#bdeaff" stroke-width="5" stroke-linecap="round">
+      <path d="M556 172 q18-10 36 0 q18 10 36 0"/>
+      <path d="M612 194 q18-10 36 0 q18 10 36 0"/>
+      <path d="M676 164 q16-9 32 0 q16 9 32 0"/>
+    </g>
+  </svg>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var INK = "#274156";
+  function base(inner) {
+    return '<g fill="#ffffff" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">' + inner + "</g>";
+  }
+  // なりかけ雲：白くて点線。どっちにも見える中間の形
+  function amb(inner) {
+    return '<g fill="#ffffff" stroke="' + INK + '" stroke-width="5" stroke-dasharray="11 8" stroke-linejoin="round" stroke-linecap="round">' + inner + "</g>" +
+      '<text x="262" y="52" font-size="34" font-weight="800" fill="#e4572e" transform="rotate(10 262 52)">?</text>';
+  }
+
+  var CLOUD_SVG = base('<path d="M82 198 h158 a36 36 0 0 0 8-71 a58 58 0 0 0-108-22 a44 44 0 0 0-58 44 a34 34 0 0 0 0 49 Z"/>');
+
+  /* ---------- 似た形のペア 10組 ---------- */
+  var PAIRS = [
+    { // 鏡餅 / うんち
+      amb: amb('<ellipse cx="160" cy="204" rx="82" ry="32"/><ellipse cx="160" cy="166" rx="62" ry="30"/><ellipse cx="160" cy="130" rx="44" ry="26"/><circle cx="160" cy="94" r="20"/>'),
+      a: { name: "鏡餅", joke: "みかんまで乗ってる。本物です。",
+        svg: base('<path d="M92 226 h136 l-12-24 h-112 Z" fill="#c98f45"/>' +
+          '<ellipse cx="160" cy="196" rx="82" ry="30"/><ellipse cx="160" cy="158" rx="60" ry="28"/>' +
+          '<circle cx="160" cy="112" r="21" fill="#ff9f2e"/>' +
+          '<path d="M160 92 q4-12 16-14 q0 12-16 14" fill="#4da53f"/>') },
+      b: { name: "うんち", joke: "形はアレでも、きれいな水です。",
+        svg: base('<ellipse cx="160" cy="204" rx="80" ry="31"/><ellipse cx="160" cy="168" rx="61" ry="29"/>' +
+          '<ellipse cx="160" cy="134" rx="43" ry="25"/>' +
+          '<path d="M162 60 q30 30 7 48 q-25 15-36-6 q-9-22 29-42 Z"/>' +
+          '<path d="M96 196 q-14-8-10-22 M226 192 q15-9 10-24" fill="none" stroke="#9db8c6" stroke-width="4"/>') }
+    },
+    { // 靴下 / ブーツ
+      amb: amb('<path d="M118 36 h78 v86 q0 18 14 31 l40 36 q22 20 9 40 q-12 19-38 15 l-66-10 q-37-5-37-44 Z"/>'),
+      a: { name: "靴下", joke: "片方どこいった。でも水。",
+        svg: base('<path d="M122 34 h74 v84 q0 17 13 29 l40 36 q21 19 9 39 q-11 18-36 15 l-64-9 q-36-5-36-42 Z"/>' +
+          '<path d="M122 58 h74 M122 80 h74" fill="none" stroke="#e4572e" stroke-width="9"/>' +
+          '<path d="M122 150 q26 4 30 34" fill="none" stroke="#ffc7d6" stroke-width="12"/>') },
+      b: { name: "ブーツ", joke: "雨の日仕様。雨はぼくです。",
+        svg: base('<path d="M118 30 h82 v96 q0 14 12 24 l42 34 q22 18 8 38 q-12 17-40 14 l-104-8 Z" fill="#e4572e"/>' +
+          '<rect x="110" y="22" width="98" height="26" rx="11" fill="#c7431f"/>' +
+          '<path d="M118 222 h142 q14 0 12 12 q-2 10-16 10 h-138 Z" fill="#274156"/>') }
+    },
+    { // 飛行機 / トンボ
+      amb: amb('<ellipse cx="160" cy="142" rx="106" ry="34" transform="rotate(-4 160 142)"/>' +
+        '<ellipse cx="150" cy="96" rx="52" ry="17" transform="rotate(-24 150 96)"/>' +
+        '<ellipse cx="150" cy="188" rx="52" ry="17" transform="rotate(24 150 188)"/>'),
+      a: { name: "飛行機", joke: "雲の上を飛ぶ雲。ややこしい。",
+        svg: base('<path d="M66 128 q-8-34 16-40 l18 34 Z"/>' +
+          '<path d="M138 168 l-34 52 q-4 10 8 9 l62-12 Z"/>' +
+          '<ellipse cx="162" cy="140" rx="108" ry="35" transform="rotate(-5 162 140)"/>' +
+          '<path d="M150 118 l-16-40 q-3-10 9-9 l44 8 Z"/>' +
+          '<circle cx="196" cy="132" r="8" fill="#bfe6f7"/><circle cx="222" cy="130" r="8" fill="#bfe6f7"/>' +
+          '<circle cx="248" cy="128" r="8" fill="#bfe6f7"/><circle cx="170" cy="134" r="8" fill="#bfe6f7"/>') },
+      b: { name: "トンボ", joke: "目がでかい。雲もよく見える。",
+        svg: base('<ellipse cx="128" cy="86" rx="62" ry="18" transform="rotate(-26 128 86)" fill="#cdeffb" opacity=".85"/>' +
+          '<ellipse cx="196" cy="80" rx="62" ry="18" transform="rotate(20 196 80)" fill="#cdeffb" opacity=".85"/>' +
+          '<ellipse cx="120" cy="140" rx="54" ry="15" transform="rotate(-10 120 140)" fill="#cdeffb" opacity=".7"/>' +
+          '<ellipse cx="204" cy="136" rx="54" ry="15" transform="rotate(8 204 136)" fill="#cdeffb" opacity=".7"/>' +
+          '<path d="M160 108 q10 56 4 118 q-1 14-8 14 q-7 0-7-14 q-3-62 11-118 Z" fill="#35b6e8"/>' +
+          '<circle cx="146" cy="98" r="15" fill="#274156"/><circle cx="176" cy="98" r="15" fill="#274156"/>' +
+          '<circle cx="141" cy="93" r="4.5" fill="#fff" stroke="none"/><circle cx="171" cy="93" r="4.5" fill="#fff" stroke="none"/>') }
+    },
+    { // 羊 / 鹿
+      amb: amb('<circle cx="100" cy="150" r="36"/><circle cx="132" cy="112" r="40"/><circle cx="180" cy="106" r="42"/>' +
+        '<circle cx="220" cy="140" r="37"/><circle cx="160" cy="154" r="46"/>' +
+        '<path d="M118 214 v20 M202 214 v20" fill="none" stroke-width="7"/>'),
+      a: { name: "羊", joke: "モコモコ。数えてたら眠くなる水。",
+        svg: base('<path d="M118 210 v22 M202 210 v22" fill="none" stroke-width="7"/>' +
+          '<circle cx="98" cy="140" r="36"/><circle cx="128" cy="106" r="40"/><circle cx="176" cy="100" r="42"/>' +
+          '<circle cx="218" cy="132" r="37"/><circle cx="206" cy="176" r="38"/><circle cx="116" cy="180" r="38"/>' +
+          '<circle cx="160" cy="146" r="44"/>' +
+          '<ellipse cx="160" cy="156" rx="31" ry="38" fill="#6b5548"/>' +
+          '<ellipse cx="124" cy="146" rx="14" ry="8" fill="#6b5548" transform="rotate(-24 124 146)"/>' +
+          '<ellipse cx="196" cy="146" rx="14" ry="8" fill="#6b5548" transform="rotate(24 196 146)"/>') },
+      b: { name: "鹿", joke: "角が生えた。奈良の水です。",
+        svg: base('<path d="M112 196 v40 M140 202 v34 M196 202 v34 M222 196 v40" fill="none" stroke="#a9744f" stroke-width="9"/>' +
+          '<ellipse cx="168" cy="168" rx="76" ry="44" fill="#c98a5e"/>' +
+          '<path d="M104 148 q-22-34-8-66 l34 12 q10 34-4 62 Z" fill="#c98a5e"/>' +
+          '<ellipse cx="104" cy="78" rx="30" ry="24" fill="#d69c70" transform="rotate(-14 104 78)"/>' +
+          '<path d="M92 58 q-16-26-34-30 M92 58 q-4-30 8-44 M84 44 q-18-6-26-20 M98 40 q2-18 14-28" fill="none" stroke="#8a5a36" stroke-width="6"/>' +
+          '<path d="M118 58 q16-26 34-30 M118 58 q4-30-8-44" fill="none" stroke="#8a5a36" stroke-width="6"/>' +
+          '<circle cx="96" cy="76" r="4.5" fill="' + INK + '" stroke="none"/>' +
+          '<ellipse cx="78" cy="90" rx="8" ry="6" fill="#6b5548"/>' +
+          '<circle cx="176" cy="152" r="7" fill="#fff" stroke="none" opacity=".85"/>' +
+          '<circle cx="204" cy="172" r="6" fill="#fff" stroke="none" opacity=".85"/>' +
+          '<circle cx="152" cy="180" r="6" fill="#fff" stroke="none" opacity=".85"/>') }
+    },
+    { // ハート / 桃
+      amb: amb('<path d="M160 232 C70 168 54 112 84 74 C108 44 150 56 160 90 C170 56 212 44 236 74 C266 112 250 168 160 232 Z"/>'),
+      a: { name: "ハート", joke: "気持ちが形になっても、水は水。",
+        svg: base('<path d="M160 230 C66 164 50 108 82 70 C108 40 150 54 160 88 C170 54 212 40 238 70 C270 108 254 164 160 230 Z" fill="#ff8fab"/>' +
+          '<circle cx="104" cy="128" r="11" fill="#ffc7d6" stroke="none"/>' +
+          '<circle cx="216" cy="128" r="11" fill="#ffc7d6" stroke="none"/>') },
+      b: { name: "桃", joke: "どんぶらこ。川の水と親戚です。",
+        svg: base('<path d="M160 66 C120 40 66 70 62 128 C58 190 108 232 160 232 C212 232 262 190 258 128 C254 70 200 40 160 66 Z" fill="#ffb59e"/>' +
+          '<path d="M160 70 q-14 70 0 158" fill="none" stroke="#e58a6d" stroke-width="5"/>' +
+          '<path d="M160 62 q2-24 24-32 q4 24-24 32" fill="#4da53f"/>' +
+          '<ellipse cx="106" cy="118" rx="16" ry="26" fill="#ffd9c9" stroke="none" transform="rotate(-18 106 118)"/>') }
+    },
+    { // おにぎり / 富士山
+      amb: amb('<path d="M160 44 L250 202 Q258 224 234 224 H86 Q62 224 70 202 Z"/>'),
+      a: { name: "おにぎり", joke: "具は…水です。塩も水です。",
+        svg: base('<path d="M160 42 L248 200 Q256 222 232 222 H88 Q64 222 72 200 Z"/>' +
+          '<rect x="131" y="162" width="58" height="60" rx="9" fill="#2f4f3e"/>' +
+          '<circle cx="150" cy="96" r="3.5" fill="' + INK + '" stroke="none"/>' +
+          '<circle cx="176" cy="112" r="3.5" fill="' + INK + '" stroke="none"/>' +
+          '<circle cx="140" cy="126" r="3.5" fill="' + INK + '" stroke="none"/>') },
+      b: { name: "富士山", joke: "雪の帽子。あれも水の仲間。",
+        svg: base('<path d="M160 40 L262 222 H58 Z" fill="#7aa7c7"/>' +
+          '<path d="M160 40 L196 104 q-14-10-24 2 q-10-12-22-2 q-8-10-20 0 Z"/>' +
+          '<ellipse cx="96" cy="196" rx="34" ry="14"/><ellipse cx="228" cy="202" rx="30" ry="12"/>') }
+    },
+    { // ソフトクリーム / ツリー
+      amb: amb('<ellipse cx="160" cy="128" rx="60" ry="29"/><ellipse cx="160" cy="98" rx="45" ry="25"/>' +
+        '<path d="M128 82 q6-34 44-44 q-6 22 14 34 q8 16-14 20 q-34 6-44-10 Z"/>' +
+        '<path d="M112 142 h96 l-48 96 Z"/>'),
+      a: { name: "ソフトクリーム", joke: "溶けたら水。最初から水。",
+        svg: base('<path d="M112 142 h96 l-48 96 Z" fill="#eec27f"/>' +
+          '<path d="M126 168 l56 34 M194 168 l-56 34 M140 196 l28 20 M180 196 l-28 20" fill="none" stroke="#c98f45" stroke-width="4"/>' +
+          '<ellipse cx="160" cy="128" rx="60" ry="29"/>' +
+          '<ellipse cx="160" cy="98" rx="45" ry="25"/>' +
+          '<path d="M128 82 q6-34 44-44 q-6 22 14 34 q8 16-14 20 q-34 6-44-10 Z"/>') },
+      b: { name: "ツリー", joke: "飾りつけ完了。雪は水の親戚。",
+        svg: base('<path d="M160 26 l10 20 22 3-16 15 4 22-20-11-20 11 4-22-16-15 22-3 Z" fill="#ffd93b"/>' +
+          '<path d="M160 66 L206 130 H114 Z" fill="#3e9e4f"/>' +
+          '<path d="M160 106 L222 182 H98 Z" fill="#358a45"/>' +
+          '<rect x="146" y="182" width="28" height="44" rx="5" fill="#8a5a36"/>' +
+          '<circle cx="146" cy="118" r="8" fill="#e4572e"/><circle cx="182" cy="142" r="8" fill="#ffd93b"/>' +
+          '<circle cx="132" cy="162" r="8" fill="#35b6e8"/><circle cx="196" cy="168" r="8" fill="#ff8fab"/>') }
+    },
+    { // うさぎ / ねこ
+      amb: amb('<ellipse cx="126" cy="72" rx="19" ry="42" transform="rotate(-9 126 72)"/>' +
+        '<ellipse cx="194" cy="72" rx="19" ry="42" transform="rotate(9 194 72)"/>' +
+        '<circle cx="160" cy="162" r="64"/>'),
+      a: { name: "うさぎ", joke: "耳ながっ！ でも中身は水。",
+        svg: base('<ellipse cx="122" cy="58" rx="21" ry="50" transform="rotate(-11 122 58)"/>' +
+          '<ellipse cx="198" cy="58" rx="21" ry="50" transform="rotate(11 198 58)"/>' +
+          '<ellipse cx="122" cy="62" rx="9" ry="34" transform="rotate(-11 122 62)" fill="#ffc7d6" stroke="none"/>' +
+          '<ellipse cx="198" cy="62" rx="9" ry="34" transform="rotate(11 198 62)" fill="#ffc7d6" stroke="none"/>' +
+          '<circle cx="160" cy="158" r="64"/>' +
+          '<circle cx="132" cy="148" r="5" fill="' + INK + '" stroke="none"/>' +
+          '<circle cx="188" cy="148" r="5" fill="' + INK + '" stroke="none"/>' +
+          '<path d="M96 168 h-26 M100 182 l-24 8 M224 168 h26 M220 182 l24 8" fill="none" stroke-width="3.5"/>') },
+      b: { name: "ねこ", joke: "ニャー（水の鳴き声）",
+        svg: base('<path d="M102 104 L92 44 L148 74 Z"/><path d="M218 104 L228 44 L172 74 Z"/>' +
+          '<path d="M106 92 L100 60 L130 76 Z" fill="#ffc7d6" stroke="none"/>' +
+          '<path d="M214 92 L220 60 L190 76 Z" fill="#ffc7d6" stroke="none"/>' +
+          '<circle cx="160" cy="152" r="70"/>' +
+          '<path d="M138 92 v16 M160 86 v18 M182 92 v16" fill="none" stroke-width="5"/>' +
+          '<path d="M118 146 q10-9 20 0 M182 146 q10-9 20 0" fill="none" stroke-width="5"/>' +
+          '<path d="M92 166 H60 M96 182 l-30 9 M228 166 h32 M224 182 l30 9" fill="none" stroke-width="3.5"/>') }
+    },
+    { // トイレ / いす
+      amb: amb('<rect x="84" y="40" width="92" height="86" rx="14"/>' +
+        '<ellipse cx="180" cy="146" rx="78" ry="25"/>' +
+        '<path d="M116 160 h128 l-14 58 h-100 Z"/>'),
+      a: { name: "トイレ", joke: "流れるのも、水の仕事です。",
+        svg: base('<rect x="80" y="38" width="98" height="80" rx="13"/>' +
+          '<rect x="72" y="28" width="114" height="20" rx="10"/>' +
+          '<circle cx="129" cy="62" r="8" fill="#bfe6f7"/>' +
+          '<ellipse cx="178" cy="140" rx="80" ry="25"/>' +
+          '<ellipse cx="178" cy="140" rx="46" ry="13" fill="#bfe6f7"/>' +
+          '<path d="M112 156 h132 l-16 52 q-4 15-21 15 h-58 q-17 0-21-15 Z"/>' +
+          '<rect x="118" y="222" width="120" height="14" rx="7"/>') },
+      b: { name: "いす", joke: "座れます。雲なので沈みます。",
+        svg: base('<rect x="96" y="34" width="26" height="118" rx="12" fill="#c98a5e"/>' +
+          '<rect x="96" y="52" width="118" height="24" rx="11" fill="#d69c70"/>' +
+          '<rect x="96" y="92" width="118" height="24" rx="11" fill="#d69c70"/>' +
+          '<path d="M88 150 h156 q12 0 10 14 q-2 12-16 12 h-140 q-14 0-14-13 q0-13 4-13 Z" fill="#a9744f"/>' +
+          '<path d="M104 176 v52 M228 176 v52" fill="none" stroke="#8a5a36" stroke-width="11"/>') }
+    },
+    { // 雪だるま / だるま
+      amb: amb('<circle cx="160" cy="188" r="52"/><circle cx="160" cy="104" r="40"/>'),
+      a: { name: "雪だるま", joke: "溶けたら水たまり。仲間です。",
+        svg: base('<path d="M104 150 q-34-16-48-40 M216 150 q34-16 48-40" fill="none" stroke="#8a5a36" stroke-width="6"/>' +
+          '<circle cx="160" cy="192" r="50"/><circle cx="160" cy="110" r="40"/>' +
+          '<rect x="122" y="42" width="76" height="16" rx="8" fill="#274156"/>' +
+          '<rect x="134" y="6" width="52" height="42" rx="8" fill="#274156"/>' +
+          '<path d="M160 112 l34 8-34 8 Z" fill="#ff9f2e"/>' +
+          '<circle cx="146" cy="102" r="4" fill="' + INK + '" stroke="none"/>' +
+          '<circle cx="160" cy="178" r="5" fill="' + INK + '" stroke="none"/>' +
+          '<circle cx="160" cy="202" r="5" fill="' + INK + '" stroke="none"/>') },
+      b: { name: "だるま", joke: "七転び八起き。水も蒸発して起き上がる。",
+        svg: base('<path d="M160 34 C226 34 252 104 252 160 C252 214 212 240 160 240 C108 240 68 214 68 160 C68 104 94 34 160 34 Z" fill="#e4572e"/>' +
+          '<ellipse cx="160" cy="118" rx="52" ry="48"/>' +
+          '<circle cx="140" cy="108" r="6" fill="' + INK + '" stroke="none"/>' +
+          '<circle cx="182" cy="108" r="6" fill="' + INK + '" stroke="none"/>' +
+          '<path d="M126 88 q14-10 28-2 M168 86 q14-8 28 2" fill="none" stroke-width="5"/>' +
+          '<path d="M146 140 q14 10 28 0" fill="none" stroke-width="5"/>' +
+          '<path d="M104 196 q56 26 112 0" fill="none" stroke="#ffd93b" stroke-width="7"/>') }
+    }
+  ];
+
+  var stage = document.getElementById("stage");
+  var cloudWrap = document.getElementById("cloudWrap");
+  var shapeSvg = document.getElementById("shapeSvg");
+  var speech = document.getElementById("speech");
+  var shapeName = document.getElementById("shapeName");
+  var speechLine = document.getElementById("speechLine");
+  var qNum = document.getElementById("qNum");
+  var scoreNum = document.getElementById("scoreNum");
+  var dotsEl = document.getElementById("dots");
+  var verdictStamp = document.getElementById("verdictStamp");
+  var puddle = document.getElementById("puddle");
+  var steam = document.getElementById("steam");
+  var sunBtn = document.getElementById("sunBtn");
+  var rainLayer = document.getElementById("rainLayer");
+  var riverSea = document.getElementById("riverSea");
+  var yesNo = document.getElementById("yesNo");
+  var yesBtn = document.getElementById("yesBtn");
+  var noBtn = document.getElementById("noBtn");
+
+  for (var i = 0; i < 78; i++) {
+    var d = document.createElement("span");
+    d.style.left = (Math.random() * 104 - 2) + "%";
+    d.style.animationDuration = (0.55 + Math.random() * 0.5) + "s";
+    d.style.animationDelay = (-Math.random() * 1.2) + "s";
+    d.style.height = (14 + Math.random() * 16) + "px";
+    rainLayer.appendChild(d);
+  }
+  for (var j = 0; j < 9; j++) {
+    var s = document.createElement("span");
+    s.style.left = (-70 + j * 16 + Math.random() * 8) + "px";
+    s.style.setProperty("--dx", (Math.random() * 60 - 30) + "px");
+    s.style.animationDelay = (Math.random() * 0.55) + "s";
+    steam.appendChild(s);
+  }
+
+  var dots = [];
+  for (var k = 0; k < PAIRS.length; k++) {
+    var dot = document.createElement("span");
+    dot.className = "dot";
+    dot.textContent = k + 1;
+    dotsEl.appendChild(dot);
+    dots.push(dot);
+  }
+
+  /* ---------- sound ---------- */
+  var audioCtx = null, soundOn = true;
+  function ensureAudio() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function tone(freq, at, dur, type, vol) {
+    if (!soundOn || !audioCtx) return;
+    var t = audioCtx.currentTime + at;
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function pop(freq) {
+    if (!soundOn || !audioCtx) return;
+    var t = audioCtx.currentTime;
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(freq, t);
+    o.frequency.exponentialRampToValueAtTime(freq * 1.9, t + 0.09);
+    o.frequency.exponentialRampToValueAtTime(freq * 0.9, t + 0.18);
+    g.gain.setValueAtTime(0.16, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(t); o.stop(t + 0.22);
+  }
+  function pinpon() { tone(880, 0, 0.35, "triangle", 0.17); tone(1318.5, 0.16, 0.55, "triangle", 0.17); }
+  function bubu() { tone(185, 0, 0.28, "square", 0.07); tone(185, 0.34, 0.42, "square", 0.07); }
+  function chime() { tone(523.25, 0, 0.95, "triangle", 0.13); tone(783.99, 0.45, 1.05, "triangle", 0.13); }
+  function rainSound(dur, vol) {
+    if (!soundOn || !audioCtx) return;
+    dur = dur || 1.6; vol = vol || 0.07;
+    var len = audioCtx.sampleRate * dur;
+    var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var n = 0; n < len; n++) data[n] = (Math.random() * 2 - 1) * 0.5;
+    var src = audioCtx.createBufferSource(); src.buffer = buf;
+    var filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass"; filter.frequency.value = 900;
+    var g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(vol, audioCtx.currentTime + 0.3);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    src.connect(filter).connect(g).connect(audioCtx.destination);
+    src.start();
+  }
+  document.getElementById("soundBtn").addEventListener("click", function () {
+    soundOn = !soundOn;
+    this.textContent = soundOn ? "音あり" : "音なし";
+    this.setAttribute("aria-pressed", String(soundOn));
+    if (soundOn) { ensureAudio(); pop(660); }
+  });
+
+  /* ---------- game ---------- */
+  var questions = [];   // {pair, asked, truth}
+  var qIndex = 0, score = 0;
+  var phase = "asking"; // asking | revealed | result | finale | ended
+  var busy = false;
+  var autoTimer = null; // 結果が出たら約2秒で自動で次へ進む
+  var seenTruths = [];
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var r = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[r]; a[r] = tmp;
+    }
+    return a;
+  }
+
+  function buildQuestions() {
+    // 半分は本当にその形、半分は引っかけ。順番は毎回シャッフル
+    var tricks = shuffle([true, true, true, true, true, false, false, false, false, false]);
+    return shuffle(PAIRS).map(function (pair, idx) {
+      var askedIsA = Math.random() < 0.5;
+      var asked = askedIsA ? pair.a : pair.b;
+      var other = askedIsA ? pair.b : pair.a;
+      return { pair: pair, asked: asked, truth: tricks[idx] ? other : asked };
+    });
+  }
+
+  function setSpeech(html, line) {
+    shapeName.innerHTML = html;
+    speechLine.textContent = line;
+    speech.classList.remove("pop");
+    void speech.offsetWidth;
+    speech.classList.add("pop");
+  }
+  function setShape(svg) { shapeSvg.innerHTML = svg; }
+  function morphTo(svg) {
+    cloudWrap.classList.remove("wobbling", "morphing");
+    void cloudWrap.offsetWidth;
+    cloudWrap.classList.add("morphing");
+    setTimeout(function () { setShape(svg); }, 180);
+  }
+
+  function askQuestion() {
+    var q = questions[qIndex];
+    phase = "asking";
+    qNum.textContent = qIndex + 1;
+    dots.forEach(function (dot, idx) {
+      dot.classList.toggle("current", idx === qIndex);
+    });
+    verdictStamp.className = "verdict-stamp";
+    verdictStamp.textContent = "";
+    setShape(q.pair.amb);
+    cloudWrap.classList.remove("morphing", "gray", "rained");
+    cloudWrap.classList.add("wobbling");
+    cloudWrap.setAttribute("aria-label", "何かになりかけた雲");
+    setSpeech('これは<span class="ask">' + q.asked.name + '</span>でしょうか？',
+      "なりかけ雲をよーく見て。はい？ ちがう？");
+    yesNo.classList.remove("hide");
+    yesBtn.disabled = false;
+    noBtn.disabled = false;
+    pop(420 + Math.random() * 200);
+  }
+
+  function answer(saidYes) {
+    if (phase !== "asking" || busy) return;
+    ensureAudio();
+    var q = questions[qIndex];
+    var isAsked = q.truth === q.asked;
+    var correct = saidYes === isAsked;
+    phase = "revealed";
+    busy = true;
+    yesBtn.disabled = true;
+    noBtn.disabled = true;
+    if (correct) { score++; pinpon(); } else { bubu(); }
+    scoreNum.textContent = score;
+    seenTruths.push(q.truth);
+    morphTo(q.truth.svg);
+    cloudWrap.setAttribute("aria-label", q.truth.name + "の雲");
+    setTimeout(function () {
+      verdictStamp.textContent = correct ? "ピンポン！" : "ブブー！";
+      verdictStamp.className = "verdict-stamp show " + (correct ? "ok" : "ng");
+      var head = correct
+        ? "正解は" + q.truth.name + "でした！"
+        : "実は" + q.truth.name + "でした！";
+      setSpeech(head, q.truth.joke);
+      var dot = dots[qIndex];
+      dot.classList.remove("current");
+      dot.classList.add(correct ? "ok" : "ng");
+      dot.textContent = correct ? "○" : "×";
+      yesNo.classList.add("hide");
+      busy = false;
+      scheduleAdvance(2000);
+    }, 420);
+  }
+
+  function showResult() {
+    phase = "result";
+    verdictStamp.className = "verdict-stamp";
+    verdictStamp.textContent = "";
+    cloudWrap.setAttribute("aria-label", "ただの雲");
+    morphTo(CLOUD_SVG);
+    var comment;
+    if (score === 10) comment = "全問正解。雲の気持ちが分かる人だ。";
+    else if (score >= 7) comment = "かなり見抜いてる。雲もびっくり。";
+    else if (score >= 4) comment = "半分くらいは引っかかったね。雲の勝ち分もある。";
+    else comment = "ほぼ全部引っかかった。雲、大勝利。";
+    setSpeech("10問中 " + score + "問 正解！", comment);
+    pinpon();
+    scheduleAdvance(2000);
+  }
+
+  /* 笑いはここで止める。言葉なしで水の循環だけ見せる：
+     雨がザーッと降る → 川になって流れる → 海へ → お日さまの光で湯気 → また雲 */
+  function finale() {
+    phase = "finale";
+    busy = true;
+    clearAuto();
+    yesNo.classList.add("hide");
+    verdictStamp.className = "verdict-stamp";
+    speech.classList.add("faded");
+    stage.classList.add("finale");
+    var order = seenTruths.slice();
+    var idx = 0;
+    function step() {
+      if (idx < order.length) {
+        setShape(order[idx].svg);
+        pop(560 - idx * 28);
+        cloudWrap.classList.remove("morphing");
+        void cloudWrap.offsetWidth;
+        cloudWrap.classList.add("morphing");
+        idx++;
+        setTimeout(step, 130 + idx * 34);
+      } else {
+        setShape(CLOUD_SVG);
+        setTimeout(heavyRain, 800);
+      }
+    }
+    function heavyRain() {
+      cloudWrap.classList.add("gray");
+      setTimeout(function () {
+        stage.classList.add("raining", "heavy");
+        rainSound(3.2, 0.13);
+        sunBtn.classList.add("sleeping");
+      }, 650);
+      setTimeout(function () {
+        cloudWrap.classList.add("rained");
+        puddle.classList.add("show");
+      }, 1450);
+      setTimeout(toRiver, 2500);
+    }
+    function toRiver() {
+      // 水たまりが川になって、海へ流れていく
+      riverSea.classList.add("show");
+      puddle.classList.remove("show");
+      cloudWrap.classList.add("flow");
+      pop(330);
+      setTimeout(function () {
+        stage.classList.remove("raining", "heavy");
+      }, 900);
+      setTimeout(toSea, 2700);
+    }
+    function toSea() {
+      // 海に着いた。お日さまが目を覚まして光を浴びせる
+      sunBtn.classList.remove("sleeping");
+      stage.classList.add("sunset");
+      setTimeout(steamUp, 1100);
+    }
+    function steamUp() {
+      steam.classList.remove("go");
+      steam.classList.add("sea");
+      void steam.offsetWidth;
+      steam.classList.add("go");
+      setTimeout(function () {
+        // 湯気と一緒に水滴が空へ戻り、また雲になる
+        cloudWrap.classList.remove("flow");
+        cloudWrap.classList.add("rise");
+        riverSea.classList.remove("show");
+      }, 500);
+      setTimeout(function () {
+        cloudWrap.classList.remove("rained", "gray");
+        setShape(CLOUD_SVG);
+        chime();
+      }, 1400);
+      setTimeout(function () {
+        // 堅苦しい言葉じゃなく、軽いツッコミを一言だけ
+        speech.classList.remove("faded");
+        speech.classList.add("finale-text");
+        setSpeech("なんだ結局、<br>中身は一緒かー", "形はあんなに変わったのにね。");
+        pop(520);
+      }, 2300);
+      setTimeout(function () {
+        // 余韻を残して、ゆっくり消えていく
+        speech.classList.add("faded");
+      }, 9200);
+      setTimeout(function () {
+        // そのまま次の10問が始まる
+        reset();
+      }, 10600);
+    }
+    setTimeout(step, 500);
+  }
+
+  function clearAuto() {
+    if (autoTimer !== null) { clearTimeout(autoTimer); autoTimer = null; }
+  }
+  function scheduleAdvance(delay) {
+    clearAuto();
+    autoTimer = setTimeout(advance, delay);
+  }
+  function advance() {
+    autoTimer = null;
+    if (busy) return;
+    if (phase === "revealed") {
+      qIndex++;
+      if (qIndex < questions.length) askQuestion();
+      else showResult();
+    } else if (phase === "result") {
+      finale();
+    }
+  }
+
+  yesBtn.addEventListener("click", function () { answer(true); });
+  noBtn.addEventListener("click", function () { answer(false); });
+  sunBtn.addEventListener("click", function () {
+    ensureAudio();
+    if (busy || phase === "ended" || phase === "finale") return;
+    pop(990);
+  });
+
+  function reset() {
+    clearAuto();
+    questions = buildQuestions();
+    qIndex = 0; score = 0;
+    seenTruths = [];
+    busy = false;
+    scoreNum.textContent = "0";
+    dots.forEach(function (dot, idx) {
+      dot.className = "dot";
+      dot.textContent = idx + 1;
+    });
+    stage.classList.remove("raining", "heavy", "sunset", "finale");
+    cloudWrap.classList.remove("gray", "rained", "morphing", "flow", "rise");
+    puddle.classList.remove("show");
+    riverSea.classList.remove("show");
+    steam.classList.remove("go", "sea");
+    sunBtn.classList.remove("sleeping");
+    speech.classList.remove("faded", "finale-text");
+    askQuestion();
+  }
+  reset();
+})();
+</script>
+</body>
+</html>
