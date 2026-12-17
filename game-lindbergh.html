@@ -1,0 +1,1137 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>『呼んでおくれよ、僕の名前を』リンドバーグ コールゲーム</title>
+<meta name="description" content="コールカードがふわふわ流れてきて、飛行機に触れた瞬間に合致するメンバーボタンを押すと浮き上がり、外れると下がる。ukka『リンドバーグ』にちなんだ小さなゲーム。" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="『呼んでおくれよ、僕の名前を』リンドバーグ コールゲーム" />
+<meta property="og:description" content="コールカードがふわふわ流れてきて、飛行機に触れた瞬間に合致するメンバーボタンを押すと浮き上がり、外れると下がる。ukka『リンドバーグ』にちなんだ小さなゲーム。" />
+<meta property="og:image" content="https://go-apsp.github.io/ukka/img/game-lindbergh-thumb.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="『呼んでおくれよ、僕の名前を』リンドバーグ コールゲーム" />
+<meta name="twitter:description" content="コールカードがふわふわ流れてきて、飛行機に触れた瞬間に合致するメンバーボタンを押すと浮き上がり、外れると下がる。ukka『リンドバーグ』にちなんだ小さなゲーム。" />
+<meta name="twitter:image" content="https://go-apsp.github.io/ukka/img/game-lindbergh-thumb.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Zen Maru Gothic", sans-serif;
+    background: #173a5e;
+    color: #fff;
+    min-height: 100dvh;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    overflow-x: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---------- HUD ---------- */
+  .hud {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #10283f;
+    font-family: "DotGothic16", sans-serif;
+    flex-wrap: wrap;
+  }
+  .hud .title { font-size: 17px; letter-spacing: .04em; margin-right: auto; white-space: nowrap; }
+  .hud .title small { display: block; font-size: 10px; color: #9fd3f5; letter-spacing: .12em; }
+  .stat {
+    background: #1b3d5c;
+    border: 2px solid #2e5a85;
+    border-radius: 8px;
+    padding: 2px 10px 3px;
+    text-align: center;
+    min-width: 72px;
+  }
+  .stat .label { font-size: 9px; color: #9fd3f5; letter-spacing: .18em; }
+  .stat .value { font-size: 18px; line-height: 1.05; }
+  .stat.combo-hot .value { color: #ffd54f; }
+  #soundBtn {
+    font-family: "DotGothic16", sans-serif;
+    font-size: 13px;
+    background: #1b3d5c;
+    color: #fff;
+    border: 2px solid #2e5a85;
+    border-radius: 8px;
+    padding: 8px 12px;
+    min-height: 40px;
+    cursor: pointer;
+  }
+  #soundBtn:active { transform: translateY(1px); }
+
+  /* ---------- Sky ---------- */
+  .sky {
+    position: relative;
+    flex: 1;
+    min-height: 340px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #4aa8e8 0%, #7ec8f7 42%, #cdeffd 78%, #eaf9ff 100%);
+  }
+  .sun {
+    position: absolute; top: 22px; right: 7%;
+    width: 58px; height: 58px; border-radius: 50%;
+    background: #fff3b0;
+    box-shadow: 0 0 0 10px rgba(255,243,176,.35), 0 0 44px 18px rgba(255,240,170,.45);
+  }
+  .cloud {
+    position: absolute;
+    background: #fff;
+    border-radius: 999px;
+    opacity: .92;
+    will-change: transform;
+  }
+  .cloud::before, .cloud::after {
+    content: ""; position: absolute; background: #fff; border-radius: 50%;
+  }
+  .cloud::before { width: 55%; height: 170%; left: 14%; top: -95%; }
+  .cloud::after { width: 38%; height: 120%; right: 12%; top: -60%; }
+  .mountains { position: absolute; left: 0; right: 0; bottom: 46px; width: 100%; height: 92px; display: block; }
+  .ground {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 52px;
+    background: linear-gradient(180deg, #7ec850 0 14px, #5da83a 14px 100%);
+  }
+  .runway {
+    position: absolute; left: 4%; right: 4%; bottom: 8px; height: 20px;
+    background: #8a8f98;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .runway::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 4px;
+    background: repeating-linear-gradient(90deg, #fff 0 26px, transparent 26px 52px);
+    opacity: .85;
+  }
+  .flowers { position: absolute; left: 0; right: 0; bottom: 34px; height: 14px;
+    background:
+      radial-gradient(circle 3px at 6% 60%, #ff8fb3 98%, transparent),
+      radial-gradient(circle 3px at 18% 30%, #fff 98%, transparent),
+      radial-gradient(circle 3px at 33% 65%, #ffd54f 98%, transparent),
+      radial-gradient(circle 3px at 52% 35%, #ff8fb3 98%, transparent),
+      radial-gradient(circle 3px at 68% 60%, #fff 98%, transparent),
+      radial-gradient(circle 3px at 84% 30%, #ffd54f 98%, transparent),
+      radial-gradient(circle 3px at 95% 62%, #ff8fb3 98%, transparent);
+  }
+
+  /* altitude meter */
+  .alt-meter {
+    position: absolute; right: 10px; top: 84px; bottom: 74px; width: 16px;
+    background: rgba(16,40,63,.35);
+    border: 2px solid rgba(255,255,255,.75);
+    border-radius: 999px;
+    overflow: hidden;
+    z-index: 6;
+  }
+  .alt-fill {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 50%;
+    background: linear-gradient(180deg, #69f0ae, #00c853);
+    transition: background .2s;
+  }
+  .alt-meter.low .alt-fill { background: linear-gradient(180deg, #ff8a80, #e53935); }
+  .alt-label {
+    position: absolute; right: 4px; top: 62px; width: 28px; text-align: center;
+    font-family: "DotGothic16", sans-serif; font-size: 11px; color: #0d3a5c;
+    z-index: 6;
+  }
+
+  /* lyric banner */
+  .lyric {
+    position: absolute; left: 50%; top: 34px;
+    transform: translateX(-50%) scale(.8);
+    font-family: "DotGothic16", sans-serif;
+    font-size: clamp(26px, 6.4vw, 46px);
+    color: #0d3a5c;
+    background: rgba(255,255,255,.88);
+    border: 3px solid #0d3a5c;
+    border-radius: 14px;
+    padding: 4px 22px 8px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 8;
+    box-shadow: 0 5px 0 rgba(13,58,92,.35);
+  }
+  .lyric.show { animation: lyricPop .38s cubic-bezier(.2,1.6,.4,1) forwards; }
+  .lyric .note { color: #e91e63; }
+  @keyframes lyricPop {
+    0% { opacity: 0; transform: translateX(-50%) scale(.6) rotate(-2deg); }
+    100% { opacity: 1; transform: translateX(-50%) scale(1) rotate(-1deg); }
+  }
+  .warn {
+    position: absolute; left: 50%; top: 108px; transform: translateX(-50%);
+    font-family: "DotGothic16", sans-serif; font-size: 19px; color: #fff;
+    background: #e53935; border-radius: 999px; padding: 3px 18px 5px;
+    opacity: 0; pointer-events: none; z-index: 8; white-space: nowrap;
+  }
+  .warn.show { opacity: 1; animation: warnPulse .5s ease-in-out infinite alternate; }
+  @keyframes warnPulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.09); } }
+  .level-banner {
+    position: absolute; left: 50%; top: 150px; transform: translateX(-50%) scale(.8);
+    font-family: "DotGothic16", sans-serif; font-size: clamp(20px, 5.4vw, 30px); color: #fff;
+    background: #43a047; border: 3px solid #fff; border-radius: 999px; padding: 5px 26px 8px;
+    opacity: 0; pointer-events: none; z-index: 10; white-space: nowrap;
+    box-shadow: 0 5px 0 rgba(13,58,92,.35);
+    transition: opacity .25s, transform .25s cubic-bezier(.2,1.6,.4,1);
+  }
+  .level-banner.show { opacity: 1; transform: translateX(-50%) scale(1) rotate(-1deg); }
+
+  /* ---------- Plane ---------- */
+  .plane {
+    position: absolute; left: 0; top: 0;
+    width: 128px; height: 84px;
+    margin-left: -64px; margin-top: -42px;
+    z-index: 5;
+    will-change: transform;
+    filter: drop-shadow(0 8px 6px rgba(13,58,92,.25));
+  }
+  .plane svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .prop { transform-origin: 118px 44px; animation: spin .16s linear infinite; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .scarf { transform-origin: 52px 30px; animation: flutter .5s ease-in-out infinite alternate; }
+  @keyframes flutter { from { transform: rotate(-4deg); } to { transform: rotate(7deg); } }
+  .plane.landed .prop { animation: none; }
+  .touch-ring {
+    position: absolute; left: 0; top: 0;
+    width: 150px; height: 150px; margin-left: -75px; margin-top: -75px;
+    border: 3px dashed rgba(255,255,255,.55);
+    border-radius: 50%;
+    z-index: 4; pointer-events: none;
+  }
+
+  /* ---------- Call cards ---------- */
+  .card {
+    position: absolute; left: 0; top: 0;
+    width: 118px;
+    margin-left: -59px; margin-top: -26px;
+    background: #fff;
+    border: 3px solid #999;
+    border-radius: 16px;
+    padding: 7px 6px 9px;
+    text-align: center;
+    z-index: 7;
+    box-shadow: 0 6px 12px rgba(13,58,92,.28);
+    will-change: transform, opacity;
+    pointer-events: none;
+  }
+  .card .name {
+    font-family: "DotGothic16", sans-serif;
+    font-size: 17px; line-height: 1.15; color: #173a5e; white-space: nowrap;
+  }
+  .card .timer {
+    margin: 5px 4px 0; height: 6px; border-radius: 999px;
+    background: rgba(23,58,94,.14); overflow: hidden;
+    opacity: 0;
+  }
+  .card .timer i { display: block; height: 100%; width: 100%; background: #00c853; border-radius: 999px; }
+  .card.clinging { animation: clingPulse .34s ease-in-out infinite alternate; }
+  .card.clinging .timer { opacity: 1; }
+  @keyframes clingPulse {
+    from { box-shadow: 0 0 0 3px rgba(255,213,79,.0), 0 6px 12px rgba(13,58,92,.28); }
+    to   { box-shadow: 0 0 0 7px rgba(255,213,79,.85), 0 6px 12px rgba(13,58,92,.28); }
+  }
+  .card.falling { transition: opacity .45s; opacity: 0; }
+
+  .popup {
+    position: absolute; left: 0; top: 0;
+    font-family: "DotGothic16", sans-serif;
+    font-size: 21px; font-weight: 400;
+    transform: translate(-50%, -50%);
+    pointer-events: none; z-index: 9; white-space: nowrap;
+    text-shadow: 2px 2px 0 rgba(255,255,255,.85);
+    animation: popFloat .95s ease-out forwards;
+  }
+  @keyframes popFloat {
+    0% { opacity: 0; margin-top: 8px; scale: .7; }
+    18% { opacity: 1; scale: 1.15; }
+    35% { scale: 1; }
+    100% { opacity: 0; margin-top: -52px; }
+  }
+
+  /* ---------- Buttons ---------- */
+  .pad {
+    background: #10283f;
+    padding: 12px 12px 14px;
+  }
+  .pad .hint {
+    text-align: center; font-size: 13px; color: #9fd3f5; margin: 0 0 9px;
+    font-family: "DotGothic16", sans-serif; letter-spacing: .06em;
+  }
+  .buttons { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; }
+  .buttons[data-count="1"] .member-btn { flex-basis: 62%; max-width: 430px; min-height: 68px; font-size: clamp(20px, 6vw, 28px); }
+  .buttons[data-count="2"] .member-btn { flex-basis: 42%; max-width: 320px; min-height: 64px; }
+  .buttons[data-count="3"] .member-btn { flex-basis: 30%; }
+  .buttons[data-count="4"] .member-btn { flex-basis: 21%; }
+  .buttons[data-count="5"] .member-btn { flex-basis: 30%; }
+  .buttons[data-count="6"] .member-btn { flex-basis: 30%; }
+  .buttons[data-count="7"] .member-btn { flex-basis: 21%; }
+  .member-btn {
+    flex: 1 1 21%;
+    min-width: 0;
+    min-height: 60px;
+    border: none;
+    border-radius: 14px;
+    color: #fff;
+    font-family: "DotGothic16", sans-serif;
+    font-size: clamp(13px, 3.9vw, 20px);
+    white-space: nowrap;
+    padding: 4px 2px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 rgba(0,0,0,.38);
+    text-shadow: 1px 2px 0 rgba(0,0,0,.25);
+    position: relative;
+    transition: transform .05s, box-shadow .05s, filter .12s;
+    touch-action: manipulation;
+  }
+  .member-btn .key {
+    position: absolute; top: 4px; right: 8px;
+    font-size: 10px; opacity: .75; text-shadow: none;
+  }
+  .member-btn:active, .member-btn.pressed {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 rgba(0,0,0,.38);
+  }
+  .member-btn.flash-good { filter: brightness(1.45) saturate(1.3); }
+  .member-btn.flash-bad { filter: brightness(.55) saturate(.4); animation: shake .3s; }
+  @keyframes shake {
+    0%,100% { margin-left: 0; } 25% { margin-left: -4px; } 75% { margin-left: 4px; }
+  }
+
+  /* ---------- Overlays ---------- */
+  .overlay {
+    position: absolute; inset: 0; z-index: 20;
+    background: rgba(13,42,68,.55);
+    display: flex; align-items: center; justify-content: center;
+    padding: 18px;
+  }
+  .overlay.hidden { display: none; }
+  .panel {
+    background: #fffdf4;
+    color: #173a5e;
+    border: 4px solid #173a5e;
+    border-radius: 20px;
+    box-shadow: 0 8px 0 rgba(13,58,92,.45);
+    padding: 22px 24px 24px;
+    max-width: 460px; width: 100%;
+    text-align: center;
+  }
+  .panel h1 {
+    font-family: "DotGothic16", sans-serif;
+    font-size: clamp(25px, 6.5vw, 34px);
+    margin: 0 0 2px; line-height: 1.25;
+  }
+  .panel .sub {
+    font-family: "DotGothic16", sans-serif;
+    color: #e91e63; font-size: clamp(16px, 4.4vw, 20px); margin: 0 0 14px;
+  }
+  .panel p { margin: 0 0 10px; font-size: 15px; line-height: 1.65; font-weight: 700; }
+  .panel .howto {
+    text-align: left; background: #eaf6ff; border-radius: 12px;
+    padding: 10px 14px; margin: 0 0 16px; font-size: 14px; line-height: 1.8; font-weight: 700;
+  }
+  .panel .howto b { color: #e91e63; }
+  .big-btn {
+    font-family: "DotGothic16", sans-serif;
+    font-size: 22px;
+    background: #ff5252; color: #fff;
+    border: none; border-radius: 14px;
+    padding: 13px 34px 15px;
+    min-height: 56px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #b71c1c;
+    text-shadow: 1px 2px 0 rgba(0,0,0,.2);
+    touch-action: manipulation;
+  }
+  .big-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #b71c1c; }
+  .result-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 16px;
+  }
+  .result-grid .cell { background: #eaf6ff; border-radius: 12px; padding: 8px 4px; }
+  .result-grid .cell .l { font-size: 11px; color: #5b84a8; font-family: "DotGothic16", sans-serif; letter-spacing: .14em; }
+  .result-grid .cell .v { font-size: 24px; font-family: "DotGothic16", sans-serif; }
+  .sound-note { font-size: 12px; color: #7a97ad; margin-top: 12px !important; }
+
+  @media (min-width: 760px) {
+    .member-btn { min-height: 68px; }
+    .buttons[data-count="3"] .member-btn { flex-basis: 24%; }
+    .buttons[data-count="4"] .member-btn { flex-basis: 19%; }
+    .buttons[data-count="5"] .member-btn { flex-basis: 17%; }
+    .buttons[data-count="6"] .member-btn { flex-basis: 15%; }
+    .buttons[data-count="7"] .member-btn { flex-basis: 12%; }
+    .plane { width: 150px; height: 98px; margin-left: -75px; margin-top: -49px; }
+  }
+  @media (max-width: 560px) {
+    .hud { padding: 6px 10px; gap: 6px; }
+    .hud .title { font-size: 14px; }
+    .hud .title small { display: none; }
+    .stat { min-width: 50px; padding: 1px 5px 2px; }
+    .stat .value { font-size: 15px; }
+    #soundBtn { padding: 6px 9px; min-height: 36px; font-size: 12px; }
+    .panel { padding: 16px 16px 18px; }
+    .panel .howto { font-size: 13px; line-height: 1.7; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scarf { animation: none; }
+  }
+.top-back{display:inline-flex;align-items:center;gap:5px;margin:8px 10px 0;padding:5px 12px;min-height:32px;font-size:13px;font-weight:700;color:#cfe8ff;text-decoration:none;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:999px}.x-share{display:inline-flex;align-items:center;gap:5px;margin:8px 6px 0;padding:5px 12px;min-height:32px;font-size:13px;font-weight:700;color:#fff;text-decoration:none;background:#000;border-radius:999px}</style>
+</head>
+<body><div><a class="top-back" href="https://go-apsp.github.io/ukka/">← トップへ戻る</a><a class="x-share" href="https://twitter.com/intent/tweet?text=%E3%80%8E%E5%91%BC%E3%82%93%E3%81%A7%E3%81%8A%E3%81%8F%E3%82%8C%E3%82%88%E3%80%81%E5%83%95%E3%81%AE%E5%90%8D%E5%89%8D%E3%82%92%E3%80%8F%E3%83%AA%E3%83%B3%E3%83%89%E3%83%90%E3%83%BC%E3%82%B0%20%E3%82%B3%E3%83%BC%E3%83%AB%E3%82%B2%E3%83%BC%E3%83%A0%EF%BD%9C%E3%82%B3%E3%83%BC%E3%83%AB%E3%82%AB%E3%83%BC%E3%83%89%E3%81%8C%E8%A7%A6%E3%82%8C%E3%81%9F%E7%9E%AC%E9%96%93%E3%81%AB%E5%90%8D%E5%89%8D%E3%82%92%E5%91%BC%E3%82%93%E3%81%A7%E3%80%81%E9%A3%9B%E8%A1%8C%E6%A9%9F%E3%82%92%E9%A3%9B%E3%81%B0%E3%81%97%E7%B6%9A%E3%81%91%E3%82%88%E3%81%86&url=https://go-apsp.github.io/ukka/game-lindbergh.html" target="_blank" rel="noopener">𝕏 でシェア</a></div>
+<div class="wrap">
+  <header class="hud">
+    <div class="title">リンドバーグ コールゲーム<small>呼んでおくれよ、僕の名前を</small></div>
+    <div class="stat"><div class="label">レベル</div><div class="value" id="levelVal">1択</div></div>
+    <div class="stat"><div class="label">スコア</div><div class="value" id="scoreVal">0</div></div>
+    <div class="stat" id="comboStat"><div class="label">コンボ</div><div class="value" id="comboVal">0</div></div>
+    <div class="stat"><div class="label">飛行時間</div><div class="value" id="timeVal">0:00</div></div>
+    <button id="soundBtn" type="button" aria-label="音のオン・オフ">音 ON</button>
+  </header>
+
+  <main class="sky" id="sky">
+    <div class="sun"></div>
+    <div id="cloudLayer"></div>
+    <svg class="mountains" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 100 L120 34 L210 72 L330 18 L450 78 L560 40 L680 84 L800 26 L900 70 L1000 44 L1000 100 Z" fill="#8fd0a8" opacity=".75"/>
+      <path d="M0 100 L90 58 L200 92 L320 48 L470 96 L600 60 L730 98 L860 54 L1000 90 L1000 100 Z" fill="#5cb87a" opacity=".9"/>
+    </svg>
+    <div class="ground"></div>
+    <div class="flowers"></div>
+    <div class="runway"></div>
+
+    <div class="alt-label">高度</div>
+    <div class="alt-meter" id="altMeter"><div class="alt-fill" id="altFill"></div></div>
+
+    <div class="lyric" id="lyric"></div>
+    <div class="warn" id="warn">着陸しそう！呼んで！</div>
+    <div class="level-banner" id="levelBanner"></div>
+
+    <div class="touch-ring" id="touchRing"></div>
+    <div class="plane" id="plane" aria-hidden="true">
+      <svg viewBox="0 0 128 84">
+        <!-- tail -->
+        <path d="M14 44 L2 26 L16 24 L26 40 Z" fill="#e53935"/>
+        <path d="M16 50 L4 62 L18 62 L28 52 Z" fill="#c62828"/>
+        <!-- body -->
+        <path d="M10 46 Q12 34 34 32 L86 30 Q112 30 118 42 Q112 54 84 55 L36 56 Q12 56 10 46 Z" fill="#ffecb3" stroke="#d84315" stroke-width="2.5"/>
+        <path d="M10 47 Q60 52 118 43 Q112 54 84 55 L36 56 Q12 56 10 47 Z" fill="#ff5252"/>
+        <!-- wing -->
+        <path d="M52 52 L38 74 Q37 79 44 78 L74 74 Q80 73 76 66 L66 52 Z" fill="#e53935" stroke="#b71c1c" stroke-width="2"/>
+        <path d="M58 32 L48 16 Q47 11 54 12 L76 16 Q82 17 78 24 L70 32 Z" fill="#ef5350" stroke="#b71c1c" stroke-width="2"/>
+        <!-- cockpit + pilot -->
+        <path d="M46 32 Q48 20 62 20 Q76 20 78 31 Z" fill="#b3e5fc" stroke="#4a7ca5" stroke-width="2"/>
+        <circle cx="62" cy="25" r="6.5" fill="#ffcc9e"/>
+        <path d="M55 24 Q56 17 62 17 Q69 17 69 24 L55 24 Z" fill="#6d4c41"/>
+        <rect x="56" y="23" width="13" height="3.4" rx="1.7" fill="#37474f"/>
+        <!-- scarf -->
+        <g class="scarf">
+          <path d="M54 31 Q38 26 26 32 Q38 36 52 35 Z" fill="#ffd54f"/>
+        </g>
+        <!-- window dots -->
+        <circle cx="88" cy="40" r="3.4" fill="#4a7ca5"/>
+        <circle cx="98" cy="40" r="3.4" fill="#4a7ca5"/>
+        <!-- propeller -->
+        <g class="prop">
+          <ellipse cx="118" cy="27" rx="4" ry="17" fill="#8d6e63" opacity=".9"/>
+          <ellipse cx="118" cy="61" rx="4" ry="17" fill="#8d6e63" opacity=".9"/>
+        </g>
+        <circle cx="118" cy="44" r="5" fill="#37474f"/>
+        <!-- wheel -->
+        <line x1="66" y1="58" x2="66" y2="68" stroke="#37474f" stroke-width="3"/>
+        <circle cx="66" cy="71" r="6" fill="#263238"/>
+        <circle cx="66" cy="71" r="2.4" fill="#eceff1"/>
+      </svg>
+    </div>
+    <div id="cardLayer"></div>
+    <div id="popupLayer"></div>
+
+    <div class="overlay" id="startOverlay">
+      <div class="panel">
+        <h1>リンドバーグ<br>コールゲーム</h1>
+        <p class="sub">♪ 呼んでおくれよ、僕の名前を ♪</p>
+        <div class="howto">
+          最初は<b>一択</b>から。しばらく飛ぶと二択、三択…と名前が増えていくよ。<br>
+          「呼んでおくれよー」「僕の名前を」のあと、名前カードが<b>ふわふわ</b>飛んでくるよ。<br>
+          カードが飛行機に<b>触れているあいだ</b>に、同じ名前のボタンを押してね。正解で<b>浮き上がり</b>、外れ・見逃しで<b>下がる</b>よ。着陸させないで、どこまで飛べるかな？
+        </div>
+        <button class="big-btn" id="startBtn" type="button">飛び立つ！</button>
+        <p class="sound-note">ファミコン風のチープなゲーム音楽が流れます（音が出ます）</p>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="overOverlay">
+      <div class="panel">
+        <h1>着陸しちゃった…</h1>
+        <p class="sub">呼んでくれて、ありがとう</p>
+        <div class="result-grid">
+          <div class="cell"><div class="l">スコア</div><div class="v" id="resScore">0</div></div>
+          <div class="cell"><div class="l">飛行時間</div><div class="v" id="resTime">0:00</div></div>
+          <div class="cell"><div class="l">呼べた回数</div><div class="v" id="resHits">0</div></div>
+          <div class="cell"><div class="l">最大コンボ</div><div class="v" id="resCombo">0</div></div>
+        </div>
+        <p id="bestLine" style="font-size:13px;color:#7a97ad;"></p>
+        <button class="big-btn" id="retryBtn" type="button">もう一度飛ぶ！</button>
+      </div>
+    </div>
+  </main>
+
+  <section class="pad">
+    <p class="hint" id="padHint">カードが触れたら、同じ名前を呼んでね</p>
+    <div class="buttons" id="buttons"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var MEMBERS = [
+    { name: "ゆうちゃん",   color: "#ec407a", soft: "#fce4ec" },
+    { name: "りなちゃん",   color: "#e53935", soft: "#ffebee" },
+    { name: "もあちゃん",   color: "#7e57c2", soft: "#ede7f6" },
+    { name: "るりちゃん",   color: "#1e88e5", soft: "#e3f2fd" },
+    { name: "そらちゃん",   color: "#00acc1", soft: "#e0f7fa" },
+    { name: "りじゅちゃん", color: "#43a047", soft: "#e8f5e9" },
+    { name: "こはる",       color: "#fb8c00", soft: "#fff3e0" }
+  ];
+
+  var sky = document.getElementById("sky");
+  var planeEl = document.getElementById("plane");
+  var ringEl = document.getElementById("touchRing");
+  var cardLayer = document.getElementById("cardLayer");
+  var popupLayer = document.getElementById("popupLayer");
+  var lyricEl = document.getElementById("lyric");
+  var warnEl = document.getElementById("warn");
+  var altFill = document.getElementById("altFill");
+  var altMeter = document.getElementById("altMeter");
+  var scoreVal = document.getElementById("scoreVal");
+  var comboVal = document.getElementById("comboVal");
+  var comboStat = document.getElementById("comboStat");
+  var timeVal = document.getElementById("timeVal");
+  var padHint = document.getElementById("padHint");
+  var levelVal = document.getElementById("levelVal");
+  var levelBanner = document.getElementById("levelBanner");
+
+  /* ---------------- buttons ---------------- */
+  var btnEls = [];
+  var buttonsBox = document.getElementById("buttons");
+  MEMBERS.forEach(function (m, i) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "member-btn";
+    b.style.background = m.color;
+    b.innerHTML = m.name + '<span class="key">' + (i + 1) + "</span>";
+    b.setAttribute("aria-label", m.name + "を呼ぶ");
+    b.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      pressMember(i);
+    });
+    buttonsBox.appendChild(b);
+    btnEls.push(b);
+  });
+  function updateButtons() {
+    buttonsBox.dataset.count = level;
+    btnEls.forEach(function (b, i) {
+      b.style.display = i < level ? "" : "none";
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    var n = parseInt(e.key, 10);
+    if (n >= 1 && n <= MEMBERS.length) pressMember(n - 1);
+  });
+
+  /* ---------------- clouds ---------------- */
+  var clouds = [];
+  var cloudLayer = document.getElementById("cloudLayer");
+  for (var ci = 0; ci < 7; ci++) {
+    var c = document.createElement("div");
+    c.className = "cloud";
+    var w = 70 + Math.random() * 90;
+    c.style.width = w + "px";
+    c.style.height = (w * 0.3) + "px";
+    cloudLayer.appendChild(c);
+    clouds.push({
+      el: c,
+      x: Math.random() * 1.2,
+      y: 0.05 + Math.random() * 0.5,
+      speed: 0.008 + Math.random() * 0.02
+    });
+  }
+
+  /* ---------------- audio: cheap chiptune ---------------- */
+  var audioCtx = null, masterGain = null, musicGain = null;
+  var soundOn = true;
+  var musicTimer = null, nextStepTime = 0, stepIndex = 0;
+  var STEP_DUR = 0.2; // eighth notes at 150bpm
+  // original cheerful loop (not the song): C - Am - F - G
+  var MELODY = [
+    76,79,84,79, 81,79,76,74,
+    76,81,84,81, 83,81,79,76,
+    77,81,84,81, 79,77,76,77,
+    74,79,83,79, 81,83,86,83
+  ];
+  var BASS_ROOTS = [48, 45, 41, 43];
+  var BASS_PATTERN = [0, 0, 12, 0, 7, 0, 12, 7];
+
+  function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+  function initAudio() {
+    if (audioCtx) { if (audioCtx.state === "suspended") audioCtx.resume(); return; }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = new AC();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = soundOn ? 0.9 : 0;
+    masterGain.connect(audioCtx.destination);
+    musicGain = audioCtx.createGain();
+    musicGain.gain.value = 0.5;
+    musicGain.connect(masterGain);
+  }
+
+  function tone(freq, t, dur, type, vol, dest, slideTo) {
+    if (!audioCtx) return;
+    var o = audioCtx.createOscillator();
+    var g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(dest || masterGain);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+
+  function noiseHit(t, dur, vol) {
+    if (!audioCtx) return;
+    var len = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
+    var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    var src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    var f = audioCtx.createBiquadFilter();
+    f.type = "highpass"; f.frequency.value = 6000;
+    var g = audioCtx.createGain(); g.gain.value = vol;
+    src.connect(f); f.connect(g); g.connect(musicGain);
+    src.start(t);
+  }
+
+  function scheduleStep(step, t) {
+    var bar = Math.floor(step / 8) % 4;
+    var inBar = step % 8;
+    // lead square
+    tone(midiHz(MELODY[step % 32]), t, STEP_DUR * 0.92, "square", 0.11, musicGain);
+    // harmony blip on beats
+    if (inBar % 2 === 0) {
+      tone(midiHz(MELODY[step % 32] - 12), t, STEP_DUR * 0.8, "square", 0.035, musicGain);
+    }
+    // triangle bass
+    tone(midiHz(BASS_ROOTS[bar] + BASS_PATTERN[inBar]), t, STEP_DUR * 0.95, "triangle", 0.22, musicGain);
+    // hats
+    if (inBar % 2 === 1) noiseHit(t, 0.04, 0.05);
+    if (inBar === 4) noiseHit(t, 0.09, 0.09);
+  }
+
+  function startMusic() {
+    if (!audioCtx || musicTimer) return;
+    stepIndex = 0;
+    nextStepTime = audioCtx.currentTime + 0.06;
+    musicTimer = setInterval(function () {
+      while (nextStepTime < audioCtx.currentTime + 0.14) {
+        scheduleStep(stepIndex, nextStepTime);
+        stepIndex++;
+        nextStepTime += STEP_DUR;
+      }
+    }, 30);
+  }
+  function stopMusic() {
+    if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+  }
+
+  function sfxGood(combo) {
+    if (!audioCtx) return;
+    var t = audioCtx.currentTime;
+    var base = 72 + Math.min(combo, 12);
+    tone(midiHz(base), t, 0.1, "square", 0.14);
+    tone(midiHz(base + 4), t + 0.06, 0.1, "square", 0.14);
+    tone(midiHz(base + 7), t + 0.12, 0.16, "square", 0.15);
+  }
+  function sfxBad() {
+    if (!audioCtx) return;
+    var t = audioCtx.currentTime;
+    tone(160, t, 0.22, "sawtooth", 0.12, null, 90);
+  }
+  function sfxMiss() {
+    if (!audioCtx) return;
+    var t = audioCtx.currentTime;
+    tone(midiHz(64), t, 0.14, "square", 0.11);
+    tone(midiHz(60), t + 0.13, 0.14, "square", 0.11);
+    tone(midiHz(55), t + 0.26, 0.24, "square", 0.11);
+  }
+  function sfxCue(second) {
+    if (!audioCtx) return;
+    var t = audioCtx.currentTime;
+    tone(midiHz(second ? 79 : 72), t, 0.12, "square", 0.09);
+    tone(midiHz(second ? 84 : 76), t + 0.1, 0.16, "square", 0.09);
+  }
+  function sfxLand() {
+    if (!audioCtx) return;
+    var t = audioCtx.currentTime;
+    tone(220, t, 0.7, "triangle", 0.2, null, 55);
+    noiseHit(t + 0.55, 0.18, 0.12);
+  }
+  function sfxTap() {
+    if (!audioCtx) return;
+    tone(660, audioCtx.currentTime, 0.05, "square", 0.05);
+  }
+
+  var soundBtn = document.getElementById("soundBtn");
+  soundBtn.addEventListener("click", function () {
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? "音 ON" : "音 OFF";
+    if (masterGain) masterGain.gain.value = soundOn ? 0.9 : 0;
+  });
+
+  /* ---------------- game state ---------------- */
+  var state = "idle"; // idle | cue1 | cue2 | wave | gap | landing | over
+  var stateT = 0;
+  var wave = 0;
+  var level = 1;          // choices: 1択 -> 2択 -> ... up to all members
+  var completedWaves = 0; // waves finished at the current pace
+  var cards = [];
+  var spawnQueue = [];
+  var altitude = 52;      // 0..100
+  var planeY = 200, planeX = 120, prevPlaneY = 200;
+  var score = 0, combo = 0, maxCombo = 0, hits = 0;
+  var elapsed = 0;
+  var bestScore = 0;
+  var timeAcc = 0;
+
+  function skySize() {
+    var r = sky.getBoundingClientRect();
+    return { w: r.width, h: r.height };
+  }
+  function altitudeToY(alt, h) {
+    var topY = 86;
+    var bottomY = h - 52 - 26; // ground top minus plane half-ish
+    return bottomY - (alt / 100) * (bottomY - topY);
+  }
+
+  function showLyric(html) {
+    lyricEl.innerHTML = html;
+    lyricEl.classList.remove("show");
+    void lyricEl.offsetWidth;
+    lyricEl.classList.add("show");
+  }
+  function hideLyric() { lyricEl.classList.remove("show"); lyricEl.style.opacity = "0"; }
+  lyricEl.addEventListener("animationend", function () { lyricEl.style.opacity = "1"; });
+
+  function popup(text, x, y, color) {
+    var p = document.createElement("div");
+    p.className = "popup";
+    p.textContent = text;
+    p.style.left = x + "px";
+    p.style.top = y + "px";
+    p.style.color = color;
+    popupLayer.appendChild(p);
+    setTimeout(function () { p.remove(); }, 980);
+  }
+
+  function fmtTime(s) {
+    var m = Math.floor(s / 60), ss = Math.floor(s % 60);
+    return m + ":" + (ss < 10 ? "0" : "") + ss;
+  }
+  function updateHud() {
+    levelVal.textContent = level + "択";
+    scoreVal.textContent = score;
+    comboVal.textContent = combo;
+    comboStat.className = "stat" + (combo >= 5 ? " combo-hot" : "");
+    timeVal.textContent = fmtTime(elapsed);
+    altFill.style.height = Math.max(0, Math.min(100, altitude)) + "%";
+    altMeter.className = "alt-meter" + (altitude < 25 && state !== "idle" ? " low" : "");
+  }
+
+  /* ---------------- waves & cards ---------------- */
+  // gentle ramp: 1択/1枚から始めて、択が増えるにつれて少しずつ忙しくなる
+  function waveSize() { return [1, 2, 2, 3, 3, 4, 4][level - 1] || 4; }
+  function clingDuration() { return Math.max(1.7, 3.1 - (level - 1) * 0.22 - wave * 0.01); }
+  function sinkRate() { return 0.75 + level * 0.12 + Math.min(1.2, elapsed / 90); }
+  var KANJI_NUM = ["一", "二", "三", "四", "五", "六", "七"];
+
+  function startWaveCue() {
+    var newLevel = Math.min(MEMBERS.length, 1 + Math.floor(completedWaves / 3));
+    if (newLevel > level) {
+      level = newLevel;
+      updateButtons();
+      levelBanner.textContent = "レベルアップ！" + KANJI_NUM[level - 1] + "択になったよ";
+      levelBanner.classList.add("show");
+      setTimeout(function () { levelBanner.classList.remove("show"); }, 1900);
+      sfxGood(8);
+      updateHud();
+    }
+    wave++;
+    state = "cue1"; stateT = 0;
+    showLyric('<span class="note">♪</span> 呼んでおくれよー');
+    sfxCue(false);
+    padHint.textContent = "呼んでおくれよー…";
+  }
+
+  function beginSpawning() {
+    state = "wave"; stateT = 0;
+    var n = waveSize();
+    spawnQueue = [];
+    var lastIdx = -1;
+    for (var i = 0; i < n; i++) {
+      var idx;
+      do { idx = Math.floor(Math.random() * level); } while (idx === lastIdx && level > 1 && Math.random() < 0.8);
+      lastIdx = idx;
+      var spacing = Math.max(0.45, 1.25 - level * 0.11);
+      spawnQueue.push({ member: idx, at: i * spacing + Math.random() * 0.45 });
+    }
+    spawnQueue.sort(function (a, b) { return a.at - b.at; });
+    padHint.textContent = "ふわふわ来るよ…触れたら呼んで！";
+  }
+
+  function spawnCard(memberIdx) {
+    var s = skySize();
+    var m = MEMBERS[memberIdx];
+    var el = document.createElement("div");
+    el.className = "card";
+    el.style.borderColor = m.color;
+    el.style.background = m.soft;
+    el.innerHTML = '<div class="name">' + m.name + '</div><div class="timer"><i></i></div>';
+    cardLayer.appendChild(el);
+
+    var x = s.w + 80;
+    var y = s.h * (0.14 + Math.random() * 0.58);
+    var dist = Math.hypot(x - planeX, y - planeY);
+    // arrive sometime within roughly 3-5s: the "5 second" uncertainty
+    var fast = Math.max(2.4, 3.4 - level * 0.12);
+    var duration = fast + Math.random() * 1.8;
+    cards.push({
+      member: memberIdx,
+      el: el,
+      timerBar: el.querySelector(".timer i"),
+      x: x, y: y,
+      baseSpeed: dist / duration,
+      gustAmp: 0.25 + level * 0.04,
+      gustPhase: Math.random() * Math.PI * 2,
+      gustFreq: 0.8 + Math.random() * 1.1,
+      wobblePhase: Math.random() * Math.PI * 2,
+      wobbleFreq: 1.6 + Math.random() * 1.8,
+      rot: 0,
+      clinging: false,
+      clingLeft: 0,
+      clingTotal: 1,
+      slot: 0,
+      dead: false,
+      fallVy: 0
+    });
+  }
+
+  var CLING_SLOTS = [
+    { dx: 86, dy: -52 }, { dx: 98, dy: 8 }, { dx: 78, dy: 62 },
+    { dx: 26, dy: -82 }, { dx: 118, dy: -34 }
+  ];
+
+  function removeCard(card) {
+    card.dead = true;
+    card.el.remove();
+  }
+
+  function pressMember(i) {
+    if (i >= level) return;
+    var btn = btnEls[i];
+    btn.classList.add("pressed");
+    setTimeout(function () { btn.classList.remove("pressed"); }, 110);
+
+    if (state === "idle" || state === "over" || state === "landing") return;
+
+    var target = null;
+    for (var k = 0; k < cards.length; k++) {
+      if (cards[k].clinging && !cards[k].dead && cards[k].member === i) { target = cards[k]; break; }
+    }
+    var anyClinging = cards.some(function (c) { return c.clinging && !c.dead; });
+
+    if (target) {
+      // correct call!
+      combo++; hits++;
+      if (combo > maxCombo) maxCombo = combo;
+      var speedBonus = Math.round(60 * (target.clingLeft / target.clingTotal));
+      var gained = 100 + combo * 10 + speedBonus;
+      score += gained;
+      altitude = Math.min(100, altitude + 8);
+      popup("+" + gained + " 浮いた！", planeX + 30, planeY - 66, "#00897b");
+      if (combo >= 3) popup(combo + "コンボ！", planeX + 30, planeY - 96, "#e65100");
+      btn.classList.add("flash-good");
+      setTimeout(function () { btn.classList.remove("flash-good"); }, 220);
+      sfxGood(combo);
+      burst(target);
+      removeCard(target);
+      updateHud();
+    } else if (anyClinging) {
+      combo = 0;
+      altitude = Math.max(0, altitude - 4);
+      popup("外れ…下がる！", planeX + 30, planeY - 66, "#c62828");
+      btn.classList.add("flash-bad");
+      setTimeout(function () { btn.classList.remove("flash-bad"); }, 340);
+      sfxBad();
+      updateHud();
+      checkLanding();
+    } else {
+      sfxTap();
+      popup("まだ来てない…", planeX + 40, planeY - 66, "#5b84a8");
+    }
+  }
+
+  function burst(card) {
+    for (var i = 0; i < 6; i++) {
+      var p = document.createElement("div");
+      p.className = "popup";
+      p.textContent = "♪";
+      p.style.left = (card.x + (Math.random() * 70 - 35)) + "px";
+      p.style.top = (card.y + (Math.random() * 36 - 18)) + "px";
+      p.style.color = MEMBERS[card.member].color;
+      p.style.fontSize = (15 + Math.random() * 13) + "px";
+      popupLayer.appendChild(p);
+      (function (el) { setTimeout(function () { el.remove(); }, 980); })(p);
+    }
+  }
+
+  function missCard(card) {
+    combo = 0;
+    altitude = Math.max(0, altitude - 6);
+    popup("逃した…下がる！", planeX + 30, planeY - 66, "#c62828");
+    sfxMiss();
+    card.clinging = false;
+    card.dead = true;
+    card.el.classList.remove("clinging");
+    card.el.classList.add("falling");
+    card.fallVy = 30;
+    falling.push(card);
+    updateHud();
+    checkLanding();
+  }
+  var falling = [];
+
+  function checkLanding() {
+    if (altitude <= 0 && (state === "wave" || state === "cue1" || state === "cue2" || state === "gap")) {
+      state = "landing"; stateT = 0;
+      hideLyric();
+      warnEl.classList.remove("show");
+      padHint.textContent = "着陸しちゃう…";
+      sfxLand();
+      stopMusic();
+    }
+  }
+
+  function gameOver() {
+    state = "over";
+    planeEl.classList.add("landed");
+    if (score > bestScore) bestScore = score;
+    document.getElementById("resScore").textContent = score;
+    document.getElementById("resTime").textContent = fmtTime(elapsed);
+    document.getElementById("resHits").textContent = hits + "回";
+    document.getElementById("resCombo").textContent = maxCombo;
+    document.getElementById("bestLine").textContent =
+      bestScore === score && score > 0 ? "自己ベスト更新！" : "自己ベスト：" + bestScore + "点";
+    document.getElementById("overOverlay").classList.remove("hidden");
+    padHint.textContent = "おつかれさま！もう一度飛べるよ";
+  }
+
+  function resetGame() {
+    cards.forEach(function (c) { c.el.remove(); });
+    falling.forEach(function (c) { c.el.remove(); });
+    cards = []; falling = []; spawnQueue = [];
+    wave = 0; level = 1; completedWaves = 0;
+    score = 0; combo = 0; maxCombo = 0; hits = 0;
+    updateButtons();
+    elapsed = 0; altitude = 58;
+    planeEl.classList.remove("landed");
+    updateHud();
+  }
+
+  function startGame() {
+    initAudio();
+    resetGame();
+    document.getElementById("startOverlay").classList.add("hidden");
+    document.getElementById("overOverlay").classList.add("hidden");
+    startMusic();
+    startWaveCue();
+  }
+  document.getElementById("startBtn").addEventListener("click", startGame);
+  document.getElementById("retryBtn").addEventListener("click", startGame);
+
+  /* ---------------- main loop ---------------- */
+  var lastTs = null;
+  function frame(ts) {
+    requestAnimationFrame(frame);
+    if (lastTs === null) lastTs = ts;
+    var dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    timeAcc += dt;
+
+    var s = skySize();
+    planeX = Math.max(84, s.w * 0.3);
+
+    // clouds drift
+    clouds.forEach(function (c) {
+      c.x -= c.speed * dt * (state === "idle" || state === "over" ? 0.5 : 1.6);
+      if (c.x < -0.25) { c.x = 1.1; c.y = 0.05 + Math.random() * 0.5; }
+      c.el.style.transform = "translate(" + (c.x * s.w) + "px," + (c.y * s.h) + "px)";
+    });
+
+    var playing = (state === "cue1" || state === "cue2" || state === "wave" || state === "gap");
+    if (playing) {
+      elapsed += dt;
+      altitude = Math.max(0, altitude - sinkRate() * dt);
+      stateT += dt;
+
+      if (lyricHideIn > 0) {
+        lyricHideIn -= dt;
+        if (lyricHideIn <= 0) hideLyric();
+      }
+      if (state === "cue1" && stateT >= 1.15) {
+        showLyric('僕の名前を <span class="note">♪</span>');
+        sfxCue(true);
+        lyricHideIn = 0.95;
+        // cards start drifting now, so they touch sometime within ~5 seconds
+        beginSpawning();
+        padHint.textContent = "僕の名前を…5秒のあいだに触れるよ";
+      } else if (state === "wave") {
+        // spawn due cards
+        for (var i = spawnQueue.length - 1; i >= 0; i--) {
+          if (stateT >= spawnQueue[i].at) {
+            spawnCard(spawnQueue[i].member);
+            spawnQueue.splice(i, 1);
+          }
+        }
+        if (spawnQueue.length === 0 && cards.length === 0) {
+          completedWaves++;
+          state = "gap"; stateT = 0;
+          padHint.textContent = "いい感じ！次が来るよ";
+        }
+      } else if (state === "gap" && stateT >= 0.75) {
+        startWaveCue();
+      }
+      checkLanding();
+    } else if (state === "landing") {
+      stateT += dt;
+      altitude = 0;
+      if (stateT >= 1.0) gameOver();
+    }
+
+    // plane vertical position (smoothed) + idle bob
+    var targetY;
+    if (state === "idle") {
+      targetY = s.h * 0.42 + Math.sin(timeAcc * 1.4) * 12;
+    } else {
+      targetY = altitudeToY(altitude, s.h);
+      if (playing) targetY += Math.sin(timeAcc * 2.2) * 4;
+    }
+    prevPlaneY = planeY;
+    planeY += (targetY - planeY) * (1 - Math.exp(-dt * 4.2));
+    var vy = dt > 0 ? (planeY - prevPlaneY) / dt : 0;
+    var tilt = Math.max(-16, Math.min(20, vy * 0.055));
+    if (state === "landing" || state === "over") tilt = 2;
+    planeEl.style.transform =
+      "translate(" + planeX + "px," + planeY + "px) rotate(" + tilt + "deg)";
+    ringEl.style.transform = "translate(" + planeX + "px," + planeY + "px)";
+    ringEl.style.opacity = playing ? "1" : "0.35";
+
+    // warning
+    if (playing && altitude < 25) warnEl.classList.add("show");
+    else warnEl.classList.remove("show");
+
+    // cards
+    var clingCount = 0;
+    cards.forEach(function (c) { if (c.clinging) clingCount++; });
+
+    for (var k = cards.length - 1; k >= 0; k--) {
+      var card = cards[k];
+      if (card.dead) { cards.splice(k, 1); continue; }
+
+      if (!card.clinging) {
+        if (playing || state === "landing") {
+          var dx = planeX - card.x, dy = planeY - card.y;
+          var dist = Math.hypot(dx, dy) || 1;
+          // fuwafuwa: gusty speed so arrival order/timing is unpredictable
+          var gust = 1 + card.gustAmp * Math.sin(timeAcc * card.gustFreq + card.gustPhase)
+                       + card.gustAmp * 0.45 * Math.sin(timeAcc * 2.7 + card.wobblePhase);
+          gust = Math.max(0.32, gust);
+          var speed = card.baseSpeed * gust;
+          var ux = dx / dist, uy = dy / dist;
+          // perpendicular wobble
+          var wob = Math.sin(timeAcc * card.wobbleFreq + card.wobblePhase) * 46;
+          card.x += (ux * speed + -uy * wob) * dt;
+          card.y += (uy * speed + ux * wob) * dt;
+          card.rot = Math.sin(timeAcc * card.wobbleFreq + card.wobblePhase) * 9;
+
+          if (dist < 72 && playing) {
+            card.clinging = true;
+            card.clingTotal = clingDuration();
+            card.clingLeft = card.clingTotal;
+            card.slot = clingCount % CLING_SLOTS.length;
+            clingCount++;
+            card.el.classList.add("clinging");
+            sfxTap();
+            padHint.textContent = "触れた！「" + MEMBERS[card.member].name + "」を呼んで！";
+          }
+        }
+      } else {
+        // clinging: hover beside the plane, timer ticking
+        card.clingLeft -= dt;
+        var slot = CLING_SLOTS[card.slot];
+        var tx = planeX + slot.dx, ty = planeY + slot.dy + Math.sin(timeAcc * 5 + card.wobblePhase) * 4;
+        card.x += (tx - card.x) * (1 - Math.exp(-dt * 10));
+        card.y += (ty - card.y) * (1 - Math.exp(-dt * 10));
+        card.rot = Math.sin(timeAcc * 6 + card.wobblePhase) * 5;
+        var frac = Math.max(0, card.clingLeft / card.clingTotal);
+        card.timerBar.style.width = (frac * 100) + "%";
+        card.timerBar.style.background = frac < 0.35 ? "#e53935" : (frac < 0.65 ? "#fb8c00" : "#00c853");
+        if (card.clingLeft <= 0) {
+          cards.splice(k, 1);
+          missCard(card);
+          continue;
+        }
+      }
+      card.el.style.transform =
+        "translate(" + card.x + "px," + card.y + "px) rotate(" + card.rot + "deg)";
+    }
+
+    // falling missed cards
+    for (var f = falling.length - 1; f >= 0; f--) {
+      var fc = falling[f];
+      fc.fallVy += 420 * dt;
+      fc.y += fc.fallVy * dt;
+      fc.x -= 60 * dt;
+      fc.rot += 160 * dt;
+      fc.el.style.transform =
+        "translate(" + fc.x + "px," + fc.y + "px) rotate(" + fc.rot + "deg)";
+      if (fc.y > s.h + 60) { fc.el.remove(); falling.splice(f, 1); }
+    }
+
+    if (playing) updateHud();
+  }
+
+  var lyricHideIn = 0;
+
+  updateButtons();
+  updateHud();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
