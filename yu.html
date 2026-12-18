@@ -163,7 +163,8 @@ gtag('config', 'G-0RF123WR73');
 
     </div>
 
-    <h3 id="yu-videos">LYSLIYで知った方へ ― 宮沢友の紹介動画</h3>
+    <h3 id="yu-videos" style="scroll-margin-top:16px">LYSLIYで知った方へ ― 宮沢友の紹介動画</h3>
+    <p style="margin:6px 0 10px"><a href="https://twitter.com/intent/tweet?text=LYSLIY%E3%81%A7%E5%AE%AE%E6%B2%A2%E5%8F%8B%E3%81%A1%E3%82%83%E3%82%93%E3%82%92%E7%9F%A5%E3%81%A3%E3%81%9F%E6%96%B9%E3%81%B8%20%E2%80%95%20%E3%81%8A%E3%81%99%E3%81%99%E3%82%81%E7%B4%B9%E4%BB%8B%E5%8B%95%E7%94%BB%E9%9B%86&amp;url=https%3A%2F%2Fgo-apsp.github.io%2Fukka%2Fyu.html%23yu-videos" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;min-height:32px;font-size:13px;font-weight:700;color:#fff;text-decoration:none;background:#000;border-radius:999px">𝕏 でこの欄をシェア</a> <button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://go-apsp.github.io/ukka/yu.html#yu-videos').then(function(){this.textContent='リンクをコピーしました';}.bind(this))" style="display:inline-flex;align-items:center;padding:5px 12px;min-height:32px;font-size:13px;font-weight:700;color:#274156;background:#fff;border:2px solid #274156;border-radius:999px;cursor:pointer">リンクをコピー</button></p>
 
     <p>
       LYSLIYで宮沢友を知ってくださった方へ。ukkaで活動していた頃の動画の中から、まず見てほしいものを集めました。
@@ -381,5 +382,23 @@ document.addEventListener("click", function(ev) {
 </script>
 
 <script async src="https://www.instagram.com/embed.js"></script>
+
+<script>
+// アンカー付きURLで開いたとき、埋め込み読み込みで位置がずれても紹介動画欄の見出しへ合わせる
+(function(){
+  var id = location.hash.replace('#','');
+  if(id !== 'yu-videos' && id !== 'koharu-videos') return;
+  var moved = false;
+  addEventListener('wheel', function(){ moved = true; }, {passive:true, once:true});
+  addEventListener('touchmove', function(){ moved = true; }, {passive:true, once:true});
+  [350, 1200].forEach(function(ms){
+    setTimeout(function(){
+      if(moved) return;
+      var el = document.getElementById(id);
+      if(el) el.scrollIntoView({block:'start'});
+    }, ms);
+  });
+})();
+</script>
 </body>
 </html>
