@@ -15,7 +15,6 @@
 <meta name="twitter:title" content="せつないや｜やさしい風の中〜〜" />
 <meta name="twitter:description" content="風に飛ばされた10の物語。宝くじ、帽子、手紙、マフラー……追いかけた先に残るのは、やさしい風の中〜〜 ukka『せつないや』にちなんだ全10話のゲーム。" />
 <meta name="twitter:image" content="https://go-apsp.github.io/ukka/img/game-setsunaiya-thumb.png" />
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kurenaido&text=%E3%82%84%E3%81%95%E3%81%97%E3%81%84%E9%A2%A8%E3%81%AE%E4%B8%AD%E3%80%9C&display=swap" rel="stylesheet">
@@ -49,6 +48,53 @@
     border:2px solid rgba(38,34,28,.25);background:rgba(255,252,244,.85);font-size:19px;line-height:1;
     display:flex;align-items:center;justify-content:center;
   }
+  /* ---------- ポイント ---------- */
+  #score-hud{
+    position:absolute;top:10px;left:10px;z-index:65;pointer-events:none;
+    background:rgba(255,252,244,.88);border:2.5px solid rgba(38,34,28,.75);border-radius:999px;
+    padding:5px 14px 6px;font-weight:900;font-size:16px;color:#26221c;letter-spacing:.04em;
+    box-shadow:0 3px 0 rgba(38,34,28,.55);font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  #score-hud .star{color:#e8a20c}
+  #score-hud.pop{animation:scorepop .45s cubic-bezier(.2,1.8,.4,1)}
+  @keyframes scorepop{0%{transform:scale(1)}40%{transform:scale(1.22) rotate(-2deg)}100%{transform:scale(1)}}
+  #score-toast{
+    position:absolute;left:50%;top:17%;z-index:70;pointer-events:none;text-align:center;
+    transform:translateX(-50%) scale(.6) rotate(-3deg);opacity:0;white-space:nowrap;
+    background:rgba(255,252,244,.96);border:3.5px solid #26221c;border-radius:18px;
+    padding:12px 26px 10px;box-shadow:0 6px 0 rgba(38,34,28,.8);
+    transition:opacity .25s ease,transform .35s cubic-bezier(.2,1.7,.4,1);
+  }
+  #score-toast.show{opacity:1;transform:translateX(-50%) scale(1) rotate(-2deg)}
+  #score-toast .st-main{font-size:clamp(24px,7vw,34px);font-weight:900;color:#26221c;letter-spacing:.03em}
+  #score-toast .st-main .st-pts{color:#d2691e}
+  #score-toast .st-sub{font-size:13.5px;font-weight:800;color:#8a7a5c;margin-top:2px;font-variant-numeric:tabular-nums}
+  #title-best{
+    position:absolute;left:50%;z-index:20;transform:translateX(-50%);white-space:nowrap;
+    bottom:calc(4.5% + 68px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:rgba(38,34,28,.78);color:#ffe9b0;font-weight:900;font-size:15px;letter-spacing:.08em;
+    padding:6px 18px;border-radius:999px;display:none;font-variant-numeric:tabular-nums;
+  }
+  #finale-score{
+    position:absolute;left:50%;z-index:12;width:min(90%,430px);text-align:center;
+    bottom:calc(3.5% + 78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;
+    background:rgba(43,20,32,.72);border:2.5px solid rgba(255,233,176,.75);border-radius:20px;
+    padding:14px 16px 12px;color:#fff6e0;backdrop-filter:blur(3px);
+    transition:opacity .8s ease,transform .8s ease;
+  }
+  #finale-score.show{opacity:1;transform:translateX(-50%)}
+  #finale-score .fs-total{font-size:clamp(30px,8.5vw,42px);font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+  #finale-score .fs-total .fs-unit{font-size:.55em;color:#ffd95e}
+  #finale-score .fs-rank{font-size:clamp(19px,5.6vw,25px);font-weight:900;color:#ffd95e;letter-spacing:.06em;margin-top:2px}
+  #finale-score .fs-tsukkomi{font-size:14px;font-weight:700;color:rgba(255,246,224,.88);margin-top:3px}
+  #finale-score .fs-grid{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:11px;
+    font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;
+  }
+  #finale-score .fs-grid div{background:rgba(255,246,224,.13);border-radius:9px;padding:5px 2px;line-height:1.35}
+  #finale-score .fs-grid b{display:block;font-size:15px;color:#fff}
+  #finale-score .fs-best{margin-top:10px;font-size:14.5px;font-weight:900;color:#ffe9b0;font-variant-numeric:tabular-nums}
   .caption{
     position:absolute;left:14px;right:14px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:40;
     background:rgba(255,252,244,.94);border:3px solid #26221c;border-radius:16px;
@@ -191,10 +237,10 @@
   /* ---------- 追跡 ---------- */
   #sc-chase{background:linear-gradient(180deg,#9fd3ee 0%,#cdeef7 46%,#eaf6ee 62%,#a8cf8e 62.2%,#93bd76 100%)}
   #chase-banner{
-    position:absolute;top:12px;left:14px;z-index:20;background:rgba(38,34,28,.88);color:#fff;
+    position:absolute;top:56px;left:14px;z-index:20;background:rgba(38,34,28,.88);color:#fff;
     font-weight:900;font-size:clamp(16px,4.8vw,20px);letter-spacing:.08em;padding:9px 16px;border-radius:999px;
   }
-  #chase-meter{position:absolute;top:58px;left:16px;z-index:20;display:flex;gap:6px}
+  #chase-meter{position:absolute;top:102px;left:16px;z-index:20;display:flex;gap:6px}
   #chase-meter i{width:26px;height:10px;border-radius:99px;background:rgba(255,255,255,.55);border:2px solid rgba(38,34,28,.5)}
   #chase-meter i.on{background:#ffd95e}
   .scenery{position:absolute;left:0;right:0;bottom:37.8%;height:120px;overflow:hidden;z-index:1}
@@ -505,10 +551,10 @@
   /* 骨を直すゲーム */
   #sc-umbrella{background:linear-gradient(180deg,#7e97a8 0%,#a9bfca 62%,#8fa5ad 62.2%,#71868f 100%)}
   #umb-banner{
-    position:absolute;top:12px;left:14px;z-index:20;background:rgba(38,34,28,.88);color:#fff;
+    position:absolute;top:56px;left:14px;z-index:20;background:rgba(38,34,28,.88);color:#fff;
     font-weight:900;font-size:clamp(16px,4.8vw,20px);letter-spacing:.08em;padding:9px 16px;border-radius:999px;
   }
-  #umb-meter{position:absolute;top:58px;left:16px;z-index:20;display:flex;gap:6px}
+  #umb-meter{position:absolute;top:102px;left:16px;z-index:20;display:flex;gap:6px}
   #umb-meter i{width:24px;height:10px;border-radius:99px;background:rgba(255,255,255,.55);border:2px solid rgba(38,34,28,.5)}
   #umb-meter i.on{background:#ffd95e}
   #umb-bubble{
@@ -739,10 +785,10 @@
   /* 書類をよけるゲーム */
   #sc-papers{background:linear-gradient(180deg,#cdeef7 0%,#eaf6ee 40%,#b9c4c9 40.2%,#98a6ad 100%)}
   #papers-banner{
-    position:absolute;top:12px;left:14px;z-index:30;background:rgba(38,34,28,.88);color:#fff;
+    position:absolute;top:56px;left:14px;z-index:30;background:rgba(38,34,28,.88);color:#fff;
     font-weight:900;font-size:clamp(14px,4.2vw,18px);letter-spacing:.03em;padding:9px 15px;border-radius:999px;white-space:nowrap;
   }
-  #papers-meter{position:absolute;top:58px;left:16px;z-index:30;display:flex;gap:5px}
+  #papers-meter{position:absolute;top:102px;left:16px;z-index:30;display:flex;gap:5px}
   #papers-meter i{width:15px;height:10px;border-radius:99px;background:rgba(255,255,255,.55);border:2px solid rgba(38,34,28,.5)}
   #papers-meter i.on{background:#ffd95e}
   #papers-hero{left:0;bottom:17%;width:min(33vw,148px);z-index:3}
@@ -948,15 +994,15 @@
   #crowd-road::after{content:"";position:absolute;left:0;right:0;top:46%;height:7px;
     background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 52px,transparent 52px 104px)}
   #crowd-banner{
-    position:absolute;top:12px;left:14px;z-index:30;background:rgba(38,34,28,.92);color:#fff;
+    position:absolute;top:56px;left:14px;z-index:30;background:rgba(38,34,28,.92);color:#fff;
     font-weight:900;font-size:clamp(14px,4.3vw,19px);letter-spacing:.03em;padding:9px 15px;border-radius:999px;
     max-width:calc(100% - 84px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
-  #crowd-meter{position:absolute;top:58px;left:16px;width:54%;height:15px;z-index:30;
+  #crowd-meter{position:absolute;top:102px;left:16px;width:54%;height:15px;z-index:30;
     background:rgba(255,255,255,.5);border:2.5px solid rgba(38,34,28,.6);border-radius:99px;overflow:hidden}
   #crowd-meter i{display:block;height:100%;width:0;border-radius:99px;
     background:linear-gradient(90deg,#ff9a3c,#ffd95e);transition:width .35s ease}
-  #crowd-steps{position:absolute;top:80px;left:14px;z-index:30;color:#fff;font-weight:900;background:rgba(38,34,28,.72);padding:4px 12px;border-radius:999px;
+  #crowd-steps{position:absolute;top:124px;left:14px;z-index:30;color:#fff;font-weight:900;background:rgba(38,34,28,.72);padding:4px 12px;border-radius:999px;
     font-size:clamp(13px,4vw,16px);text-shadow:0 2px 0 rgba(0,0,0,.65);letter-spacing:.06em}
   #crowd-field{position:absolute;inset:0;z-index:8}
   .crowd-person{position:absolute;pointer-events:none;transition:left .55s ease,bottom .55s ease,opacity .5s ease,transform .5s ease}
@@ -1228,8 +1274,7 @@ window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
 gtag('config', 'G-0RF123WR73');
-</script>
-</head>
+</script></head>
 <body><div><a class="top-back" href="https://go-apsp.github.io/ukka/">← トップへ戻る</a><a class="x-share" href="https://twitter.com/intent/tweet?text=%E3%81%9B%E3%81%A4%E3%81%AA%E3%81%84%E3%82%84%EF%BD%9C%E9%A2%A8%E3%81%AB%E9%A3%9B%E3%81%B0%E3%81%95%E3%82%8C%E3%81%9F10%E3%81%AE%E7%89%A9%E8%AA%9E%E3%80%82%E6%9C%80%E5%BE%8C%E3%81%AB%E6%AE%8B%E3%82%8B%E3%81%AE%E3%81%AF%E3%80%81%E3%82%84%E3%81%95%E3%81%97%E3%81%84%E9%A2%A8%E3%81%AE%E4%B8%AD%E3%80%9C%E3%80%9C&url=https://go-apsp.github.io/ukka/game-setsunaiya.html" target="_blank" rel="noopener">𝕏 でシェア</a></div>
 <div id="wrap">
 <main id="stage" aria-label="せつないや 第1話 宝くじ・第2話 帽子・第3話 手紙・第4話 マフラー・第5話 洗濯物・第6話 傘・第7話 イヤホン・第8話 写真・第9話 風船・第10話 終電">
@@ -1246,6 +1291,7 @@ gtag('config', 'G-0RF123WR73');
     </div>
     <div class="hero breath-c" id="title-hero"></div>
     <div class="ticket" id="title-ticket"><div class="t-head">宝くじ</div><div class="t-num">12組 123456</div></div>
+    <div id="title-best"></div>
     <button class="start-btn" id="start-btn" type="button">はじめる</button>
   </section>
 
@@ -1935,6 +1981,7 @@ gtag('config', 'G-0RF123WR73');
     <div id="finale-text" aria-label="やさしい風の中〜〜"><span style="--i:0">や</span><span style="--i:1">さ</span><span style="--i:2">し</span><span style="--i:3">い</span><span style="--i:4">風</span><span style="--i:5">の</span><span style="--i:6">中</span><span style="--i:7">〜</span><span style="--i:8">〜</span></div>
     <div id="finale-dots" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i></div>
     <div id="finale-skip">タップで締めへ ▶</div>
+    <div id="finale-score" aria-live="polite"></div>
     <div id="finale-btns">
       <button class="finale-btn" id="finale-replay-btn" type="button">もう一度あそぶ</button>
     </div>
@@ -1956,6 +2003,8 @@ gtag('config', 'G-0RF123WR73');
     </div>
   </section>
 
+  <div id="score-hud" aria-live="polite"><span class="star">★</span> <span id="score-num">0</span>点</div>
+  <div id="score-toast"><div class="st-main"></div><div class="st-sub"></div></div>
   <button id="mute" type="button" aria-label="音のオン・オフ">♪</button>
 </main>
 </div>
@@ -2651,6 +2700,82 @@ $("mute").addEventListener("click", function(e){
   if(master) master.gain.value = muted ? 0 : 0.9;
 });
 
+/* ================= ポイント =================
+   各話のゲームで最大100点。速いほど・ミスが少ないほど高得点、最低30点保証。
+   100点から「基準タイム超過×減点率」と「ミス×減点」を引く。 */
+var score = { total: 0, per: {}, t0: 0, misses: 0, best: 0, newBest: false };
+try{ score.best = parseInt(localStorage.getItem("setsunaiya-best-score") || "0", 10) || 0; }catch(e){}
+function scoreHud(animateFrom){
+  var el = $("score-num"), hud = $("score-hud");
+  if(animateFrom == null || animateFrom === score.total){ el.textContent = score.total; return; }
+  var from = animateFrom, to = score.total, start = performance.now();
+  hud.classList.remove("pop"); void hud.offsetWidth; hud.classList.add("pop");
+  (function tick(now){
+    var p = Math.min(1, (now - start) / 650);
+    el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)));
+    if(p < 1) requestAnimationFrame(tick);
+  })(start);
+}
+function showBest(){
+  var b = $("title-best");
+  if(score.best > 0){ b.textContent = "★ ベスト " + score.best + "点"; b.style.display = "block"; }
+  else b.style.display = "none";
+}
+function resetScore(){
+  score.total = 0; score.per = {}; score.misses = 0; score.newBest = false;
+  scoreHud();
+  $("score-toast").classList.remove("show");
+  showBest();
+}
+function scoreBegin(){ score.t0 = performance.now(); score.misses = 0; }
+function awardScore(parSec, ratePerSec, missPenalty){
+  if(score.per[episode] != null) return;
+  var sec = (performance.now() - score.t0) / 1000;
+  var pts = Math.round(100 - Math.max(0, sec - parSec) * ratePerSec - score.misses * missPenalty);
+  pts = Math.max(30, Math.min(100, pts));
+  score.per[episode] = pts;
+  var before = score.total;
+  score.total += pts;
+  scoreHud(before);
+  var toast = $("score-toast");
+  toast.querySelector(".st-main").innerHTML =
+    "第" + episode + "話 <span class=\"st-pts\">" + pts + "点</span>（合計" + score.total + "点）";
+  toast.querySelector(".st-sub").textContent =
+    "タイム " + sec.toFixed(1) + "秒・ミス " + score.misses + "回" +
+    (pts >= 95 ? "　……速いやん" : pts >= 80 ? "　なかなかやるやん" : pts <= 40 ? "　風が強かっただけや" : "");
+  toast.classList.remove("show"); void toast.offsetWidth; toast.classList.add("show");
+  later(function(){ toast.classList.remove("show"); }, 2400);
+  if(AC){ pluck(783.99, AC.currentTime, 0.14, 1.2); pluck(1046.5, AC.currentTime + 0.12, 0.12, 1.4); }
+}
+function scoreRank(total){
+  if(total >= 900) return ["やさしい風の達人", "風、もう友達やん"];
+  if(total >= 800) return ["風とお友達", "だいぶ仲良しやな"];
+  if(total >= 700) return ["風に好かれてる人", "向かい風も追い風や"];
+  if(total >= 600) return ["まあまあ風まかせ", "悪くない、悪くない"];
+  if(total >= 500) return ["風に振り回され隊", "振り回され慣れてるな"];
+  if(total >= 400) return ["せつない見習い", "切なさ、まだまだこれから"];
+  return ["せつなさ満タン", "今日は風が強かっただけや"];
+}
+function finaleScoreShow(){
+  var rank = scoreRank(score.total);
+  score.newBest = score.total > score.best;
+  if(score.newBest){
+    score.best = score.total;
+    try{ localStorage.setItem("setsunaiya-best-score", String(score.best)); }catch(e){}
+    showBest();
+  }
+  var grid = "";
+  for(var i = 1; i <= 10; i++)
+    grid += "<div>第" + i + "話<b>" + (score.per[i] != null ? score.per[i] : "―") + "</b></div>";
+  $("finale-score").innerHTML =
+    "<div class=\"fs-total\">合計 " + score.total + "<span class=\"fs-unit\">点</span></div>" +
+    "<div class=\"fs-rank\">「" + rank[0] + "」</div>" +
+    "<div class=\"fs-tsukkomi\">" + rank[1] + "</div>" +
+    "<div class=\"fs-grid\">" + grid + "</div>" +
+    "<div class=\"fs-best\">" + (score.newBest ? "★ ベスト更新！ " : "★ ベスト ") + score.best + "点</div>";
+  $("finale-score").classList.add("show");
+}
+
 /* ================= 進行 ================= */
 var state = "title"; /* title, room1..room4, wait, gekiga, gekiga2, chase, caught, ochi1..3, end */
 var timers = [];
@@ -2660,6 +2785,7 @@ function show(id){
   ["sc-title","sc-room","sc-gekiga","sc-chase","sc-ochi","sc-title2","sc-cap","sc-ochi2","sc-title3","sc-letter","sc-ochi3","sc-title4","sc-meet","sc-ochi4","sc-title5","sc-laundry","sc-ochi5","sc-title6","sc-rain","sc-umbrella","sc-ochi6","sc-title7","sc-cafe","sc-ochi7","sc-title8","sc-photo","sc-catch8","sc-papers","sc-ochi8","sc-title9","sc-balloon","sc-ochi9","sc-title10","sc-night","sc-crowd","sc-ochi10","sc-finale","sc-end"].forEach(function(s){
     $(s).classList.toggle("on", s === id);
   });
+  $("score-hud").style.display = id === "sc-finale" ? "none" : "";
   var el = $(id);
   el.classList.remove("fadein"); void el.offsetWidth; el.classList.add("fadein");
 }
@@ -2686,6 +2812,7 @@ $("start-btn").addEventListener("click", function(e){
   e.stopPropagation();
   audioInit();
   episode = 1;
+  resetScore();
   musicMode = "nonki"; seqStep = 0;
   show("sc-room");
   state = "room1";
@@ -2791,6 +2918,7 @@ function gekigaAdvance(){
 var chase = { raf: 0, x: 62, y: 30, tx: 62, ty: 30, rot: 0, t: 0, escapes: 0, dart: 0, retarget: 0, done: false };
 var ESCAPE_LINES = ["あっ！", "待てーー！", "くそっ！", "あと少し……！"];
 function startChase(){
+  scoreBegin();
   show("sc-chase");
   state = "chase";
   $("chase-banner").textContent = episode === 9 ? "風船をタップでつかまえろ！" : episode === 7 ? "坂道を転がるイヤホンをつかめ！" : episode === 5 ? "洗濯物をタップでつかまえろ！" : episode === 4 ? "マフラーをタップでつかまえろ！" : episode === 3 ? "手紙をタップでつかまえろ！" : episode === 2 ? "帽子をタップでつかまえろ！" : "宝くじをタップでつかまえろ！";
@@ -2878,6 +3006,7 @@ $("chase-ticket").addEventListener("click", function(e){
 });
 function catchTicket(){
   chase.done = true;
+  awardScore(6, 1.6, 4);
   if(episode === 5){
     /* 第5話は「つかんだ」場面を挟まず、最後のタップの瞬間に
        階段を駆け上がっていく場面へそのまま切り替える */
@@ -3387,6 +3516,7 @@ function setRib(i, fixed){
   btn.disabled = fixed;
 }
 function startUmbrellaGame(){
+  scoreBegin();
   show("sc-umbrella");
   state = "umbrella";
   musicMode = "chase"; seqStep = 0;
@@ -3409,6 +3539,7 @@ function fixRib(i){
     umb.busy = true;
     state = "wait";
     musicMode = "off";
+    awardScore(7, 1.8, 4);
     umbBubble("直った！");
     $("umb-banner").textContent = "直った！";
     setHero("umb-hero","joy","up");
@@ -3693,6 +3824,7 @@ function catch8Advance(){
 /* 書類をドラッグでよけるゲーム */
 var papersGame = { total: 12, cleared: 0, done: false, z: 20 };
 function papersStart(){
+  scoreBegin();
   show("sc-papers");
   state = "papers";
   musicMode = "chase"; seqStep = 0;
@@ -3751,6 +3883,7 @@ function clearPaper(p){
     document.querySelectorAll(".doc-paper:not(.cleared)").forEach(function(q){
       q.classList.add("fadeout");
     });
+    awardScore(14, 1.2, 3);
     $("sc-papers").classList.add("found");
     $("papers-banner").textContent = "あったーー！";
     setHero("papers-hero","joy","up");
@@ -3789,7 +3922,7 @@ function makeDraggable(p){
     p.classList.remove("dragging");
     var moved = Math.hypot(e.clientX - startX, e.clientY - startY);
     if(moved > 62) clearPaper(p);
-    else paperSound();
+    else { score.misses++; paperSound(); }
   }
   p.addEventListener("pointerup", drop);
   p.addEventListener("pointercancel", drop);
@@ -4058,6 +4191,7 @@ function placeGap(){
   btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop");
 }
 function crowdStart(){
+  scoreBegin();
   show("sc-crowd");
   state = "crowd";
   musicMode = "chase"; seqStep = 0;
@@ -4139,6 +4273,7 @@ function crowdGapTap(){
     $("crowd-banner").textContent = "抜けたーーー！";
     b.textContent = "抜けたーーー！";
     b.classList.add("show");
+    awardScore(6, 1.8, 4);
     $("sc-crowd").classList.add("escaped");
     setHero("crowd-hero-inner","joy","up");
     fanfare();
@@ -4153,6 +4288,7 @@ function crowdGapTap(){
 }
 function crowdBump(e){
   if(state !== "crowd" || crowdGame.done) return;
+  score.misses++;
   var hero = $("crowd-hero");
   hero.classList.remove("bump"); void hero.offsetWidth; hero.classList.add("bump");
   var r = stage.getBoundingClientRect();
@@ -4268,6 +4404,7 @@ function finaleStart(){
   $("sc-finale").classList.remove("done");
   $("finale-text").classList.remove("show");
   $("finale-btns").classList.remove("show");
+  $("finale-score").classList.remove("show");
   /* オレンジ色の花びらと光が、うわーっと舞う */
   var leaves = $("finale-leaves");
   leaves.innerHTML = "";
@@ -4302,6 +4439,7 @@ function finaleChan(){
   $("sc-finale").classList.add("done");
   $("finale-text").classList.add("show");
   $("finale-btns").classList.add("show");
+  finaleScoreShow();
   chanchanSound();
   sparkles("sc-finale");
 }
@@ -4326,6 +4464,7 @@ function cleanupEp10(){
   $("sc-finale").classList.remove("done");
   $("finale-text").classList.remove("show");
   $("finale-btns").classList.remove("show");
+  $("finale-score").classList.remove("show");
   $("finale-leaves").innerHTML = "";
   finaleDone = false; finaleChanPlayed = false;
 }
@@ -4482,6 +4621,7 @@ $("replay-btn").addEventListener("click", function(e){
 });
 function resetAll(){
   clearTimers();
+  resetScore();
   cancelAnimationFrame(chase.raf);
   musicMode = "off";
   state = "title";
@@ -4575,6 +4715,8 @@ document.addEventListener("keydown", function(e){
   else if(state === "ochi1" || state === "ochi2" || state === "ochi3"){ e.preventDefault(); ochiAdvance(); }
 });
 
+showBest();
+
 /* ================= タップ全般 ================= */
 stage.addEventListener("click", function(e){
   if(state === "room1" || state === "room2" || state === "room3") roomAdvance();
@@ -4604,8 +4746,10 @@ stage.addEventListener("click", function(e){
     if($("chase-caption").style.display !== "none") afterCatch();
   }
   else if(state === "ochi1" || state === "ochi2" || state === "ochi3") ochiAdvance();
+  else if(state === "umbrella" || state === "papers") score.misses++;
   else if(state === "chase"){
     /* スカッ */
+    score.misses++;
     var r = stage.getBoundingClientRect();
     var m = document.createElement("div");
     m.className = "missmark";
